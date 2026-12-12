@@ -13,6 +13,7 @@ export interface Usuario {
   id: number
   nombre: string
   email: string
+  foto: string | null
   rol: Pick<Rol, 'id' | 'slug' | 'nombre'> | null
   activo: boolean
   ultimo_ingreso: string | null

@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password', 'rol_id', 'activo'])]
+#[Fillable(['name', 'email', 'password', 'rol_id', 'activo', 'foto'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -18,6 +19,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $attributes = ['activo' => true];
+
+    /** Al eliminar la cuenta se borra también su foto del disco. */
+    protected static function booted(): void
+    {
+        static::deleted(function (self $usuario) {
+            if ($usuario->foto) {
+                Storage::disk('public')->delete($usuario->foto);
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -41,6 +52,12 @@ class User extends Authenticatable
         }
 
         return $this->permisosCache ??= $this->rol->permisos()->pluck('slug')->all();
+    }
+
+    /** Dirección pública de la foto de la cuenta (la sube cada persona en «Mi perfil»), o null si no tiene. */
+    public function urlFoto(): ?string
+    {
+        return $this->foto ? Storage::disk('public')->url($this->foto) : null;
     }
 
     public function tienePermiso(string $slug): bool

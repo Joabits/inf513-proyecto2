@@ -25,3 +25,11 @@ export const actualizarPerfil = (datos: DatosPerfil) =>
   cliente.put<{ data: { nombre: string; email: string } }>('/perfil', datos).then((r) => r.data.data)
 
 export const cambiarMiClave = (datos: DatosMiClave) => cliente.put('/perfil/clave', datos)
+
+/** Sube o cambia la foto de la propia cuenta (con null, la quita). Devuelve la dirección de la foto, o null. */
+export function cambiarMiFoto(archivo: File | null) {
+  if (!archivo) return cliente.delete<{ data: { foto: null } }>('/perfil/foto').then((r) => r.data.data.foto)
+  const datos = new FormData()
+  datos.append('foto', archivo)
+  return cliente.post<{ data: { foto: string } }>('/perfil/foto', datos).then((r) => r.data.data.foto)
+}

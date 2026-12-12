@@ -7,7 +7,9 @@ use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -95,6 +97,30 @@ class UsuariosService
 
         // Nunca se guarda la contraseña en la bitácora: solo que se cambió
         $this->bitacora->accion($autor, 'cambiar_clave', $usuario, $usuario->email);
+    }
+
+    /** «Mi perfil»: la foto de la cuenta. Reemplaza la anterior, que se borra del disco. */
+    public function cambiarFoto(User $usuario, UploadedFile $foto): User
+    {
+        $anterior = $usuario->foto;
+        $usuario->update(['foto' => $foto->store('usuarios', 'public')]);
+        if ($anterior) {
+            Storage::disk('public')->delete($anterior);
+        }
+        $this->bitacora->accion($usuario, 'editar_perfil', $usuario, 'Foto de perfil');
+
+        return $usuario;
+    }
+
+    public function quitarFoto(User $usuario): User
+    {
+        if ($usuario->foto) {
+            Storage::disk('public')->delete($usuario->foto);
+            $usuario->update(['foto' => null]);
+            $this->bitacora->accion($usuario, 'editar_perfil', $usuario, 'Foto de perfil quitada');
+        }
+
+        return $usuario;
     }
 
     /** «Mi perfil»: la persona cambia su nombre o su correo. Su rol no se toca desde aquí. */

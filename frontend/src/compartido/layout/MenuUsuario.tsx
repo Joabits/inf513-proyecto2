@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { FotoCuenta } from '@/compartido/sesion/FotoCuenta'
 import type { UsuarioSesion } from '@/compartido/sesion/tipos'
 import { useCerrarSesion } from '@/compartido/sesion/useCerrarSesion'
 import { Boton } from '@/compartido/ui/Boton'
@@ -24,9 +25,13 @@ export function MenuUsuario({ usuario }: { usuario: UsuarioSesion }) {
         title="Mi cuenta"
         className="flex h-10 items-center gap-1 rounded-full border border-borde pl-1 pr-2 text-titulo transition-colors hover:border-titulo"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-superficie">
-          <IconoUsuario width={16} height={16} />
-        </span>
+        {usuario.foto ? (
+          <FotoCuenta nombre={usuario.nombre} foto={usuario.foto} tamano="h-8 w-8" />
+        ) : (
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-superficie">
+            <IconoUsuario width={16} height={16} />
+          </span>
+        )}
         <IconoAbajo width={14} height={14} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
 

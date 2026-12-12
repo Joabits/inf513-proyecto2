@@ -5,6 +5,7 @@ import {
   cambiarClave,
   cambiarEstado,
   cambiarMiClave,
+  cambiarMiFoto,
   crearUsuario,
   eliminarUsuario,
   listarRoles,
@@ -78,6 +79,17 @@ export function useActualizarPerfil() {
 
   return useMutation({
     mutationFn: actualizarPerfil,
+    onSuccess: () =>
+      Promise.all([consultas.invalidateQueries({ queryKey: ['sesion'] }), consultas.invalidateQueries({ queryKey: CLAVE_USUARIOS })]),
+  })
+}
+
+/** «Mi perfil»: sube, cambia o quita (con null) la foto; la sesión y la lista de usuarios se vuelven a pedir. */
+export function useFotoPerfil() {
+  const consultas = useQueryClient()
+
+  return useMutation({
+    mutationFn: cambiarMiFoto,
     onSuccess: () =>
       Promise.all([consultas.invalidateQueries({ queryKey: ['sesion'] }), consultas.invalidateQueries({ queryKey: CLAVE_USUARIOS })]),
   })

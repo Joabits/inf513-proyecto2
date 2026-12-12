@@ -13,6 +13,7 @@ class UsuarioResource extends JsonResource
             'id' => $this->id,
             'nombre' => $this->name,
             'email' => $this->email,
+            'foto' => $this->urlFoto(),
             'rol' => $this->rol ? ['id' => $this->rol->id, 'slug' => $this->rol->slug, 'nombre' => $this->rol->nombre] : null,
             'activo' => $this->activo,
             // Solo viene en el listado (subconsulta a la bitácora)

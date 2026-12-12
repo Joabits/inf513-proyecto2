@@ -17,6 +17,7 @@ Route::get('/sesion', function (Request $request) {
         'id' => $usuario->id,
         'nombre' => $usuario->name,
         'email' => $usuario->email,
+        'foto' => $usuario->urlFoto(),
         'rol' => $usuario->rol ? ['slug' => $usuario->rol->slug, 'nombre' => $usuario->rol->nombre] : null,
         'permisos' => $usuario->permisos(),
     ] : null];

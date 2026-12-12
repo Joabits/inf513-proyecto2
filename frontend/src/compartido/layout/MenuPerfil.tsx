@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { iniciales } from '@/compartido/sesion/iniciales'
+import { FotoCuenta } from '@/compartido/sesion/FotoCuenta'
 import type { UsuarioSesion } from '@/compartido/sesion/tipos'
 import { useCerrarSesion } from '@/compartido/sesion/useCerrarSesion'
 import { IconoAbajo, IconoSalir, IconoUsuario } from '@/compartido/ui/Iconos'
@@ -9,14 +9,14 @@ import { useClicFuera } from '@/compartido/ui/useClicFuera'
 const OPCION =
   'flex w-full items-center gap-3 rounded-tema px-3 py-2.5 text-sm text-texto transition-colors hover:bg-superficie hover:text-titulo disabled:opacity-60'
 
-function Avatar({ nombre, grande = false }: { nombre: string; grande?: boolean }) {
+function Avatar({ usuario, grande = false }: { usuario: UsuarioSesion; grande?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-primario font-bold text-sobre-primario ${grande ? 'h-11 w-11 text-sm' : 'h-9 w-9 text-xs'}`}
-    >
-      {iniciales(nombre)}
-    </span>
+    <FotoCuenta
+      nombre={usuario.nombre}
+      foto={usuario.foto}
+      tamano={grande ? 'h-11 w-11 text-sm' : 'h-9 w-9 text-xs'}
+      colores="bg-primario text-sobre-primario"
+    />
   )
 }
 
@@ -38,14 +38,14 @@ export function MenuPerfil({ usuario }: { usuario: UsuarioSesion }) {
         onClick={() => setAbierto(!abierto)}
         className="flex items-center gap-1.5 rounded-full p-0.5 pr-2 text-titulo transition-colors hover:bg-superficie"
       >
-        <Avatar nombre={usuario.nombre} />
+        <Avatar usuario={usuario} />
         <IconoAbajo width={14} height={14} aria-hidden="true" className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
 
       {abierto && (
         <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-tema border border-borde-tarjeta bg-tarjeta p-2 sombra-elevada">
           <div className="flex items-center gap-3 px-3 py-3">
-            <Avatar nombre={usuario.nombre} grande />
+            <Avatar usuario={usuario} grande />
             <p className="min-w-0 text-sm">
               <span className="block truncate font-semibold text-titulo">{usuario.nombre}</span>
               <span className="block truncate text-xs text-texto-suave">{usuario.rol?.nombre}</span>

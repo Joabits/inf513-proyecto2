@@ -15,8 +15,10 @@ Route::middleware('auth:sanctum')->prefix('gestion/usuarios')->group(function ()
     Route::delete('/{usuario}', [UsuariosController::class, 'eliminar'])->middleware('permiso:usuarios.eliminar');
 });
 
-// Mi perfil: cada cuenta con sesión (de cualquier rol) cambia su nombre, su correo y su contraseña
+// Mi perfil: cada cuenta con sesión (de cualquier rol) cambia su nombre, su correo, su foto y su contraseña
 Route::middleware('auth:sanctum')->prefix('perfil')->group(function () {
     Route::put('/', [PerfilController::class, 'actualizar']);
+    Route::post('/foto', [PerfilController::class, 'subirFoto']);
+    Route::delete('/foto', [PerfilController::class, 'quitarFoto']);
     Route::put('/clave', [PerfilController::class, 'cambiarClave']);
 });

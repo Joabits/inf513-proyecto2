@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { mensajeDeError } from '@/compartido/api/errores'
+import { FotoCuenta } from '@/compartido/sesion/FotoCuenta'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoActivar, IconoDesactivar, IconoEditar, IconoEliminar, IconoLlave } from '@/compartido/ui/Iconos'
-import { formatoFechaHora, iniciales } from '../formato'
+import { formatoFechaHora } from '../formato'
 import type { Usuario } from '../tipos'
 import { useCambiarEstado, useEliminarUsuario } from '../useUsuarios'
 import { FormClave } from './FormClave'
@@ -31,14 +32,13 @@ export function FilaUsuario({ usuario }: { usuario: Usuario }) {
   return (
     <li className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave">
       <div className="flex gap-4">
-        <span
-          aria-hidden="true"
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold ${
-            usuario.activo ? 'bg-marino text-sobre-primario' : 'border border-borde bg-superficie text-texto-suave'
-          }`}
-        >
-          {iniciales(usuario.nombre)}
-        </span>
+        <FotoCuenta
+          nombre={usuario.nombre}
+          foto={usuario.foto}
+          tamano="h-11 w-11 text-sm"
+          colores={usuario.activo ? 'bg-marino text-sobre-primario' : 'border border-borde bg-superficie text-texto-suave'}
+          className={usuario.activo ? '' : 'opacity-60 grayscale'}
+        />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
