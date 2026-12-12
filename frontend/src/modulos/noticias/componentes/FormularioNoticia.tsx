@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { noticiaSchema, type NoticiaFormData } from '../esquema/noticiaSchema'
 import { useCrearNoticia, useActualizarNoticia } from '../hooks/useNoticias'
 import type { Noticia } from '../tipos'
@@ -24,7 +25,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<NoticiaFormData>({
     resolver: zodResolver(noticiaSchema),
     defaultValues: {
@@ -34,6 +35,8 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       publicada: noticia?.publicada ?? true,
     },
   })
+  // La imagen elegida no pasa por react-hook-form: también cuenta como cambio sin guardar
+  useCambiosSinGuardar(isDirty || !!archivoImagen)
 
   const manejarCambioArchivo = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -92,11 +95,11 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       )}
 
       <div>
-        <label htmlFor="titulo" className="mb-1 block text-sm font-semibold text-titulo">
+        <label htmlFor="noticia-titulo" className="mb-1 block text-sm font-semibold text-titulo">
           Título *
         </label>
         <input
-          id="titulo"
+          id="noticia-titulo"
           type="text"
           className="w-full rounded-tema border border-borde bg-fondo px-3.5 py-2 text-texto focus:border-acento focus:outline-none"
           placeholder="Ingrese el título de la noticia"
@@ -108,11 +111,11 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       </div>
 
       <div>
-        <label htmlFor="resumen" className="mb-1 block text-sm font-semibold text-titulo">
+        <label htmlFor="noticia-resumen" className="mb-1 block text-sm font-semibold text-titulo">
           Resumen *
         </label>
         <textarea
-          id="resumen"
+          id="noticia-resumen"
           rows={3}
           className="w-full rounded-tema border border-borde bg-fondo px-3.5 py-2 text-texto focus:border-acento focus:outline-none"
           placeholder="Breve resumen de la noticia (máximo 500 caracteres)"
@@ -124,11 +127,11 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       </div>
 
       <div>
-        <label htmlFor="contenido" className="mb-1 block text-sm font-semibold text-titulo">
+        <label htmlFor="noticia-contenido" className="mb-1 block text-sm font-semibold text-titulo">
           Contenido *
         </label>
         <textarea
-          id="contenido"
+          id="noticia-contenido"
           rows={6}
           className="w-full rounded-tema border border-borde bg-fondo px-3.5 py-2 text-texto focus:border-acento focus:outline-none"
           placeholder="Contenido completo de la noticia"
@@ -140,11 +143,11 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       </div>
 
       <div>
-        <label htmlFor="imagen" className="mb-1 block text-sm font-semibold text-titulo">
+        <label htmlFor="noticia-imagen" className="mb-1 block text-sm font-semibold text-titulo">
           Imagen de portada {noticia?.imagen ? '(Opcional: cambiar imagen)' : '(Opcional)'}
         </label>
         <input
-          id="imagen"
+          id="noticia-imagen"
           type="file"
           accept="image/*"
           onChange={manejarCambioArchivo}
@@ -159,17 +162,17 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
 
       <div className="flex items-start gap-2.5 pt-1">
         <input
-          id="publicada"
+          id="noticia-publicada"
           type="checkbox"
-          aria-describedby="publicada-ayuda"
+          aria-describedby="noticia-publicada-ayuda"
           className="mt-0.5 h-4 w-4 shrink-0 rounded border-borde text-primario focus:ring-acento"
           {...register('publicada')}
         />
         <div>
-          <label htmlFor="publicada" className="cursor-pointer text-sm font-semibold text-titulo">
+          <label htmlFor="noticia-publicada" className="cursor-pointer text-sm font-semibold text-titulo">
             Publicar en el portal
           </label>
-          <p id="publicada-ayuda" className="text-xs text-texto-suave">
+          <p id="noticia-publicada-ayuda" className="text-xs text-texto-suave">
             Si lo desmarca, la noticia se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
           </p>
         </div>
@@ -180,7 +183,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
           Cancelar
         </Boton>
         <Boton type="submit" disabled={estaCargando} className="text-sm">
-          {estaCargando ? 'Guardando...' : 'Guardar Noticia'}
+          {estaCargando ? 'Guardando...' : 'Guardar noticia'}
         </Boton>
       </div>
     </form>

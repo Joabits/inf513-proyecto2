@@ -47,7 +47,11 @@ export function NuevaCategoria({ id, alCrear, alCancelar }: { id: string; alCrea
               e.preventDefault()
               agregar()
             }
-            if (e.key === 'Escape') alCancelar()
+            if (e.key === 'Escape') {
+              // Solo cierra este recuadro: sin esto, Escape también cerraría la ventana del formulario
+              e.preventDefault()
+              alCancelar()
+            }
           }}
         />
         <div className="flex shrink-0 gap-2 sm:mt-1">

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { SelectorCampo } from '@/compartido/ui/Selector'
 import { crearPlan } from '../api'
@@ -20,8 +21,9 @@ export function NuevoPlan({ planes, alCancelar }: { planes: PlanResumen[]; alCan
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosNuevoPlan>({ resolver: zodResolver(esquemaNuevoPlan), defaultValues: { codigo: '', copiar_de: vigente ? String(vigente.id) : '' } })
+  useCambiosSinGuardar(isDirty)
 
   const enviar = (datos: DatosNuevoPlan) =>
     crear.mutate(datos, { onSuccess: (plan) => navegar(`/gestion/malla-curricular/${plan.id}`), onError: (e) => aplicarErrores(e, setError) })
@@ -32,19 +34,13 @@ export function NuevoPlan({ planes, alCancelar }: { planes: PlanResumen[]; alCan
   ]
 
   return (
-    <form onSubmit={handleSubmit(enviar)} noValidate className="mb-8 space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
-      <div>
-        <h2 className="text-lg font-bold text-titulo">Nuevo plan de estudios</h2>
-        <p className="text-sm text-texto-suave">Se crea como borrador: no se ve en la página hasta que lo publique.</p>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-        <Campo id="nuevo-codigo" etiqueta="Código del plan" error={errors.codigo?.message}>
-          <input id="nuevo-codigo" placeholder="101-5" aria-invalid={!!errors.codigo} aria-describedby="nuevo-codigo-info" className={CLASE_ENTRADA} {...register('codigo')} />
-        </Campo>
-        <Campo id="nuevo-copiar_de" etiqueta="Malla inicial" error={errors.copiar_de?.message}>
-          <SelectorCampo control={control} name="copiar_de" id="nuevo-copiar_de" opciones={opciones} />
-        </Campo>
-      </div>
+    <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5">
+      <Campo id="nuevo-codigo" etiqueta="Código del plan" error={errors.codigo?.message}>
+        <input id="nuevo-codigo" placeholder="101-5" aria-invalid={!!errors.codigo} aria-describedby="nuevo-codigo-info" className={CLASE_ENTRADA} {...register('codigo')} />
+      </Campo>
+      <Campo id="nuevo-copiar_de" etiqueta="Malla inicial" error={errors.copiar_de?.message}>
+        <SelectorCampo control={control} name="copiar_de" id="nuevo-copiar_de" opciones={opciones} />
+      </Campo>
       {errors.root?.message && <p className="text-sm font-semibold text-acento">{errors.root.message}</p>}
       <div className="flex flex-wrap gap-2">
         <Boton type="submit" disabled={crear.isPending}>

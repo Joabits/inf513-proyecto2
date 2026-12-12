@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { eventoSchema, type EventoFormulario } from '../esquema/eventoSchema'
 import type { Evento } from '../tipos'
 
@@ -30,7 +31,7 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<EventoFormulario>({
     resolver: zodResolver(eventoSchema),
     defaultValues: {
@@ -43,6 +44,7 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
       publicado: evento?.publicado ?? true,
     },
   })
+  useCambiosSinGuardar(isDirty)
 
   return (
     <form onSubmit={handleSubmit(alGuardar)} className="space-y-4">

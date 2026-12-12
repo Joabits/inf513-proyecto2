@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { IconoEliminar } from '@/compartido/ui/Iconos'
 import { SelectorCampo } from '@/compartido/ui/Selector'
@@ -43,10 +44,11 @@ export function FormMateria({ plan, materia, semestre, alTerminar }: { plan: Pla
     setError,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosMateria, unknown, MateriaValidada>({ resolver: zodResolver(esquemaMateria), defaultValues: valoresDe(materia, semestre) })
   const elegido = Number(useWatch({ control, name: 'semestre' }))
   const marcados = useWatch({ control, name: 'prerrequisitos' })
+  useCambiosSinGuardar(isDirty)
 
   // Requisitos posibles: materias de semestres anteriores, agrupadas por semestre
   const buscado = normalizar(filtro.trim())

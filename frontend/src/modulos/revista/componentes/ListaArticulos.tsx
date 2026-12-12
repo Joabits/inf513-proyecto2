@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { IconoAgregar } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import type { Edicion } from '../tipos'
 import { useOrdenarArticulos } from '../useRevista'
 import { FilaArticulo } from './FilaArticulo'
@@ -25,7 +26,7 @@ export function ListaArticulos({ edicion }: { edicion: Edicion }) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="text-lg font-bold text-titulo">Artículos de esta edición</h4>
-        {puedeCrear && !agregando && (
+        {puedeCrear && (
           <Boton type="button" variante="borde" onClick={() => setAgregando(true)} className="inline-flex items-center gap-2 text-sm">
             <IconoAgregar width={16} height={16} /> Agregar artículo
           </Boton>
@@ -39,9 +40,9 @@ export function ListaArticulos({ edicion }: { edicion: Edicion }) {
       )}
 
       {agregando && (
-        <div className="mt-4 rounded-tema border border-borde p-5">
+        <Modal titulo="Nuevo artículo" descripcion={`Se agrega al final de la edición ${edicion.nombre}.`} alCerrar={() => setAgregando(false)}>
           <FormArticulo edicion={edicion.id} alTerminar={() => setAgregando(false)} />
-        </div>
+        </Modal>
       )}
 
       {articulos.length > 0 ? (
@@ -59,7 +60,7 @@ export function ListaArticulos({ edicion }: { edicion: Edicion }) {
           ))}
         </ul>
       ) : (
-        !agregando && <p className="mt-3 text-sm text-texto-suave">Esta edición todavía no tiene artículos. Si su PDF ya está completo, puede dejarla así.</p>
+        <p className="mt-3 text-sm text-texto-suave">Esta edición todavía no tiene artículos. Si su PDF ya está completo, puede dejarla así.</p>
       )}
     </div>
   )

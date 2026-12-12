@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import { IconoAgregar, IconoBajar, IconoDeslizar, IconoSubir } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { moverMateria } from '../api'
 import { nombreSemestre } from '../formato'
 import type { MateriaPlan, PlanDetalle } from '../tipos'
 import { useGuardarPlan } from '../useMalla'
-import { Dialogo } from './Dialogo'
 import { FormMateria } from './FormMateria'
 
 type Edicion = { materia: MateriaPlan | null; semestre: number } | null
@@ -55,6 +55,7 @@ export function EditorMalla({ plan, editable }: { plan: PlanDetalle; editable: b
                   <button
                     type="button"
                     disabled={!editable}
+                    aria-haspopup={editable ? 'dialog' : undefined}
                     onClick={() => setEdicion({ materia, semestre: numero })}
                     className="flex flex-1 flex-col p-3 text-left disabled:cursor-default enabled:hover:bg-superficie"
                     aria-label={`${editable ? 'Editar ' : ''}${materia.sigla} ${materia.nombre}`}
@@ -102,6 +103,7 @@ export function EditorMalla({ plan, editable }: { plan: PlanDetalle; editable: b
             {editable && (
               <button
                 type="button"
+                aria-haspopup="dialog"
                 onClick={() => setEdicion({ materia: null, semestre: numero })}
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-tema border border-dashed border-texto-suave/50 px-3 py-2.5 text-sm font-semibold text-titulo hover:border-titulo"
               >
@@ -114,13 +116,17 @@ export function EditorMalla({ plan, editable }: { plan: PlanDetalle; editable: b
       </div>
 
       {edicion && (
-        <Dialogo
-          titulo={edicion.materia ? `${edicion.materia.sigla} ${edicion.materia.nombre}` : 'Nueva materia'}
-          descripcion={edicion.materia ? `Plan ${plan.codigo}, ${nombreSemestre(edicion.materia.semestre).toLowerCase()}.` : `Plan ${plan.codigo}.`}
+        <Modal
+          titulo={edicion.materia ? 'Editar materia' : 'Nueva materia'}
+          descripcion={
+            edicion.materia
+              ? `${edicion.materia.sigla} ${edicion.materia.nombre}. Plan ${plan.codigo}, ${nombreSemestre(edicion.materia.semestre).toLowerCase()}.`
+              : `Plan ${plan.codigo}, ${nombreSemestre(edicion.semestre).toLowerCase()}.`
+          }
           alCerrar={cerrar}
         >
           <FormMateria plan={plan} materia={edicion.materia} semestre={edicion.semestre} alTerminar={cerrar} />
-        </Dialogo>
+        </Modal>
       )}
     </div>
   )

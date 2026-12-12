@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { vinculacionSchema, type DatosVinculacionForm } from '../esquema/vinculacionSchema'
 import type { Vinculacion } from '../tipos'
 
@@ -23,7 +24,7 @@ export function FormularioVinculacion({
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosVinculacionForm>({
     resolver: zodResolver(vinculacionSchema),
     defaultValues: {
@@ -33,6 +34,8 @@ export function FormularioVinculacion({
       publicado: vinculacion?.publicado ?? true,
     },
   })
+  // La imagen elegida queda fuera de react-hook-form: también cuenta como cambio sin guardar
+  useCambiosSinGuardar(isDirty || !!archivoImagen)
 
   const onSubmit = (valores: DatosVinculacionForm) => {
     const formData = new FormData()

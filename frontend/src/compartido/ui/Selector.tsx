@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react'
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CLASE_CAJA } from './Campo'
 import { IconoAbajo, IconoListo } from './Iconos'
@@ -56,6 +56,9 @@ export function Selector(props: PropsSelector) {
   const [abierto, setAbierto] = useState(false)
   const [activa, setActiva] = useState(-1)
   const [arriba, setArriba] = useState(false)
+  // Dentro de una ventana (Modal) la lista se ubica respecto de la pantalla: el cuerpo de la ventana se desplaza y
+  // la recortaría. Fuera de una ventana sigue pegada a su caja, como siempre.
+  const [fija, setFija] = useState<CSSProperties | null>(null)
 
   const elegida = opciones.findIndex((opcion) => opcion.valor === valor)
   const cerrar = useCallback(() => setAbierto(false), [])
@@ -78,15 +81,43 @@ export function Selector(props: PropsSelector) {
     return -1
   }
 
-  function abrir(indice = elegida) {
+  const ubicar = useCallback(() => {
     const borde = caja.current?.getBoundingClientRect()
-    if (borde) {
-      // Se abre hacia arriba solo si abajo no entra y arriba hay más lugar
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-      const alto = Math.min(opciones.length * 2.4 * rem + 2 * RELLENO_LISTA, 18 * rem) + 12
-      const abajo = window.innerHeight - borde.bottom
-      setArriba(abajo < alto && borde.top > abajo)
+    if (!borde) return
+    // Se abre hacia arriba solo si abajo no entra y arriba hay más lugar
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const alto = Math.min(opciones.length * 2.4 * rem + 2 * RELLENO_LISTA, 18 * rem) + 12
+    const abajo = window.innerHeight - borde.bottom
+    const haciaArriba = abajo < alto && borde.top > abajo
+    setArriba(haciaArriba)
+    setFija(
+      caja.current?.closest('dialog')
+        ? {
+            position: 'fixed',
+            left: borde.left,
+            width: borde.width,
+            ...(haciaArriba ? { bottom: window.innerHeight - borde.top + RELLENO_LISTA } : { top: borde.bottom + RELLENO_LISTA }),
+          }
+        : null,
+    )
+  }, [opciones.length])
+
+  // Si la ventana se desplaza o cambia de tamaño con la lista abierta, la lista la acompaña
+  useEffect(() => {
+    if (!abierto || !fija) return
+    const seguir = (e: Event) => {
+      if (e.target !== lista.current) ubicar()
     }
+    window.addEventListener('scroll', seguir, true)
+    window.addEventListener('resize', seguir)
+    return () => {
+      window.removeEventListener('scroll', seguir, true)
+      window.removeEventListener('resize', seguir)
+    }
+  }, [abierto, fija, ubicar])
+
+  function abrir(indice = elegida) {
+    ubicar()
     setActiva(indice >= 0 && !opciones[indice]?.deshabilitada ? indice : habilitada(0, 1))
     setAbierto(true)
   }
@@ -212,8 +243,9 @@ export function Selector(props: PropsSelector) {
           aria-labelledby={aria['aria-label'] ? undefined : id}
           // El foco se queda en el botón aunque se haga clic en la lista o en su barra
           onMouseDown={(e) => e.preventDefault()}
-          className={`absolute left-0 z-40 max-h-72 w-full overflow-y-auto rounded-tema border border-borde-tarjeta bg-tarjeta p-1.5 text-sm sombra-elevada ${
-            arriba ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          style={fija ?? undefined}
+          className={`z-40 max-h-72 overflow-y-auto rounded-tema border border-borde-tarjeta bg-tarjeta p-1.5 text-sm sombra-elevada ${
+            fija ? '' : `absolute left-0 w-full ${arriba ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`
           }`}
         >
           {opciones.map((opcion, i) => (

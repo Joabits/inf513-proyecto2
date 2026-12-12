@@ -3,6 +3,7 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
 import { FormularioVinculacion } from '../componentes/FormularioVinculacion'
@@ -170,7 +171,7 @@ export function GestionVinculacion() {
                     <td className="px-4 py-3 whitespace-nowrap text-right">
                       <div className="flex justify-end gap-2">
                         {puedeEditar && (
-                          <Boton type="button" variante="borde" onClick={() => abrirModalEditar(v)} className="text-sm">
+                          <Boton type="button" variante="borde" aria-haspopup="dialog" onClick={() => abrirModalEditar(v)} className="text-sm">
                             Editar
                           </Boton>
                         )}
@@ -195,36 +196,25 @@ export function GestionVinculacion() {
       )}
 
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-marino-oscuro/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-fondo border border-borde rounded-tema max-w-lg w-full p-6 sombra-elevada max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-borde mb-4">
-              <h2 className="text-lg font-bold text-titulo">
-                {vinculacionAEditar ? 'Editar vinculación' : 'Nueva vinculación'}
-              </h2>
-              <button
-                type="button"
-                onClick={cerrarModal}
-                className="text-texto hover:text-titulo p-1 rounded-tema"
-                aria-label="Cerrar modal"
-              >
-                ✕
-              </button>
+        <Modal
+          titulo={vinculacionAEditar ? 'Editar vinculación' : 'Nueva vinculación'}
+          descripcion={vinculacionAEditar?.titulo}
+          alCerrar={cerrarModal}
+          ancho="md"
+        >
+          {errorAccion && (
+            <div role="alert" className="mb-4 rounded-tema border border-primario/30 bg-primario/10 p-3 text-sm font-semibold text-acento">
+              {errorAccion}
             </div>
+          )}
 
-            {errorAccion && (
-              <div role="alert" className="mb-4 rounded-tema border border-primario/30 bg-primario/10 p-3 text-sm font-semibold text-acento">
-                {errorAccion}
-              </div>
-            )}
-
-            <FormularioVinculacion
-              vinculacion={vinculacionAEditar}
-              alGuardar={handleGuardar}
-              alCancelar={cerrarModal}
-              cargando={crearMutation.isPending || actualizarMutation.isPending}
-            />
-          </div>
-        </div>
+          <FormularioVinculacion
+            vinculacion={vinculacionAEditar}
+            alGuardar={handleGuardar}
+            alCancelar={cerrarModal}
+            cargando={crearMutation.isPending || actualizarMutation.isPending}
+          />
+        </Modal>
       )}
     </div>
   )

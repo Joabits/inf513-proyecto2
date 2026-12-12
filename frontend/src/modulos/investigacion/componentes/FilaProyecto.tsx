@@ -3,23 +3,23 @@ import { mensajeDeError } from '@/compartido/api/errores'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoEditar, IconoEliminar, IconoOcultar, IconoVer } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { ESTADOS, TIPOS, type Linea, type Proyecto } from '../tipos'
 import { useCambiarPublicacion, useEliminarProyecto } from '../useInvestigacion'
 import { FormProyecto } from './FormProyecto'
 
 const ACCION =
-  'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie aria-expanded:bg-superficie disabled:opacity-60'
+  'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie disabled:opacity-60'
 
 const ETIQUETA = 'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold'
 
-/** Un proyecto con sus acciones. Editar se abre dentro de la misma fila. */
+/** Un proyecto con sus acciones. Editar se abre en una ventana. */
 export function FilaProyecto({ proyecto, lineas }: { proyecto: Proyecto; lineas: Linea[] }) {
   const [editando, setEditando] = useState(false)
   const publicacion = useCambiarPublicacion()
   const eliminar = useEliminarProyecto()
   const puedeEditar = usePermiso('investigacion.editar')
   const puedeEliminar = usePermiso('investigacion.eliminar')
-  const idPanel = `panel-proyecto-${proyecto.id}`
   const error = publicacion.error ?? eliminar.error
 
   return (
@@ -41,7 +41,7 @@ export function FilaProyecto({ proyecto, lineas }: { proyecto: Proyecto; lineas:
         <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
           {puedeEditar && (
             <>
-              <button type="button" className={ACCION} aria-expanded={editando} aria-controls={idPanel} onClick={() => setEditando((e) => !e)}>
+              <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setEditando(true)}>
                 <IconoEditar width={16} height={16} /> Editar
               </button>
               <button
@@ -72,9 +72,9 @@ export function FilaProyecto({ proyecto, lineas }: { proyecto: Proyecto; lineas:
       )}
 
       {editando && (
-        <div id={idPanel} className="mt-5">
+        <Modal titulo="Editar proyecto" descripcion={proyecto.titulo} alCerrar={() => setEditando(false)}>
           <FormProyecto proyecto={proyecto} lineas={lineas} alTerminar={() => setEditando(false)} />
-        </div>
+        </Modal>
       )}
     </li>
   )

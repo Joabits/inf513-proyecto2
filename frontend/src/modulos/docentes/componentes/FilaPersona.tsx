@@ -3,17 +3,18 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoBajar, IconoEditar, IconoEliminar, IconoSubir } from '@/compartido/ui/Iconos'
 import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
+import { Modal } from '@/compartido/ui/Modal'
 import type { Persona } from '../tipos'
 import { useCambiarVisibilidad, useEliminarPersona } from '../useDocentes'
 import { FormPersona } from './FormPersona'
 import { FotoPersona } from './FotoPersona'
 
 const ACCION =
-  'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie aria-expanded:bg-superficie'
+  'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie'
 const MOVER =
   'grid h-9 w-9 place-items-center rounded-tema text-texto-suave transition-colors hover:bg-superficie hover:text-titulo disabled:pointer-events-none disabled:opacity-30'
 
-/** Una persona con sus acciones. Editar se abre dentro de la misma fila. Subir y bajar guardan el orden al instante. */
+/** Una persona con sus acciones. Editar se abre en una ventana. Subir y bajar guardan el orden al instante. */
 export function FilaPersona(props: {
   persona: Persona
   esPrimera: boolean
@@ -27,7 +28,6 @@ export function FilaPersona(props: {
   const visibilidad = useCambiarVisibilidad()
   const puedeEditar = usePermiso('docentes.editar')
   const puedeEliminar = usePermiso('docentes.eliminar')
-  const idPanel = `panel-persona-${persona.id}`
 
   return (
     <li className="rounded-tema border border-borde-tarjeta bg-tarjeta p-4 sombra-suave md:p-5">
@@ -66,7 +66,7 @@ export function FilaPersona(props: {
       {(puedeEditar || puedeEliminar) && (
         <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1 md:ml-13">
           {puedeEditar && (
-            <button type="button" className={ACCION} aria-expanded={editando} aria-controls={idPanel} onClick={() => setEditando(!editando)}>
+            <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setEditando(true)}>
               <IconoEditar width={16} height={16} /> Editar
             </button>
           )}
@@ -91,9 +91,9 @@ export function FilaPersona(props: {
       )}
 
       {editando && (
-        <div id={idPanel} className="mt-5 border-t border-borde pt-5">
+        <Modal titulo="Editar persona" descripcion={persona.nombre} alCerrar={() => setEditando(false)}>
           <FormPersona persona={persona} alTerminar={() => setEditando(false)} />
-        </div>
+        </Modal>
       )}
     </li>
   )

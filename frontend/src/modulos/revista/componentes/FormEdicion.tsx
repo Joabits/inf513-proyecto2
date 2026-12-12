@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { Interruptor } from '@/compartido/ui/Interruptor'
 import { actualizarEdicion, crearEdicion } from '../api'
@@ -44,7 +45,7 @@ export function FormEdicion({ edicion, alTerminar }: { edicion?: Edicion; alTerm
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosEdicion>({
     resolver: zodResolver(esquemaEdicion),
     defaultValues: {
@@ -57,6 +58,8 @@ export function FormEdicion({ edicion, alTerminar }: { edicion?: Edicion; alTerm
     },
   })
   const descripcion = useWatch({ control, name: 'descripcion' })
+  // Los archivos elegidos o quitados también son cambios: están fuera de react-hook-form
+  useCambiosSinGuardar(isDirty || !!pdf || quitarPdf || !!portada || quitarPortada)
 
   // La vista previa es un recurso del navegador: se libera al cambiarla o al salir
   useEffect(() => () => {

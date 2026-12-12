@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { actualizarArticulo, crearArticulo } from '../api'
 import { esquemaArticulo, MAXIMO_PDF_MB, problemaDePdf, type DatosArticulo } from '../revista.esquema'
@@ -25,12 +26,14 @@ export function FormArticulo(props: { edicion: number; articulo?: Articulo; alTe
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosArticulo>({
     resolver: zodResolver(esquemaArticulo),
     defaultValues: { titulo: articulo?.titulo ?? '', autores: articulo?.autores ?? '', resumen: articulo?.resumen ?? '' },
   })
   const resumen = useWatch({ control, name: 'resumen' })
+  // El PDF elegido o quitado también es un cambio: está fuera de react-hook-form
+  useCambiosSinGuardar(isDirty || !!pdf || quitarPdf)
 
   function elegir(nuevo: File | undefined) {
     if (!nuevo) return

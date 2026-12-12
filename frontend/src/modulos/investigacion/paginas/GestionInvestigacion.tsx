@@ -5,6 +5,7 @@ import { Boton } from '@/compartido/ui/Boton'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoBuscar } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { opcionesDe } from '@/compartido/ui/opciones'
 import { Pestanas } from '@/compartido/ui/Pestanas'
 import { Selector } from '@/compartido/ui/Selector'
@@ -48,22 +49,19 @@ function Proyectos({ datos }: { datos: Datos }) {
 
   return (
     <>
-      {puedeCrear && !creando && (
+      {puedeCrear && (
         <Boton type="button" onClick={() => setCreando(true)} className="mb-6 inline-flex items-center gap-2">
           <IconoAgregar width={18} height={18} /> Registrar proyecto
         </Boton>
       )}
 
       {creando && (
-        <section aria-labelledby="titulo-nuevo-proyecto" className="mb-10 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave md:p-6">
-          <h2 id="titulo-nuevo-proyecto" className="mb-6 text-xl text-titulo">
-            Nuevo proyecto
-          </h2>
+        <Modal titulo="Nuevo proyecto" alCerrar={() => setCreando(false)}>
           <FormProyecto lineas={lineas} alTerminar={() => setCreando(false)} />
-        </section>
+        </Modal>
       )}
 
-      {proyectos.length === 0 && !creando && (
+      {proyectos.length === 0 && (
         <div className="rounded-tema border border-borde-tarjeta bg-tarjeta px-6 py-12 text-center sombra-suave">
           <p className="font-semibold text-titulo">Todavía no hay proyectos registrados.</p>
           <p className="mt-1 text-texto-suave">Los proyectos de investigación, de aula (PIA) y de semilleros aparecerán aquí.</p>

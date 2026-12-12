@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Plus, Edit2, Trash2, X, Eye } from 'lucide-react'
+import { Plus, Edit2, Trash2, Eye } from 'lucide-react'
 import { Link } from 'react-router'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
@@ -43,9 +44,9 @@ export function GestionNoticias() {
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina titulo="Gestión de Noticias" subtitulo="Administre las noticias, comunicados y publicaciones del portal." />
         {puedeCrear && (
-          <Boton type="button" onClick={abrirModalCrear} className="mb-6 inline-flex items-center gap-2">
+          <Boton type="button" onClick={abrirModalCrear} aria-haspopup="dialog" className="mb-6 inline-flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Nueva Noticia
+            Nueva noticia
           </Boton>
         )}
       </div>
@@ -66,7 +67,7 @@ export function GestionNoticias() {
         <div className="rounded-tema border border-borde bg-fondo p-12 text-center text-texto">
           <p className="text-base font-medium text-titulo">No hay noticias registradas</p>
           {puedeCrear && (
-            <p className="mt-1 text-xs opacity-75">Haga clic en &quot;Nueva Noticia&quot; para crear la primera.</p>
+            <p className="mt-1 text-xs opacity-75">Haga clic en &quot;Nueva noticia&quot; para crear la primera.</p>
           )}
         </div>
       )}
@@ -126,6 +127,7 @@ export function GestionNoticias() {
                         <Boton
                           type="button"
                           variante="borde"
+                          aria-haspopup="dialog"
                           onClick={() => abrirModalEditar(item)}
                           className="flex items-center gap-2 text-sm"
                         >
@@ -151,31 +153,14 @@ export function GestionNoticias() {
         </div>
       )}
 
-      {/* Modal Crear / Editar */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-marino-oscuro/70 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-tema border border-borde bg-fondo p-6 sombra-elevada">
-            <div className="mb-4 flex items-center justify-between border-b border-borde pb-3">
-              <h2 className="text-xl font-bold text-titulo">
-                {noticiaEditando ? 'Editar Noticia' : 'Nueva Noticia'}
-              </h2>
-              <button
-                type="button"
-                onClick={cerrarModal}
-                aria-label="Cerrar"
-                className="rounded-tema p-1 text-texto hover:bg-marino/10 hover:text-acento"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <FormularioNoticia
-              noticia={noticiaEditando}
-              alGuardar={cerrarModal}
-              alCancelar={cerrarModal}
-            />
-          </div>
-        </div>
+        <Modal
+          titulo={noticiaEditando ? 'Editar noticia' : 'Nueva noticia'}
+          descripcion={noticiaEditando?.titulo}
+          alCerrar={cerrarModal}
+        >
+          <FormularioNoticia noticia={noticiaEditando} alGuardar={cerrarModal} alCancelar={cerrarModal} />
+        </Modal>
       )}
     </div>
   )

@@ -4,6 +4,7 @@ import { Boton } from '@/compartido/ui/Boton'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoBuscar } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { Selector } from '@/compartido/ui/Selector'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FilaDocumento } from '../componentes/FilaDocumento'
@@ -38,7 +39,7 @@ export function GestionDocumentos() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina titulo="Documentos" subtitulo="Reglamentos, formularios y demás archivos que la comunidad universitaria puede descargar." />
-        {puedeCrear && !subiendo && (
+        {puedeCrear && (
           <Boton type="button" onClick={() => setSubiendo(true)} className="mb-6 inline-flex items-center gap-2">
             <IconoAgregar width={18} height={18} /> Subir documento
           </Boton>
@@ -46,13 +47,9 @@ export function GestionDocumentos() {
       </div>
 
       {subiendo && (
-        <section aria-labelledby="titulo-subir" className="mb-10 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave md:p-6">
-          <h2 id="titulo-subir" className="text-xl text-titulo">
-            Subir documento
-          </h2>
-          <p className="mb-6 mt-1 text-sm text-texto-suave">Quedará disponible en la sección Documentos del portal.</p>
+        <Modal titulo="Subir documento" descripcion="Quedará disponible en la sección Documentos del portal." alCerrar={() => setSubiendo(false)}>
           <FormDocumento alTerminar={() => setSubiendo(false)} />
-        </section>
+        </Modal>
       )}
 
       {isPending && <EstadoCarga />}
@@ -66,7 +63,7 @@ export function GestionDocumentos() {
         </div>
       )}
 
-      {documentos && documentos.length === 0 && !subiendo && (
+      {documentos && documentos.length === 0 && (
         <div className="rounded-tema border border-borde-tarjeta bg-tarjeta px-6 py-12 text-center sombra-suave">
           <p className="font-semibold text-titulo">Todavía no hay documentos.</p>
           <p className="mt-1 text-texto-suave">Los que suba aparecerán aquí y en la sección Documentos del portal.</p>

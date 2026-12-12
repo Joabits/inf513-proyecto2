@@ -3,6 +3,7 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FilaPersona } from '../componentes/FilaPersona'
 import { FormPersona } from '../componentes/FormPersona'
@@ -53,19 +54,12 @@ export function GestionDocentes() {
                 <h2 id={`grupo-${grupo}`} className="text-xl text-titulo">
                   {GRUPOS[grupo]} <span className="text-base font-normal text-texto-suave">({lista.length})</span>
                 </h2>
-                {puedeCrear && agregando !== grupo && (
+                {puedeCrear && (
                   <Boton type="button" variante="borde" onClick={() => setAgregando(grupo)} className="inline-flex items-center gap-2 text-sm">
                     <IconoAgregar width={16} height={16} /> Agregar
                   </Boton>
                 )}
               </div>
-
-              {agregando === grupo && (
-                <div className="mb-4 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave md:p-6">
-                  <h3 className="mb-5 text-lg text-titulo">Agregar a {GRUPOS[grupo].toLowerCase()}</h3>
-                  <FormPersona grupoInicial={grupo} alTerminar={() => setAgregando(null)} />
-                </div>
-              )}
 
               {lista.length > 0 ? (
                 <ul className="space-y-3">
@@ -81,17 +75,21 @@ export function GestionDocentes() {
                   ))}
                 </ul>
               ) : (
-                agregando !== grupo && (
-                  <p className="rounded-tema border border-dashed border-borde px-5 py-6 text-center text-sm text-texto-suave">
-                    {grupo === 'docente'
-                      ? 'Aún no hay docentes. Mientras tanto, el portal muestra esta sección como «En construcción».'
-                      : 'No hay personas en este grupo.'}
-                  </p>
-                )
+                <p className="rounded-tema border border-dashed border-borde px-5 py-6 text-center text-sm text-texto-suave">
+                  {grupo === 'docente'
+                    ? 'Aún no hay docentes. Mientras tanto, el portal muestra esta sección como «En construcción».'
+                    : 'No hay personas en este grupo.'}
+                </p>
               )}
             </section>
           )
         })}
+
+      {agregando && (
+        <Modal titulo={`Agregar a ${GRUPOS[agregando].toLowerCase()}`} alCerrar={() => setAgregando(null)}>
+          <FormPersona grupoInicial={agregando} alTerminar={() => setAgregando(null)} />
+        </Modal>
+      )}
     </div>
   )
 }

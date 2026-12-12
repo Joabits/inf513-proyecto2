@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { RUTA_BASE, type ErroresValidacion } from '@/compartido/api/cliente'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import {
   galeriaSchema,
@@ -45,7 +46,7 @@ export function FormularioGaleria({
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<GaleriaFormulario>({
     resolver: zodResolver(galeriaSchema),
     defaultValues: {
@@ -54,6 +55,8 @@ export function FormularioGaleria({
       publicado: galeria?.publicado ?? true,
     },
   })
+  // La imagen elegida no pasa por react-hook-form: también cuenta como cambio
+  useCambiosSinGuardar(isDirty || !!archivo)
 
   const manejarCambioArchivo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const seleccionado = e.target.files?.[0] ?? null
