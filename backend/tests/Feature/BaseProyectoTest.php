@@ -175,7 +175,7 @@ class BaseProyectoTest extends TestCase
         // Solo los registros de este usuario: en PostgreSQL el trigger de permisos también anota lo que cargan los seeders
         $acciones = DB::table('bitacora')->where('tipo', 'auditoria')->where('recurso', 'Usuario #'.$usuario->id)->orderBy('id')->pluck('accion')->all();
         $this->assertSame(['crear_usuario', 'cambiar_rol', 'desactivar_usuario'], $acciones);
-        $this->assertSame('Usuario -> Editor de Comunicación', DB::table('bitacora')->where('accion', 'cambiar_rol')->value('detalle'));
+        $this->assertSame('Graduado -> Editor de Comunicación', DB::table('bitacora')->where('accion', 'cambiar_rol')->value('detalle'));
     }
 
     public function test_se_registran_los_recursos_accedidos_con_ip(): void

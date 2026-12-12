@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { Ref } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import { useController, useForm, type UseFormRegister } from 'react-hook-form'
+import { Link } from 'react-router'
 import { aplicarErrores } from '@/compartido/api/errores'
+import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
+import { EntradaClave } from '@/compartido/ui/EntradaClave'
 import { Interruptor } from '@/compartido/ui/Interruptor'
 import { Selector } from '@/compartido/ui/Selector'
 import type { Rol, Usuario } from '../tipos'
@@ -15,7 +19,15 @@ import {
   type DatosNuevoUsuario,
   type DatosUsuario,
 } from '../usuarios.esquema'
-import { EntradaClave } from './EntradaClave'
+
+/**
+ * Aquí solo se eligen roles del personal. El rol Graduado (slug 'usuario') lo tienen las cuentas que se crean en
+ * Graduados junto con los datos del graduado; el servidor tampoco lo acepta aquí (GuardarUsuarioRequest).
+ */
+const SLUG_GRADUADO = 'usuario'
+const delPersonal = (roles: Rol[]) => roles.filter((rol) => rol.slug !== SLUG_GRADUADO)
+
+const ENLACE = 'font-semibold text-titulo underline underline-offset-4 hover:text-acento'
 
 /** El campo `rol_id` de cada formulario, ya conectado con useController. */
 interface CampoRol {
@@ -32,7 +44,8 @@ function DatosCuenta(props: {
   errores: Partial<Record<keyof DatosUsuario, { message?: string }>>
   roles: Rol[]
   campoRol: CampoRol
-  rolFijo?: string
+  /** El rol no se puede cambiar aquí: se muestra como texto, con el motivo. */
+  rolFijo?: { nombre: string; motivo: ReactNode }
 }) {
   const { prefijo, register, errores, roles, rolFijo } = props
   const { ref: refRol, value: rolElegido, onChange: cambiarRol, onBlur: salirRol } = props.campoRol
@@ -69,8 +82,8 @@ function DatosCuenta(props: {
       {rolFijo ? (
         <div>
           <p className="text-sm font-semibold text-titulo">Rol</p>
-          <p className="mt-1 rounded-tema border border-borde bg-superficie px-3 py-2">{rolFijo}</p>
-          <p className="mt-1 text-sm text-texto-suave">No puede cambiar su propio rol: pídaselo a otro Director de Carrera.</p>
+          <p className="mt-1 rounded-tema border border-borde bg-superficie px-3 py-2">{rolFijo.nombre}</p>
+          <p className="mt-1 text-sm text-texto-suave">{rolFijo.motivo}</p>
         </div>
       ) : (
         <Campo id={`${prefijo}-rol`} etiqueta="Rol" ayuda={descripcion} error={errores.rol_id?.message}>
@@ -88,6 +101,47 @@ function DatosCuenta(props: {
         </Campo>
       )}
     </>
+  )
+}
+
+/**
+ * Las cuentas de graduados se crean en Graduados. La pista va antes de los campos, para leerla antes de escribir; si
+ * ya escribió algo, el enlace pregunta antes de salir (la ventana solo protege Escape, la X y el fondo, no un enlace).
+ */
+function PistaGraduado({ hayCambios }: { hayCambios: boolean }) {
+  const [preguntando, setPreguntando] = useState(false)
+
+  return (
+    <div className="text-sm text-texto-suave">
+      <p>
+        ¿Es un graduado? Regístrelo en{' '}
+        <Link
+          to="/gestion/graduados"
+          className={ENLACE}
+          onClick={(evento) => {
+            if (!hayCambios) return
+            evento.preventDefault()
+            setPreguntando(true)
+          }}
+        >
+          Graduados
+        </Link>
+        , con sus datos, su foto y su contraseña.
+      </p>
+      {preguntando && (
+        <div role="alert" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-tema border border-borde bg-superficie px-3 py-2">
+          <p className="font-semibold text-titulo">Lo que escribió aquí no se guarda. ¿Ir a Graduados de todos modos?</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/gestion/graduados" className={ENLACE}>
+              Ir a Graduados
+            </Link>
+            <button type="button" onClick={() => setPreguntando(false)} className={ENLACE}>
+              Seguir aquí
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -114,28 +168,31 @@ function Acciones({ ocupado, texto, alCancelar, error }: { ocupado: boolean; tex
 export function FormNuevoUsuario({ alTerminar }: { alTerminar: () => void }) {
   const crear = useCrearUsuario()
   const { data: roles = [] } = useRoles()
+  const gestionaGraduados = usePermiso('graduados.crear')
   const {
     register,
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosNuevoUsuario>({
     resolver: zodResolver(esquemaNuevoUsuario),
     defaultValues: { nombre: '', email: '', rol_id: '', password: '', password_confirmation: '', activo: true },
   })
   const { field: campoRol } = useController({ control, name: 'rol_id' })
+  useCambiosSinGuardar(isDirty)
 
   const enviar = (datos: DatosNuevoUsuario) =>
     crear.mutate(datos, { onSuccess: alTerminar, onError: (e) => aplicarErrores(e, setError) })
 
   return (
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-6">
+      {gestionaGraduados && <PistaGraduado hayCambios={isDirty} />}
       <DatosCuenta
         prefijo="usuario-nuevo"
         register={register}
         errores={errors}
-        roles={roles}
+        roles={delPersonal(roles)}
         campoRol={campoRol}
       />
 
@@ -171,17 +228,36 @@ export function FormEditarUsuario({ usuario, alTerminar }: { usuario: Usuario; a
   const actualizar = useActualizarUsuario(usuario.id)
   const { data: roles = [] } = useRoles()
   const prefijo = `usuario-${usuario.id}`
+  const nombreRol = usuario.rol?.nombre ?? 'Sin rol'
+  const rolFijo =
+    usuario.rol?.slug === SLUG_GRADUADO
+      ? {
+          nombre: nombreRol,
+          motivo: (
+            <>
+              Es la cuenta de un graduado: su rol no cambia. Sus datos y su foto se editan en{' '}
+              <Link to="/gestion/graduados" className={ENLACE}>
+                Graduados
+              </Link>
+              .
+            </>
+          ),
+        }
+      : usuario.es_usted
+        ? { nombre: nombreRol, motivo: 'No puede cambiar su propio rol: pídaselo a otro Director de Carrera.' }
+        : undefined
   const {
     register,
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosUsuario>({
     resolver: zodResolver(esquemaUsuario),
     defaultValues: { nombre: usuario.nombre, email: usuario.email, rol_id: usuario.rol ? String(usuario.rol.id) : '' },
   })
   const { field: campoRol } = useController({ control, name: 'rol_id' })
+  useCambiosSinGuardar(isDirty)
 
   const enviar = (datos: DatosUsuario) =>
     actualizar.mutate(datos, { onSuccess: alTerminar, onError: (e) => aplicarErrores(e, setError) })
@@ -192,9 +268,9 @@ export function FormEditarUsuario({ usuario, alTerminar }: { usuario: Usuario; a
         prefijo={prefijo}
         register={register}
         errores={errors}
-        roles={roles}
+        roles={delPersonal(roles)}
         campoRol={campoRol}
-        rolFijo={usuario.es_usted ? (usuario.rol?.nombre ?? 'Sin rol') : undefined}
+        rolFijo={rolFijo}
       />
       <Acciones ocupado={actualizar.isPending} texto="Guardar cambios" alCancelar={alTerminar} error={errors.root?.message} />
     </form>

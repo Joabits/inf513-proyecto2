@@ -73,13 +73,13 @@ class CuentaDirectorTest extends TestCase
     {
         $existente = User::factory()->create([
             'email' => 'ana.perez@uagrm.edu.bo',
-            'rol_id' => Rol::where('slug', Rol::USUARIO)->value('id'),
+            'rol_id' => Rol::where('slug', Rol::EDITOR_INSTITUCIONAL)->value('id'),
             'activo' => false,
         ]);
         $pregunta = 'Ya existe una cuenta con ese correo. ¿Convertirla en Director, activarla y cambiarle la contraseña?';
 
         $this->crearDirector()->expectsConfirmation($pregunta, 'no')->assertFailed();
-        $this->assertSame(Rol::USUARIO, $existente->fresh()->rol->slug);
+        $this->assertSame(Rol::EDITOR_INSTITUCIONAL, $existente->fresh()->rol->slug);
 
         $this->crearDirector()->expectsConfirmation($pregunta, 'yes')->assertSuccessful();
         $existente->refresh();
@@ -87,5 +87,22 @@ class CuentaDirectorTest extends TestCase
         $this->assertTrue($existente->activo);
         $this->assertTrue(Hash::check(self::CLAVE, $existente->password));
         $this->assertDatabaseHas('bitacora', ['tipo' => 'accion', 'accion' => 'cambiar_clave']);
+    }
+
+    public function test_no_convierte_la_cuenta_de_un_graduado(): void
+    {
+        $graduado = User::factory()->create([
+            'email' => 'ana.perez@uagrm.edu.bo',
+            'rol_id' => Rol::where('slug', Rol::USUARIO)->value('id'),
+        ]);
+        $hash = $graduado->password;
+
+        $this->crearDirector()
+            ->expectsOutput('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Use otro correo.')
+            ->assertFailed();
+
+        $graduado->refresh();
+        $this->assertSame(Rol::USUARIO, $graduado->rol->slug);
+        $this->assertSame($hash, $graduado->password);
     }
 }

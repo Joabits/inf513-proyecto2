@@ -29,7 +29,7 @@ class UsuarioPruebaSeeder extends Seeder
             [Rol::DIRECTOR, 'Director de Carrera (prueba)', 'director@cae.test'],
             [Rol::EDITOR_INSTITUCIONAL, 'Editor Institucional (prueba)', 'institucional@cae.test'],
             [Rol::EDITOR_COMUNICACION, 'Editor de Comunicación (prueba)', 'comunicacion@cae.test'],
-            [Rol::USUARIO, 'Usuario (prueba)', 'usuario@cae.test'],
+            [Rol::USUARIO, 'Graduado (prueba)', 'usuario@cae.test'],
         ];
 
         foreach ($usuarios as [$slug, $nombre, $correo]) {

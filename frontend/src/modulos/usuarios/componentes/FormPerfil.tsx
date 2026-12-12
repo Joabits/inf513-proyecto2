@@ -4,11 +4,11 @@ import { aplicarErrores } from '@/compartido/api/errores'
 import type { UsuarioSesion } from '@/compartido/sesion/tipos'
 import { Boton } from '@/compartido/ui/Boton'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
+import { EntradaClave } from '@/compartido/ui/EntradaClave'
 import { IconoListo } from '@/compartido/ui/Iconos'
 import { Tarjeta } from '@/compartido/ui/Tarjeta'
 import { useActualizarPerfil } from '../useUsuarios'
 import { esquemaPerfil, type DatosPerfil } from '../usuarios.esquema'
-import { EntradaClave } from './EntradaClave'
 
 /** Nombre y correo de la propia cuenta. El correo es con el que se ingresa: cambiarlo pide la contraseña actual. */
 export function FormPerfil({ usuario }: { usuario: UsuarioSesion }) {

@@ -3,11 +3,11 @@ import { useForm } from 'react-hook-form'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { Campo } from '@/compartido/ui/Campo'
+import { EntradaClave } from '@/compartido/ui/EntradaClave'
 import { IconoListo } from '@/compartido/ui/Iconos'
 import { Tarjeta } from '@/compartido/ui/Tarjeta'
 import { useCambiarMiClave } from '../useUsuarios'
 import { esquemaMiClave, MINIMO_CLAVE, type DatosMiClave } from '../usuarios.esquema'
-import { EntradaClave } from './EntradaClave'
 
 /** La persona cambia su propia contraseña. Se cierran sus otras sesiones abiertas; esta sigue. */
 export function FormMiClave() {

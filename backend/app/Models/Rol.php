@@ -11,6 +11,7 @@ class Rol extends Model
     public const DIRECTOR = 'director';
     public const EDITOR_INSTITUCIONAL = 'editor_institucional';
     public const EDITOR_COMUNICACION = 'editor_comunicacion';
+    /** Se muestra como «Graduado»: solo los graduados tienen este rol (ver RolSeeder). */
     public const USUARIO = 'usuario';
 
     protected $table = 'roles';

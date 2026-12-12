@@ -4,6 +4,7 @@ import { FotoCuenta } from '@/compartido/sesion/FotoCuenta'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoActivar, IconoDesactivar, IconoEditar, IconoEliminar, IconoLlave } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { formatoFechaHora } from '../formato'
 import type { Usuario } from '../tipos'
 import { useCambiarEstado, useEliminarUsuario } from '../useUsuarios'
@@ -17,7 +18,7 @@ const ETIQUETA = 'inline-flex items-center rounded-full border px-2.5 py-0.5 tex
 
 type Panel = 'editar' | 'clave' | null
 
-/** Una cuenta con sus acciones. Editar y cambiar la contraseña se abren dentro de la misma fila. */
+/** Una cuenta con sus acciones. Editar se abre en una ventana; cambiar la contraseña, dentro de la misma fila. */
 export function FilaUsuario({ usuario }: { usuario: Usuario }) {
   const [panel, setPanel] = useState<Panel>(null)
   const estado = useCambiarEstado()
@@ -56,7 +57,7 @@ export function FilaUsuario({ usuario }: { usuario: Usuario }) {
 
           {puedeEditar && (
             <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
-              <button type="button" className={ACCION} aria-expanded={panel === 'editar'} aria-controls={idPanel} onClick={() => alternar('editar')}>
+              <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setPanel('editar')}>
                 <IconoEditar width={16} height={16} /> Editar
               </button>
               <button type="button" className={ACCION} aria-expanded={panel === 'clave'} aria-controls={idPanel} onClick={() => alternar('clave')}>
@@ -94,13 +95,15 @@ export function FilaUsuario({ usuario }: { usuario: Usuario }) {
             </p>
           )}
 
-          {panel && (
+          {panel === 'editar' && (
+            <Modal titulo="Editar cuenta" descripcion={usuario.email} alCerrar={() => setPanel(null)}>
+              <FormEditarUsuario usuario={usuario} alTerminar={() => setPanel(null)} />
+            </Modal>
+          )}
+
+          {panel === 'clave' && (
             <div id={idPanel} className="mt-5">
-              {panel === 'editar' ? (
-                <FormEditarUsuario usuario={usuario} alTerminar={() => setPanel(null)} />
-              ) : (
-                <FormClave usuario={usuario} alTerminar={() => setPanel(null)} />
-              )}
+              <FormClave usuario={usuario} alTerminar={() => setPanel(null)} />
             </div>
           )}
         </div>

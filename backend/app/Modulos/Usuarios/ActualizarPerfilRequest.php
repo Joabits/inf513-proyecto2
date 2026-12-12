@@ -29,7 +29,7 @@ class ActualizarPerfilRequest extends FormRequest
         $usuario = $this->user();
 
         $reglas = [
-            'nombre' => ['required', 'string', 'min:3', 'max:120'],
+            'nombre' => ['required', 'string', 'min:3', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario)],
         ];
 

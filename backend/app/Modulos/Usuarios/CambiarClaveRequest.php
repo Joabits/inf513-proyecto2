@@ -7,7 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 class CambiarClaveRequest extends FormRequest
 {
-    /** Igual en el formulario de React (usuarios.esquema.ts): si cambia aquí, cambia allá. */
+    /** Igual en React (compartido/validacion/clave.ts, la usan Usuarios y Graduados): si cambia aquí, cambia allá. */
     public static function reglasClave(): array
     {
         return [Password::min(8)->letters()->numbers()];
