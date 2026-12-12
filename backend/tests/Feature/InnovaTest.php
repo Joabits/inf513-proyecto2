@@ -107,6 +107,53 @@ class InnovaTest extends TestCase
             ->assertJsonPath('errors', fn ($e) => $e['servicios.1.nombre'] === ['Ya hay otro servicio con ese nombre.']);
     }
 
+    public function test_el_editor_guarda_el_contacto_de_innova_y_se_limpian_los_enlaces(): void
+    {
+        $this->actingAs($this->cuenta())
+            ->putJson('/api/innova/contenido', [
+                'presentacion' => 'INNOVA es la Empresa Junior de la Carrera de Administración de Empresas.',
+                'recibe_solicitudes' => true,
+                'ubicacion' => '  Módulo 255 (Planta Baja),   FCEE  ',
+                'whatsapp' => '755 18 122',
+                'facebook' => 'https://www.facebook.com/share/1AGvSwS8jj/',
+                'instagram' => 'https://www.instagram.com/innova.fcee?igsh=abc123',
+                'tiktok' => 'https://www.tiktok.com/@innova.fcee?_r=1&_t=xyz',
+            ])
+            ->assertOk()
+            ->assertJsonPath('contenido.ubicacion', 'Módulo 255 (Planta Baja), FCEE')
+            ->assertJsonPath('contenido.whatsapp', '59175518122')
+            ->assertJsonPath('contenido.facebook', 'https://www.facebook.com/share/1AGvSwS8jj/')
+            ->assertJsonPath('contenido.instagram', 'https://www.instagram.com/innova.fcee')
+            ->assertJsonPath('contenido.tiktok', 'https://www.tiktok.com/@innova.fcee');
+
+        $this->getJson('/api/innova')->assertJsonPath('contenido.whatsapp', '59175518122');
+    }
+
+    public function test_el_contacto_de_innova_rechaza_numeros_y_enlaces_que_no_corresponden(): void
+    {
+        $this->actingAs($this->cuenta())
+            ->putJson('/api/innova/contenido', [
+                'presentacion' => 'INNOVA es la Empresa Junior de la Carrera de Administración de Empresas.',
+                'recibe_solicitudes' => true,
+                'whatsapp' => '3357778',
+                'facebook' => 'https://www.instagram.com/innova.fcee',
+                'instagram' => 'http://instagram.com/innova.fcee',
+                'tiktok' => 'https://tiktok.com.ejemplo.net/@innova',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['whatsapp', 'facebook', 'instagram', 'tiktok'])
+            ->assertJsonPath('errors.facebook.0', 'El enlace no es de Facebook.')
+            ->assertJsonPath('errors.tiktok.0', 'El enlace no es de TikTok.');
+
+        // Vaciar un campo lo quita de la página
+        $this->putJson('/api/innova/contenido', [
+            'presentacion' => 'INNOVA es la Empresa Junior de la Carrera de Administración de Empresas.',
+            'recibe_solicitudes' => true,
+            'whatsapp' => '',
+            'tiktok' => '   ',
+        ])->assertOk()->assertJsonPath('contenido.whatsapp', null)->assertJsonPath('contenido.tiktok', null);
+    }
+
     // ---------- CU-09 Enviar solicitud a INNOVA ----------
 
     public function test_un_visitante_envia_una_solicitud(): void

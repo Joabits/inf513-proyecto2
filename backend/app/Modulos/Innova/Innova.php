@@ -10,7 +10,10 @@ class Innova extends Model
 {
     protected $table = 'innova';
 
-    protected $fillable = ['presentacion', 'mision', 'vision', 'correo', 'recibe_solicitudes'];
+    protected $fillable = [
+        'presentacion', 'mision', 'vision', 'correo', 'recibe_solicitudes',
+        'ubicacion', 'whatsapp', 'facebook', 'instagram', 'tiktok',
+    ];
 
     protected $attributes = ['recibe_solicitudes' => true];
 

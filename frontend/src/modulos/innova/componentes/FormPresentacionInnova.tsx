@@ -12,11 +12,24 @@ import { useGuardarInnova } from '../useInnova'
 const SECCION = 'space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6 [&>legend+*]:clear-both'
 const LEYENDA = 'float-left mb-1 w-full text-lg font-bold text-titulo'
 
+/** Enlaces de las redes de INNOVA. De Instagram y TikTok se puede pegar el enlace de «Compartir perfil»: se guarda sin lo que va después del «?». */
+const REDES = [
+  { campo: 'facebook', etiqueta: 'Facebook', ejemplo: 'https://www.facebook.com/…' },
+  { campo: 'instagram', etiqueta: 'Instagram', ejemplo: 'https://www.instagram.com/…' },
+  { campo: 'tiktok', etiqueta: 'TikTok', ejemplo: 'https://www.tiktok.com/@…' },
+] as const
+
 const valoresDe = (contenido: ContenidoInnova | null): DatosPresentacion => ({
   presentacion: contenido?.presentacion ?? '',
   mision: contenido?.mision ?? '',
   vision: contenido?.vision ?? '',
   correo: contenido?.correo ?? '',
+  ubicacion: contenido?.ubicacion ?? '',
+  // Se guarda con el 591; un celular de Bolivia se muestra sin él, como pide la ayuda del campo
+  whatsapp: contenido?.whatsapp?.replace(/^591(?=[67][0-9]{7}$)/, '') ?? '',
+  facebook: contenido?.facebook ?? '',
+  instagram: contenido?.instagram ?? '',
+  tiktok: contenido?.tiktok ?? '',
   recibe_solicitudes: contenido?.recibe_solicitudes ?? true,
 })
 
@@ -75,9 +88,32 @@ export function FormPresentacionInnova({ contenido }: { contenido: ContenidoInno
             <textarea rows={4} {...entrada('vision')} />
           </Campo>
         </div>
-        <Campo id="innova-correo" etiqueta="Correo de INNOVA" opcional ayuda="Se muestra junto al formulario de solicitud." error={errors.correo?.message}>
-          <input type="email" placeholder="innova@uagrm.edu.bo" {...entrada('correo')} />
+      </fieldset>
+
+      <fieldset className={SECCION}>
+        <legend className={LEYENDA}>Contacto</legend>
+        <p className="text-sm text-texto-suave">
+          Se muestra en la página de INNOVA, junto al formulario de solicitud. Son los datos de INNOVA, no los de la Carrera; deje
+          vacío lo que no use.
+        </p>
+        <Campo id="innova-ubicacion" etiqueta="Ubicación" opcional error={errors.ubicacion?.message} usados={valores.ubicacion?.length} limite={160}>
+          <input type="text" placeholder="Módulo, planta y edificio" {...entrada('ubicacion')} />
         </Campo>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Campo id="innova-whatsapp" etiqueta="WhatsApp" opcional ayuda="Un celular de Bolivia, sin el 591: 70000000." error={errors.whatsapp?.message}>
+            <input type="text" inputMode="tel" autoComplete="off" placeholder="70000000" {...entrada('whatsapp')} />
+          </Campo>
+          <Campo id="innova-correo" etiqueta="Correo" opcional error={errors.correo?.message}>
+            <input type="email" placeholder="innova@gmail.com" {...entrada('correo')} />
+          </Campo>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {REDES.map(({ campo, etiqueta, ejemplo }) => (
+            <Campo key={campo} id={`innova-${campo}`} etiqueta={etiqueta} opcional error={errors[campo]?.message}>
+              <input type="url" autoComplete="off" placeholder={ejemplo} {...entrada(campo)} />
+            </Campo>
+          ))}
+        </div>
 
         <BarraGuardar sucio={isDirty} guardando={guardar.isPending} guardado={guardar.isSuccess && !isDirty} error={errors.root?.message} />
       </fieldset>

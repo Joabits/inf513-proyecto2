@@ -17,11 +17,48 @@ const correo = (obligatorio: boolean) =>
 
 // ---------- CU-22 ----------
 
+/** El backend quita espacios, +, guiones y paréntesis, y agrega el 591 a un celular de Bolivia (8 cifras que empiezan con 6 o 7). */
+const whatsapp = z
+  .string()
+  .trim()
+  .refine((v) => {
+    const numero = v.replace(/[\s+().-]/g, '')
+    return v === '' || /^[67][0-9]{7}$/.test(numero) || /^[0-9]{10,15}$/.test(numero)
+  }, 'Escriba el número de WhatsApp, por ejemplo 75518122 o, si no es de Bolivia, con el código de país.')
+
+/** Igual que ActualizarInnovaRequest::REDES */
+const DOMINIOS = {
+  facebook: { nombre: 'Facebook', dominios: ['facebook.com', 'fb.com'] },
+  instagram: { nombre: 'Instagram', dominios: ['instagram.com'] },
+  tiktok: { nombre: 'TikTok', dominios: ['tiktok.com'] },
+}
+
+const enlaceDeRed = (red: keyof typeof DOMINIOS) =>
+  z
+    .string()
+    .trim()
+    .max(300, 'Use como máximo 300 caracteres.')
+    .refine((v) => v === '' || /^https:\/\/\S+$/i.test(v), 'El enlace debe ser una dirección web que empiece con https://.')
+    .refine((v) => {
+      if (!/^https:\/\//i.test(v)) return true
+      try {
+        const host = new URL(v).hostname.toLowerCase()
+        return DOMINIOS[red].dominios.some((d) => host === d || host.endsWith(`.${d}`))
+      } catch {
+        return false
+      }
+    }, `El enlace no es de ${DOMINIOS[red].nombre}.`)
+
 export const esquemaPresentacion = z.object({
   presentacion: texto('la presentación', 2000).min(20, 'La presentación debe tener al menos 20 caracteres.'),
   mision: opcional(1000),
   vision: opcional(1000),
   correo: correo(false),
+  ubicacion: opcional(160),
+  whatsapp,
+  facebook: enlaceDeRed('facebook'),
+  instagram: enlaceDeRed('instagram'),
+  tiktok: enlaceDeRed('tiktok'),
   recibe_solicitudes: z.boolean(),
 })
 

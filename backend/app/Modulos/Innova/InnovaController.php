@@ -19,6 +19,11 @@ class InnovaController extends Controller
                 'mision' => $contenido->mision,
                 'vision' => $contenido->vision,
                 'correo' => $contenido->correo,
+                'ubicacion' => $contenido->ubicacion,
+                'whatsapp' => $contenido->whatsapp,
+                'facebook' => $contenido->facebook,
+                'instagram' => $contenido->instagram,
+                'tiktok' => $contenido->tiktok,
                 'recibe_solicitudes' => $contenido->recibe_solicitudes,
             ] : null,
             'servicios' => $servicios->map(fn (ServicioInnova $s) => [

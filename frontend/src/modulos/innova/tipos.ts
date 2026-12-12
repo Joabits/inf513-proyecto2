@@ -4,6 +4,12 @@ export interface ContenidoInnova {
   mision: string | null
   vision: string | null
   correo: string | null
+  ubicacion: string | null
+  /** Solo números, con el código de país: 59175518122 */
+  whatsapp: string | null
+  facebook: string | null
+  instagram: string | null
+  tiktok: string | null
   recibe_solicitudes: boolean
 }
 

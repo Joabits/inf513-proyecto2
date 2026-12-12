@@ -1,15 +1,21 @@
 import { useState } from 'react'
+import { NOMBRE_RED } from '@/compartido/configuracion/tipos'
+import { enlaceWhatsapp, formatoWhatsapp } from '@/compartido/configuracion/useConfiguracion'
 import { Boton } from '@/compartido/ui/Boton'
 import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { iconoPorTema } from '@/compartido/ui/iconoPorTema'
-import { IconoBandeja, IconoCorreo, IconoEnviar, IconoFlecha, IconoObjetivo, IconoVision } from '@/compartido/ui/Iconos'
+import { IconoRed } from '@/compartido/ui/IconoRed'
+import { IconoBandeja, IconoCorreo, IconoEnviar, IconoFlecha, IconoMensaje, IconoObjetivo, IconoUbicacion, IconoVision } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormSolicitud } from '../componentes/FormSolicitud'
 import { parrafos } from '../formato'
 import { useInnova } from '../useInnova'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
+
+const ENLACE = 'font-semibold text-titulo underline-offset-4 [overflow-wrap:anywhere] hover:text-acento hover:underline'
+const ICONO_DATO = 'mt-0.5 shrink-0 text-titulo'
 
 const PASOS = [
   { icono: IconoEnviar, texto: 'Envíe su solicitud con el formulario.' },
@@ -43,6 +49,9 @@ export function EmpresaJunior() {
     document.getElementById('solicitud')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     document.getElementById('solicitud-nombre')?.focus({ preventScroll: true })
   }
+
+  const redes = (['facebook', 'instagram', 'tiktok'] as const).flatMap((red) => (contenido?.[red] ? [{ red, url: contenido[red] }] : []))
+  const tieneContacto = !!(contenido?.ubicacion || contenido?.whatsapp || contenido?.correo || redes.length)
 
   const proposito = [
     { titulo: 'Misión', texto: contenido?.mision, icono: IconoObjetivo },
@@ -131,13 +140,53 @@ export function EmpresaJunior() {
               </li>
             ))}
           </ol>
-          {contenido?.correo && (
-            <p className="mt-7 flex items-center gap-2 text-texto">
-              <IconoCorreo width={18} height={18} aria-hidden="true" className="text-titulo" />
-              <a href={`mailto:${contenido.correo}`} className="font-semibold text-titulo underline-offset-4 hover:text-acento hover:underline">
-                {contenido.correo}
-              </a>
-            </p>
+          {tieneContacto && (
+            <div className="mt-8 border-t border-borde pt-6">
+              <h3 className="text-lg text-titulo">Contacto de INNOVA</h3>
+              <ul className="mt-4 space-y-3 text-texto">
+                {contenido?.ubicacion && (
+                  <li className="flex gap-3">
+                    <IconoUbicacion width={18} height={18} aria-hidden="true" className={ICONO_DATO} />
+                    <span>{contenido.ubicacion}</span>
+                  </li>
+                )}
+                {contenido?.whatsapp && (
+                  <li className="flex gap-3">
+                    <IconoMensaje width={18} height={18} aria-hidden="true" className={ICONO_DATO} />
+                    <a href={enlaceWhatsapp(contenido.whatsapp)} target="_blank" rel="noopener noreferrer" className={ENLACE}>
+                      WhatsApp {formatoWhatsapp(contenido.whatsapp)}
+                    </a>
+                  </li>
+                )}
+                {contenido?.correo && (
+                  <li className="flex gap-3">
+                    <IconoCorreo width={18} height={18} aria-hidden="true" className={ICONO_DATO} />
+                    <a href={`mailto:${contenido.correo}`} className={ENLACE}>
+                      {/* Un correo largo pasa a la línea siguiente antes de la @, no en medio del dominio */}
+                      {contenido.correo.split('@')[0]}
+                      <wbr />@{contenido.correo.split('@').slice(1).join('@')}
+                    </a>
+                  </li>
+                )}
+              </ul>
+              {redes.length > 0 && (
+                <ul aria-label="Redes sociales de INNOVA" className="mt-5 flex flex-wrap gap-2">
+                  {redes.map(({ red, url }) => (
+                    <li key={red}>
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="zona-tactil-alto inline-flex items-center gap-2 rounded-full border border-borde px-3.5 py-1.5 text-sm font-semibold text-titulo transition-colors hover:border-primario hover:text-acento"
+                      >
+                        <IconoRed red={red} size={16} />
+                        {NOMBRE_RED[red]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
 
