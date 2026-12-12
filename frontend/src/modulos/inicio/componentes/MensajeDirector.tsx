@@ -20,7 +20,7 @@ export function MensajeDirector({ portada }: { portada: Portada }) {
 
         <figure>
           <IconoCita aria-hidden="true" className={`h-9 w-9 text-acento md:h-11 md:w-11 ${conFoto ? '' : 'mx-auto'}`} />
-          <h2 id="mensaje-director" className="mt-3 text-sm font-bold uppercase tracking-widest text-acento md:mt-4">
+          <h2 id="mensaje-director" className="mt-3 text-lg font-bold text-acento md:mt-4">
             Mensaje del Director
           </h2>
           <blockquote className="mt-4 text-base font-medium leading-relaxed text-titulo sm:text-lg md:mt-5 md:text-xl lg:text-2xl lg:leading-relaxed">

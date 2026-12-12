@@ -16,6 +16,13 @@ const botonIcono = 'grid h-10 w-10 shrink-0 place-items-center rounded-full text
 const ANCHO_ESCRITORIO = 1024
 
 /**
+ * El cuadro de búsqueda va en la fila solo en pantallas anchas; más angostas, es un botón con lupa. Así el menú entra
+ * en la fila desde 1280 px, el ancho de muchas laptops (con el cuadro necesitaba unos 1.270 px y se escondía en ☰).
+ */
+const CON_CUADRO = 'min-[1440px]:block'
+const SIN_CUADRO = 'min-[1440px]:hidden'
+
+/**
  * Cabecera de UNA sola fila (64 px en celular, 72 px en PC), sin líneas divisorias:
  *   logo · menú (si cabe) · buscador · visualización · mi cuenta (con sesión) · ☰ (si el menú no cabe)
  *
@@ -80,13 +87,13 @@ export function Cabecera() {
         </nav>
 
         <div ref={acciones} className={`flex shrink-0 items-center gap-0.5 sm:gap-1 ${menuCabe ? '' : 'ml-auto'}`}>
-          <div className="mr-1 hidden w-40 lg:block">
+          <div className={`mr-1 hidden w-40 ${CON_CUADRO}`}>
             <Buscador id="buscar-escritorio" placeholder="Buscar..." />
           </div>
 
           <button
             type="button"
-            className={`${botonIcono} lg:hidden`}
+            className={`${botonIcono} ${SIN_CUADRO}`}
             aria-label={buscarAbierto ? 'Cerrar búsqueda' : 'Abrir búsqueda'}
             aria-expanded={buscarAbierto}
             onClick={() => setBuscarAbierto(!buscarAbierto)}
@@ -122,9 +129,9 @@ export function Cabecera() {
         </div>
       </div>
 
-      {/* Búsqueda desplegable en celular y tablet */}
+      {/* Búsqueda desplegable cuando la fila no lleva el cuadro */}
       {buscarAbierto && (
-        <div className="contenedor pb-3 lg:hidden">
+        <div className={`contenedor pb-3 ${SIN_CUADRO}`}>
           <Buscador id="buscar-desplegable" autoFocus alBuscar={() => setBuscarAbierto(false)} />
         </div>
       )}

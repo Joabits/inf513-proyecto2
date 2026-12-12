@@ -9,8 +9,6 @@ import { MapaProcesos } from '../componentes/MapaProcesos'
 import { useSgoe } from '../useSgoe'
 import type { DocumentoSgoe } from '../tipos'
 
-const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
-
 /** Los textos se guardan sin HTML: cada línea en blanco separa un párrafo. */
 const parrafos = (texto: string) =>
   texto
@@ -113,10 +111,10 @@ export function SistemaGestion() {
       {contenido && (
         <section aria-labelledby="titulo-sgoe" className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
           <div>
-            <h2 id="titulo-sgoe" className={ANTETITULO}>
+            <h2 id="titulo-sgoe" className="sr-only">
               El sistema
             </h2>
-            <Parrafos texto={contenido.presentacion} className="mt-4 text-lg leading-relaxed text-texto" />
+            <Parrafos texto={contenido.presentacion} className="text-lg leading-relaxed text-texto" />
           </div>
 
           {indice.length > 0 && (
@@ -144,8 +142,7 @@ export function SistemaGestion() {
 
       {contenido && (
         <section id="politica" aria-labelledby="titulo-politica" className="mt-12 scroll-mt-24 md:mt-20">
-          <p className={ANTETITULO}>Compromisos</p>
-          <h2 id="titulo-politica" className="mt-2 text-3xl text-titulo">
+          <h2 id="titulo-politica" className="text-3xl text-titulo">
             Política de Gestión Organizacional
           </h2>
           <Parrafos texto={contenido.politica} className="mt-4 max-w-3xl text-lg leading-relaxed text-texto" />
@@ -164,8 +161,7 @@ export function SistemaGestion() {
 
       {data && totalProcesos > 0 && (
         <section id="mapa" aria-labelledby="titulo-mapa" className="mt-12 scroll-mt-24 md:mt-20">
-          <p className={ANTETITULO}>Procesos del SGOE</p>
-          <h2 id="titulo-mapa" className="mt-2 text-3xl text-titulo">
+          <h2 id="titulo-mapa" className="text-3xl text-titulo">
             Mapa de procesos
           </h2>
           <p className="mb-8 mt-3 max-w-3xl text-texto-suave">
@@ -180,15 +176,13 @@ export function SistemaGestion() {
         <section id="documentacion" aria-label="Acreditación y estructura documental" className="mt-12 grid scroll-mt-24 gap-10 md:mt-20 lg:grid-cols-2 lg:gap-14">
           {contenido.acreditacion && (
             <div>
-              <p className={ANTETITULO}>CEUB</p>
-              <h2 className="mt-2 text-3xl text-titulo">Relación con la acreditación</h2>
+              <h2 className="text-3xl text-titulo">Relación con la acreditación</h2>
               <Parrafos texto={contenido.acreditacion} className="mt-4 leading-relaxed text-texto" />
             </div>
           )}
           {contenido.estructura_documental && (
             <div>
-              <p className={ANTETITULO}>Documentos</p>
-              <h2 className="mt-2 text-3xl text-titulo">Estructura documental</h2>
+              <h2 className="text-3xl text-titulo">Estructura documental</h2>
               <Parrafos texto={contenido.estructura_documental} className="mt-4 leading-relaxed text-texto" />
               {data.documentos.length > 0 && (
                 <ul aria-label="Documentos del sistema de gestión" className="mt-6 divide-y divide-borde border-y border-borde">

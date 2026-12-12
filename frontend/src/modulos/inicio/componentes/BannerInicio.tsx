@@ -42,7 +42,7 @@ export function BannerInicio({ banners }: { banners: Banner[] }) {
     <section
       aria-roledescription="carrusel"
       aria-label="Imágenes de la Carrera"
-      className="mb-10 md:mb-14"
+      className="mb-8 md:mb-10"
       onMouseEnter={() => setEncima(true)}
       onMouseLeave={() => setEncima(false)}
       onFocus={() => setEncima(true)}
@@ -63,8 +63,13 @@ export function BannerInicio({ banners }: { banners: Banner[] }) {
         inicioToque.current = null
       }}
     >
-      {/* Mientras avanza solo no se anuncia cada cambio; detenido, el lector de pantalla sí lee la imagen elegida */}
-      <div aria-live={avanza ? 'off' : 'polite'} className="relative aspect-[8/3] overflow-hidden rounded-tema bg-superficie sombra-suave">
+      {/* Mientras avanza solo no se anuncia cada cambio; detenido, el lector de pantalla sí lee la imagen elegida.
+          En 8:3 llega a la mitad de la pantalla en una laptop (1280 × 800) y tapa el nombre de la Carrera: desde lg la
+          altura se limita al 42 % de la pantalla (máximo 28 rem) y la foto se recorta un poco arriba y abajo */}
+      <div
+        aria-live={avanza ? 'off' : 'polite'}
+        className="relative aspect-[8/3] overflow-hidden rounded-tema bg-superficie sombra-suave lg:aspect-auto lg:h-[min(42svh,28rem)]"
+      >
         {banners.map((banner, i) => {
           const imagen = (
             <img

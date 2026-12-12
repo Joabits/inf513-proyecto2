@@ -19,8 +19,7 @@ export function VideoInicio() {
     <section aria-labelledby="titulo-video-inicio" className="franja-gris mt-12 py-14 md:mt-20 md:py-20">
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-acento">En video</p>
-          <h2 id="titulo-video-inicio" className="mt-2 text-3xl text-titulo md:text-4xl">
+          <h2 id="titulo-video-inicio" className="text-3xl text-titulo md:text-4xl">
             Conozca la Carrera
           </h2>
           <p className="mt-3 text-texto-suave md:text-lg">{enlace.titulo}, publicado por la Carrera en su canal oficial.</p>

@@ -96,8 +96,7 @@ export function Inicio() {
 
       {accesos.length > 0 && (
         <section aria-labelledby="explora" className="mt-12 md:mt-20">
-          <p className="text-sm font-bold uppercase tracking-widest text-acento">Accesos rápidos</p>
-          <h2 id="explora" className="mt-2 text-3xl text-titulo">
+          <h2 id="explora" className="text-3xl text-titulo">
             Explora la Carrera
           </h2>
           <CarruselAccesos accesos={accesos} />

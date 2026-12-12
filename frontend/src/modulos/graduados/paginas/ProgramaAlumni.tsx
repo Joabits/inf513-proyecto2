@@ -19,8 +19,6 @@ import { DirectorioGraduados } from '../componentes/DirectorioGraduados'
 import { useProgramaAlumni } from '../hooks/useGraduados'
 import type { ServicioAlumni } from '../tipos'
 
-const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
-
 /** Los textos se guardan sin HTML: cada línea en blanco separa un párrafo. */
 const parrafos = (texto: string) =>
   texto
@@ -91,10 +89,10 @@ export function ProgramaAlumni() {
       <section aria-labelledby="titulo-programa" className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
         {data?.contenido && (
           <div>
-            <h2 id="titulo-programa" className={ANTETITULO}>
+            <h2 id="titulo-programa" className="sr-only">
               El programa
             </h2>
-            <div className="mt-4 space-y-4 text-lg leading-relaxed text-texto">
+            <div className="space-y-4 text-lg leading-relaxed text-texto">
               {parrafos(data.contenido.presentacion).map((parrafo, i) => (
                 // Texto fijo que no se reordena: la posición sirve como clave
                 <p key={i}>{parrafo}</p>
@@ -131,8 +129,7 @@ export function ProgramaAlumni() {
 
       {lineas.length > 0 && (
         <section aria-labelledby="titulo-lineas" className="mt-12 md:mt-20">
-          <p className={ANTETITULO}>Cómo trabaja</p>
-          <h2 id="titulo-lineas" className="mt-2 text-3xl text-titulo">
+          <h2 id="titulo-lineas" className="text-3xl text-titulo">
             Dos líneas de trabajo
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -155,8 +152,7 @@ export function ProgramaAlumni() {
 
       {data && data.servicios.length > 0 && (
         <section aria-labelledby="titulo-servicios" className="mt-12 md:mt-20">
-          <p className={ANTETITULO}>Para los graduados</p>
-          <h2 id="titulo-servicios" className="mt-2 text-3xl text-titulo">
+          <h2 id="titulo-servicios" className="text-3xl text-titulo">
             Servicios y oportunidades
           </h2>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -173,8 +169,7 @@ export function ProgramaAlumni() {
       )}
 
       <section id="directorio" aria-labelledby="titulo-directorio" className="mt-12 scroll-mt-24 md:mt-20">
-        <p className={ANTETITULO}>Nuestros titulados</p>
-        <h2 id="titulo-directorio" className="mt-2 text-3xl text-titulo">
+        <h2 id="titulo-directorio" className="text-3xl text-titulo">
           Directorio de graduados
         </h2>
         <p className="mb-6 mt-3 text-texto-suave">Solo se muestran datos académicos: nombre, gestiones, modalidad y tema de graduación.</p>
