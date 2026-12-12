@@ -4,7 +4,7 @@ import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
 import { useMenu } from '@/compartido/menu/useMenu'
 import { useSesion } from '@/compartido/sesion/useSesion'
 import { BotonModo } from '@/compartido/tema/BotonModo'
-import { IconoBuscar, IconoCerrar, IconoMenu } from '@/compartido/ui/Iconos'
+import { IconoBuscar, IconoCerrar, IconoIngresar, IconoMenu } from '@/compartido/ui/Iconos'
 import { Buscador } from './Buscador'
 import { MenuEscritorio } from './MenuEscritorio'
 import { MenuMovil } from './MenuMovil'
@@ -100,6 +100,18 @@ export function Cabecera() {
             <div className="hidden lg:block">
               <MenuUsuario usuario={usuario} />
             </div>
+          )}
+
+          {/* Sin sesión: los graduados (y el personal) entran desde aquí; en celular, solo el ícono */}
+          {usuario === null && (
+            <Link
+              to="/gestion/ingresar"
+              title="Ingresar: graduados y personal de la Carrera"
+              className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-borde px-2.5 text-sm font-semibold text-titulo transition-colors hover:border-titulo sm:px-4"
+            >
+              <IconoIngresar width={18} height={18} aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Ingresar</span>
+            </Link>
           )}
 
           {!menuCabe && (
