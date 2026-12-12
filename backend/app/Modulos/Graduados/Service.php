@@ -5,13 +5,17 @@ namespace App\Modulos\Graduados;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as Coleccion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Service
 {
+    private const CARPETA_FOTOS = 'graduados';
+
     /** Los mismos campos que filtra el buscador de la pantalla (frontend: graduados/paginas/GestionGraduados.tsx). */
     private const CAMPOS_BUSQUEDA = ['nombre_completo', 'ci', 'modalidad', 'titulo_tema'];
 
@@ -121,6 +125,28 @@ class Service
         }
 
         return Model::create([...$datos, 'cuenta_id' => $cuenta->id, 'user_id' => $cuenta->id]);
+    }
+
+    /** Foto para el Directorio de Graduados: reemplaza la anterior, que se borra del disco. */
+    public function cambiarFoto(Model $graduado, UploadedFile $foto): Model
+    {
+        $anterior = $graduado->foto;
+        $graduado->update(['foto' => $foto->store(self::CARPETA_FOTOS, 'public')]);
+        if ($anterior) {
+            Storage::disk('public')->delete($anterior);
+        }
+
+        return $graduado;
+    }
+
+    public function quitarFoto(Model $graduado): Model
+    {
+        if ($graduado->foto) {
+            Storage::disk('public')->delete($graduado->foto);
+            $graduado->update(['foto' => null]);
+        }
+
+        return $graduado;
     }
 
     /**

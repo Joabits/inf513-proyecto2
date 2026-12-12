@@ -4,6 +4,7 @@ import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoBuscar, IconoGraduacion } from '@/compartido/ui/Iconos'
 import { useGraduadosPublicos } from '../hooks/useGraduados'
+import { FotoGraduado } from './FotoGraduado'
 
 const normalizar = (texto: string) =>
   texto
@@ -84,7 +85,10 @@ export function DirectorioGraduados() {
                       <span className="text-xs font-medium text-texto-suave">Egreso: {g.gestion_egreso}</span>
                     </div>
 
-                    <h3 className="mt-4 text-base font-bold text-titulo">{g.nombre_completo}</h3>
+                    <div className="mt-4 flex items-center gap-3">
+                      <FotoGraduado nombre={g.nombre_completo} foto={g.foto} />
+                      <h3 className="min-w-0 text-base font-bold text-titulo">{g.nombre_completo}</h3>
+                    </div>
 
                     {g.titulo_tema && (
                       <div className="mt-3 rounded-tema bg-superficie/50 p-3">

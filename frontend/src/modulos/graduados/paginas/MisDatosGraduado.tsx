@@ -3,6 +3,7 @@ import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormularioGraduado } from '../componentes/FormularioGraduado'
+import { SubirFotoGraduado } from '../componentes/SubirFotoGraduado'
 import { useGuardarMiGraduado, useMiGraduado } from '../hooks/useGraduados'
 import { pendienteDe } from '../seguimiento'
 
@@ -37,12 +38,14 @@ export function MisDatosGraduado() {
 
       {!isPending && !isError && (
         <div className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
+          <SubirFotoGraduado graduado={graduado ?? null} />
+
           <p className="mb-5 text-sm leading-relaxed text-texto-suave">
             {graduado
               ? 'Estos son los datos que tiene registrados. Corrija lo que haya cambiado y guarde.'
               : 'Todavía no registró sus datos. Complete el formulario para aparecer en el directorio de graduados.'}{' '}
-            En el directorio público solo se muestran su nombre, sus gestiones, la modalidad y el tema de graduación; su
-            situación laboral nunca se publica.
+            En el directorio público solo se muestran su nombre, su foto si la subió, sus gestiones, la modalidad y el tema de
+            graduación; su situación laboral nunca se publica.
           </p>
 
           {!guardado && pendienteDe(graduado ?? null) && (

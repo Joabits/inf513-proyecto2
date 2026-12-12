@@ -8,6 +8,8 @@ export interface Graduado {
   gestion_egreso: string
   modalidad: string
   titulo_tema: string | null
+  /** Dirección de la foto que subió el propio graduado para el directorio, o null */
+  foto: string | null
   user_id: number
   /** CU-10: la cuenta propia del graduado, si tiene */
   cuenta?: { correo: string; activa: boolean } | null
@@ -29,7 +31,7 @@ export interface Graduado {
 /** Lo que publica el Directorio de Graduados (/alumni): sin carnet, correo ni teléfono. */
 export type GraduadoPublico = Pick<
   Graduado,
-  'id' | 'nombre_completo' | 'gestion_ingreso' | 'gestion_egreso' | 'modalidad' | 'titulo_tema'
+  'id' | 'nombre_completo' | 'gestion_ingreso' | 'gestion_egreso' | 'modalidad' | 'titulo_tema' | 'foto'
 >
 
 export type GraduadoFormEntrada = {

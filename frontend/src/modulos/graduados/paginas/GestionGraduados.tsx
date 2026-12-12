@@ -5,16 +5,26 @@ import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { IconoActivar, IconoAgregar, IconoBuscar, IconoDesactivar, IconoDocumento, IconoEditar, IconoEliminar, IconoExterno } from '@/compartido/ui/Iconos'
+import { IconoActivar, IconoAgregar, IconoBuscar, IconoDesactivar, IconoDocumento, IconoEditar, IconoEliminar, IconoExterno, IconoImagen } from '@/compartido/ui/Iconos'
 import { Pestanas } from '@/compartido/ui/Pestanas'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
 import { exportarGraduados } from '../api/graduados'
+import { ClaveGraduado } from '../componentes/ClaveGraduado'
 import { FormProgramaAlumni } from '../componentes/FormProgramaAlumni'
 import { FormServiciosAlumni } from '../componentes/FormServiciosAlumni'
+import { FotoGraduado } from '../componentes/FotoGraduado'
 import { FormularioGraduado } from '../componentes/FormularioGraduado'
 import { SeguimientoGraduados } from '../componentes/SeguimientoGraduados'
-import { useAprobarCuentaGraduado, useEliminarGraduado, useGraduados, useProgramaAlumni, useRechazarSolicitudGraduado } from '../hooks/useGraduados'
+import { SubirFotoGraduado } from '../componentes/SubirFotoGraduado'
+import {
+  useAprobarCuentaGraduado,
+  useEliminarGraduado,
+  useGraduados,
+  useProgramaAlumni,
+  useQuitarFotoGraduado,
+  useRechazarSolicitudGraduado,
+} from '../hooks/useGraduados'
 import { nombreDe, SITUACIONES } from '../seguimiento'
 import type { Graduado } from '../tipos'
 
@@ -73,6 +83,7 @@ export function GestionGraduados() {
   const eliminar = useEliminarGraduado()
   const aprobar = useAprobarCuentaGraduado()
   const rechazar = useRechazarSolicitudGraduado()
+  const quitarFoto = useQuitarFotoGraduado()
   const puedeCrear = usePermiso('graduados.crear')
   const puedeEditar = usePermiso('graduados.editar')
   const puedeEliminar = usePermiso('graduados.eliminar')
@@ -229,7 +240,10 @@ export function GestionGraduados() {
                     {graduadosFiltrados.map((g) => (
                       <tr key={g.id} className="transition-colors hover:bg-superficie/60">
                         <td className="px-5 py-4 font-semibold text-titulo">
-                          <div>{g.nombre_completo}</div>
+                          <div className="flex items-center gap-2.5">
+                            <FotoGraduado nombre={g.nombre_completo} foto={g.foto} tamano="sm" />
+                            <span>{g.nombre_completo}</span>
+                          </div>
                           {g.cuenta_pendiente && (
                             <>
                               <div className="mt-1 inline-flex whitespace-nowrap rounded-full bg-primario/10 px-2.5 py-0.5 text-xs font-semibold text-acento">
@@ -292,6 +306,16 @@ export function GestionGraduados() {
                                 <IconoEditar width={15} height={15} /> Editar
                               </button>
                             )}
+                            {g.foto && puedeEditar && (
+                              <BotonConfirmar
+                                pregunta="¿Quitar su foto del directorio?"
+                                confirmar="Quitar"
+                                ocupado={quitarFoto.isPending}
+                                alConfirmar={() => quitarFoto.mutate(g.id)}
+                              >
+                                <IconoImagen width={15} height={15} /> Quitar foto
+                              </BotonConfirmar>
+                            )}
                             {!g.cuenta_pendiente && puedeEliminar && (
                               <BotonConfirmar
                                 pregunta="¿Eliminar graduado?"
@@ -337,11 +361,13 @@ export function GestionGraduados() {
             </h2>
             <p className="mb-6 text-sm text-texto-suave">
               {graduadoSeleccionado
-                ? 'Actualice la información académica y de contacto del graduado.'
+                ? 'Actualice su foto, su información académica y de contacto y, si tiene cuenta, su contraseña.'
                 : 'Complete los campos para registrar un nuevo graduado en el sistema.'}
             </p>
 
+            {graduadoSeleccionado && <SubirFotoGraduado graduado={graduadoSeleccionado} deLaCarrera />}
             <FormularioGraduado graduado={graduadoSeleccionado} alTerminar={cerrarModal} />
+            {graduadoSeleccionado && !graduadoSeleccionado.cuenta_pendiente && <ClaveGraduado graduado={graduadoSeleccionado} />}
           </div>
         </div>
       )}

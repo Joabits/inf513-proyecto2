@@ -19,6 +19,7 @@ class Resource extends JsonResource
             'gestion_egreso' => $this->gestion_egreso,
             'modalidad' => $this->modalidad,
             'titulo_tema' => $this->titulo_tema,
+            'foto' => $this->urlFoto(),
             'user_id' => $this->user_id,
             'autor' => $this->autor ? [
                 'id' => $this->autor->id,

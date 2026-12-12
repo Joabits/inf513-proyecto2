@@ -31,10 +31,18 @@ Route::middleware('auth:sanctum')->prefix('gestion/graduados')->group(function (
     // Solicitudes de cuenta de graduados: aprobar activa la cuenta; rechazar borra el registro y la cuenta
     Route::patch('/{id}/cuenta', [Controller::class, 'aprobarCuenta'])->middleware('permiso:graduados.editar');
     Route::delete('/{id}/solicitud', [Controller::class, 'rechazarSolicitud'])->middleware('permiso:graduados.eliminar');
+    // La Carrera también sube o quita la foto del directorio (por ejemplo, una que no corresponde)
+    Route::post('/{id}/foto', [Controller::class, 'subirFoto'])->middleware('permiso:graduados.editar');
+    Route::delete('/{id}/foto', [Controller::class, 'quitarFoto'])->middleware('permiso:graduados.editar');
+    // Si el graduado olvidó su contraseña, la Carrera le asigna una nueva
+    Route::put('/{id}/clave', [Controller::class, 'cambiarClave'])->middleware('permiso:graduados.editar');
 });
 
 // CU-10: el graduado con cuenta (rol Usuario) registra y actualiza sus propios datos
 Route::middleware('auth:sanctum')->prefix('mi-cuenta/graduado')->group(function () {
     Route::get('/', [Controller::class, 'miGraduado'])->middleware('permiso:mi_graduado.ver');
     Route::put('/', [Controller::class, 'guardarMiGraduado'])->middleware('permiso:mi_graduado.editar');
+    // Su foto para el Directorio de Graduados
+    Route::post('/foto', [Controller::class, 'subirMiFoto'])->middleware('permiso:mi_graduado.editar');
+    Route::delete('/foto', [Controller::class, 'quitarMiFoto'])->middleware('permiso:mi_graduado.editar');
 });

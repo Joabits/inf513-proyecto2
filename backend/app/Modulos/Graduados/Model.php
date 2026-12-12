@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Model extends EloquentModel
 {
@@ -22,6 +23,8 @@ class Model extends EloquentModel
         'gestion_egreso',
         'modalidad',
         'titulo_tema',
+        // La sube el propio graduado (Service::cambiarFoto): no llega con el resto de sus datos
+        'foto',
         'user_id',
         'cuenta_id',
         // Seguimiento a titulados: lo llena el propio graduado (Seguimiento::preparar)
@@ -46,6 +49,22 @@ class Model extends EloquentModel
             'interes_asociacion' => 'boolean',
             'seguimiento_actualizado_en' => 'datetime',
         ];
+    }
+
+    /** Al borrar el registro (por el panel o al rechazar la solicitud) se borra también su foto. */
+    protected static function booted(): void
+    {
+        static::deleted(function (self $graduado) {
+            if ($graduado->foto) {
+                Storage::disk('public')->delete($graduado->foto);
+            }
+        });
+    }
+
+    /** Dirección pública de la foto, o null si no subió una. */
+    public function urlFoto(): ?string
+    {
+        return $this->foto ? Storage::disk('public')->url($this->foto) : null;
     }
 
     public function autor(): BelongsTo

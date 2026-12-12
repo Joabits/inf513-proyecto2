@@ -41,6 +41,38 @@ export async function guardarMiGraduado({ participa, ...datos }: MisDatosValores
   return data.data
 }
 
+/** Foto para el Directorio de Graduados: la sube el propio graduado (reemplaza la anterior). */
+export async function subirMiFoto(archivo: File): Promise<Graduado> {
+  const datos = new FormData()
+  datos.append('foto', archivo)
+  const { data } = await cliente.post<{ data: Graduado }>('/mi-cuenta/graduado/foto', datos)
+  return data.data
+}
+
+export async function quitarMiFoto(): Promise<Graduado> {
+  const { data } = await cliente.delete<{ data: Graduado }>('/mi-cuenta/graduado/foto')
+  return data.data
+}
+
+/** CU-18: la Carrera sube o cambia la foto de un graduado. */
+export async function subirFotoGraduado(id: number, archivo: File): Promise<Graduado> {
+  const datos = new FormData()
+  datos.append('foto', archivo)
+  const { data } = await cliente.post<{ data: Graduado }>(`/gestion/graduados/${id}/foto`, datos)
+  return data.data
+}
+
+/** CU-18: si el graduado olvidó su contraseña, la Carrera le asigna una nueva (sus sesiones abiertas se cierran). */
+export async function cambiarClaveGraduado(id: number, datos: { password: string; password_confirmation: string }): Promise<void> {
+  await cliente.put(`/gestion/graduados/${id}/clave`, datos)
+}
+
+/** CU-18: la Carrera quita del directorio una foto que no corresponde. */
+export async function quitarFotoGraduado(id: number): Promise<Graduado> {
+  const { data } = await cliente.delete<{ data: Graduado }>(`/gestion/graduados/${id}/foto`)
+  return data.data
+}
+
 export async function getGraduados(): Promise<Graduado[]> {
   const { data } = await cliente.get<{ data: Graduado[] }>('/gestion/graduados')
   return data.data
