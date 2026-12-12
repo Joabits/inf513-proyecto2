@@ -89,7 +89,7 @@ export function ListaDocumentos() {
                       type="button"
                       aria-pressed={activa}
                       onClick={() => setCategoria(nombre)}
-                      className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario ${
+                      className={`zona-tactil-alto rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario ${
                         activa ? 'border-primario bg-primario text-sobre-primario' : 'border-borde bg-tarjeta text-titulo hover:border-primario'
                       }`}
                     >
@@ -121,7 +121,8 @@ export function ListaDocumentos() {
           </div>
 
           {visibles.length > 0 ? (
-            <ul className="mt-4 grid gap-6 md:grid-cols-2">
+            // Dos columnas desde el celular, tres en la computadora y cuatro en pantallas anchas
+            <ul className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {visibles.map((doc) => (
                 <li key={doc.id}>
                   <TarjetaDocumento documento={doc} />

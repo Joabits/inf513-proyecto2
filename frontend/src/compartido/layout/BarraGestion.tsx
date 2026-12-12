@@ -11,7 +11,7 @@ import type { OpcionMenu } from '@/compartido/menu/tipos'
 export const ANCHO_MENU_COMPACTO = 'w-[calc(3rem+19px)]'
 
 // La opción de la página actual no lleva fondo, ni al pasar el mouse: se marca con el color del texto y del ícono.
-// text-acento es rojo de día; de noche y en alto contraste cambia para que el texto se lea bien.
+// text-acento es rojo de día; de noche cambia para que el texto se lea bien.
 const claseEnlace =
   (compacto: boolean) =>
   ({ isActive }: { isActive: boolean }) =>

@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
 import { useMenu } from '@/compartido/menu/useMenu'
 import { useSesion } from '@/compartido/sesion/useSesion'
-import { PanelAccesibilidad } from '@/compartido/tema/PanelAccesibilidad'
-import { IconoBuscar, IconoCerrar, IconoMenu } from '@/compartido/ui/Iconos'
+import { BotonModo } from '@/compartido/tema/BotonModo'
+import { IconoBuscar, IconoCerrar, IconoIngresar, IconoMenu } from '@/compartido/ui/Iconos'
 import { Buscador } from './Buscador'
 import { MenuEscritorio } from './MenuEscritorio'
 import { MenuMovil } from './MenuMovil'
@@ -14,6 +14,13 @@ const botonIcono = 'grid h-10 w-10 shrink-0 place-items-center rounded-full text
 
 /** Ancho mínimo de pantalla para intentar mostrar el menú en la fila (laptops y PC). */
 const ANCHO_ESCRITORIO = 1024
+
+/**
+ * El cuadro de búsqueda va en la fila solo en pantallas anchas; más angostas, es un botón con lupa. Así el menú entra
+ * en la fila desde 1280 px, el ancho de muchas laptops (con el cuadro necesitaba unos 1.270 px y se escondía en ☰).
+ */
+const CON_CUADRO = 'min-[1440px]:block'
+const SIN_CUADRO = 'min-[1440px]:hidden'
 
 /**
  * Cabecera de UNA sola fila (64 px en celular, 72 px en PC), sin líneas divisorias:
@@ -80,13 +87,13 @@ export function Cabecera() {
         </nav>
 
         <div ref={acciones} className={`flex shrink-0 items-center gap-0.5 sm:gap-1 ${menuCabe ? '' : 'ml-auto'}`}>
-          <div className="mr-1 hidden w-40 lg:block">
+          <div className={`mr-1 hidden w-40 ${CON_CUADRO}`}>
             <Buscador id="buscar-escritorio" placeholder="Buscar..." />
           </div>
 
           <button
             type="button"
-            className={`${botonIcono} lg:hidden`}
+            className={`${botonIcono} ${SIN_CUADRO}`}
             aria-label={buscarAbierto ? 'Cerrar búsqueda' : 'Abrir búsqueda'}
             aria-expanded={buscarAbierto}
             onClick={() => setBuscarAbierto(!buscarAbierto)}
@@ -94,12 +101,24 @@ export function Cabecera() {
             {buscarAbierto ? <IconoCerrar /> : <IconoBuscar />}
           </button>
 
-          <PanelAccesibilidad />
+          <BotonModo />
 
           {usuario && (
             <div className="hidden lg:block">
               <MenuUsuario usuario={usuario} />
             </div>
+          )}
+
+          {/* Sin sesión: los graduados (y el personal) entran desde aquí; en celular, solo el ícono */}
+          {usuario === null && (
+            <Link
+              to="/gestion/ingresar"
+              title="Ingresar: graduados y personal de la Carrera"
+              className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-borde px-2.5 text-sm font-semibold text-titulo transition-colors hover:border-titulo sm:px-4"
+            >
+              <IconoIngresar width={18} height={18} aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Ingresar</span>
+            </Link>
           )}
 
           {!menuCabe && (
@@ -110,9 +129,9 @@ export function Cabecera() {
         </div>
       </div>
 
-      {/* Búsqueda desplegable en celular y tablet */}
+      {/* Búsqueda desplegable cuando la fila no lleva el cuadro */}
       {buscarAbierto && (
-        <div className="contenedor pb-3 lg:hidden">
+        <div className={`contenedor pb-3 ${SIN_CUADRO}`}>
           <Buscador id="buscar-desplegable" autoFocus alBuscar={() => setBuscarAbierto(false)} />
         </div>
       )}

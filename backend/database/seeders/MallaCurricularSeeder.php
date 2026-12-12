@@ -94,6 +94,7 @@ class MallaCurricularSeeder extends Seeder
         if (! PlanEstudios::exists()) {
             PlanEstudios::create([
                 'codigo' => '101-4',
+                'estado' => PlanEstudios::VIGENTE,
                 'nivel' => 'Licenciatura',
                 'sistema' => 'Semestralizado',
                 'semestres' => 10,
@@ -106,12 +107,14 @@ class MallaCurricularSeeder extends Seeder
             return;
         }
 
-        DB::transaction(function () {
+        $plan = PlanEstudios::where('codigo', '101-4')->first() ?? PlanEstudios::orderBy('id')->first();
+
+        DB::transaction(function () use ($plan) {
             $ids = [];
 
             foreach (self::MATERIAS as $semestre => $materias) {
                 foreach ($materias as $orden => [$sigla, $nombre, $ht, $hp, $cr]) {
-                    $ids[$sigla] = Materia::create([
+                    $ids[$sigla] = $plan->materias()->create([
                         'sigla' => $sigla,
                         'nombre' => $nombre,
                         'semestre' => $semestre,
@@ -124,7 +127,7 @@ class MallaCurricularSeeder extends Seeder
             }
 
             foreach (self::OPTATIVAS as $orden => $sigla) {
-                $ids[$sigla] = Materia::create([
+                $ids[$sigla] = $plan->materias()->create([
                     'sigla' => $sigla,
                     'nombre' => 'Materia optativa de graduación',
                     'semestre' => 10,

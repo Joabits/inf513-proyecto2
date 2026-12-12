@@ -9,7 +9,7 @@ const TAMANOS = {
 
 /**
  * Ícono destacado de una tarjeta o sección, sin fondo: solo el trazo, en el color de acento (rojo de día, gris claro
- * de noche, negro en alto contraste). Es decorativo.
+ * de noche). Es decorativo.
  */
 export function ChipIcono({
   icono: Icono,

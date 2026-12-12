@@ -34,7 +34,7 @@ Cada módulo es una carpeta independiente en los dos lados. Ver `frontend/src/mo
 | Bitácora: ingresos, fallidos, IP, acciones y recursos más accedidos | tabla `bitacora`; servicio `Bitacora`; middleware `RegistrarAcceso` |
 | Triggers de PostgreSQL: contador de visitas y auditoría de usuarios y permisos | migración `create_triggers` |
 | Contador de visitas por página en el pie | tablas `visitas` y `visitas_pagina`; `POST /api/visitas`; `Pie.tsx` |
-| 3 temas (niños, jóvenes, adultos), día/noche por hora, tamaño de letra y contraste | `frontend/src/index.css`, `compartido/tema/` |
+| Modo día/noche: sigue la hora del equipo hasta que el visitante elige uno con el botón de la cabecera | `frontend/src/index.css`, `compartido/tema/` |
 | Validación con mensajes en español | `backend/lang/es/` (servidor) y Zod en cada formulario (cliente) |
 | Buscador en el header | `Cabecera.tsx` (la página de resultados es del CU-07) |
 | Esquema de PostgreSQL configurable | `DB_SCHEMA` en `.env` (en el servidor, el esquema del grupo) |

@@ -70,7 +70,7 @@ export function GestionNoticias() {
       )}
 
       {!isLoading && !isError && noticias && noticias.length > 0 && (
-        <div className="overflow-x-auto rounded-tema border border-borde bg-fondo sombra-suave">
+        <div className="overflow-x-auto rounded-tema border border-borde bg-fondo">
           <table className="tabla-adaptable w-full text-left text-sm text-texto">
             <thead className={CABECERA_TABLA}>
               <tr>

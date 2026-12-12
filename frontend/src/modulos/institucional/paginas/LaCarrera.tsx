@@ -9,13 +9,10 @@ import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import {
   type ComponenteIcono,
-  IconoCalendario,
   IconoFlecha,
   IconoGraduacion,
   IconoHistorial,
   IconoObjetivo,
-  IconoResolucion,
-  IconoVerificado,
   IconoVision,
 } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
@@ -23,7 +20,6 @@ import { LineaTiempo } from '../componentes/LineaTiempo'
 import { fechaLarga, parrafos } from '../formato'
 import { useInstitucional } from '../useInstitucional'
 
-const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
 const BOTON = 'inline-flex items-center justify-center gap-2 rounded-tema px-5 py-3 font-semibold transition-colors'
 const ANIO_ACTUAL = new Date().getFullYear()
 
@@ -83,9 +79,9 @@ export function LaCarrera() {
   }
 
   const datos = [
-    contenido.fecha_creacion && { etiqueta: 'Fundada el', valor: fechaLarga(contenido.fecha_creacion), icono: IconoCalendario },
-    contenido.resolucion && { etiqueta: 'Reconocida mediante', valor: contenido.resolucion, icono: IconoResolucion },
-    contenido.acreditacion && { etiqueta: 'Calidad', valor: contenido.acreditacion, icono: IconoVerificado },
+    contenido.fecha_creacion && { etiqueta: 'Fundada el', valor: fechaLarga(contenido.fecha_creacion) },
+    contenido.resolucion && { etiqueta: 'Reconocida mediante', valor: contenido.resolucion },
+    contenido.acreditacion && { etiqueta: 'Calidad', valor: contenido.acreditacion },
   ].filter((dato) => !!dato)
 
   return (
@@ -94,20 +90,18 @@ export function LaCarrera() {
 
       <section aria-labelledby="titulo-presentacion" className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
         <div>
-          <h2 id="titulo-presentacion" className={ANTETITULO}>
+          <h2 id="titulo-presentacion" className="sr-only">
             Presentación
           </h2>
-          <Parrafos texto={contenido.presentacion} className="mt-4 text-lg md:text-xl" />
+          <Parrafos texto={contenido.presentacion} className="text-lg md:text-xl" />
         </div>
         {datos.length > 0 && (
-          <dl className="space-y-3 self-start">
-            {datos.map(({ etiqueta, valor, icono }) => (
-              <div key={etiqueta} className="flex items-center gap-4 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 sombra-suave">
-                <ChipIcono icono={icono} />
-                <div className="min-w-0">
-                  <dt className="text-sm text-texto-suave">{etiqueta}</dt>
-                  <dd className="font-bold text-titulo">{valor}</dd>
-                </div>
+          // Tres datos cortos: una lista simple, sin tarjetas ni íconos
+          <dl className="self-start border-t border-borde">
+            {datos.map(({ etiqueta, valor }) => (
+              <div key={etiqueta} className="border-b border-borde py-3.5">
+                <dt className="text-sm text-texto-suave">{etiqueta}</dt>
+                <dd className="mt-0.5 font-bold text-titulo">{valor}</dd>
               </div>
             ))}
           </dl>
@@ -122,8 +116,7 @@ export function LaCarrera() {
       {/* Historia: la línea de tiempo es lo que se ve; la reseña completa queda a un clic. Va sobre una franja gris
           de borde a borde para cortar el blanco entre misión y visión y el perfil */}
       <section aria-labelledby="titulo-historia" className="franja-gris mt-12 py-14 md:mt-20 md:py-20">
-        <p className={ANTETITULO}>Nuestra historia</p>
-        <h2 id="titulo-historia" className="mt-2 flex items-center gap-3 text-3xl text-titulo">
+        <h2 id="titulo-historia" className="flex items-center gap-3 text-3xl text-titulo">
           <IconoHistorial width={28} height={28} aria-hidden="true" className="text-acento" />
           {contenido.fecha_creacion
             ? `${ANIO_ACTUAL - Number(contenido.fecha_creacion.slice(0, 4))} años formando administradores`
@@ -153,8 +146,7 @@ export function LaCarrera() {
       {video && (
         <section aria-labelledby="titulo-video" className="mt-12 grid items-center gap-8 md:mt-20 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
           <div>
-            <p className={ANTETITULO}>En video</p>
-            <h2 id="titulo-video" className="mt-2 text-3xl text-titulo">
+            <h2 id="titulo-video" className="text-3xl text-titulo">
               Conozca la Carrera
             </h2>
             <p className="mt-3 text-texto-suave">{video.titulo}, publicado por la Carrera en su canal oficial.</p>

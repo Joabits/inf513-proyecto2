@@ -45,14 +45,12 @@ export const FOTOS_ENCABEZADO: Record<string, FotoEncabezado> = {
   '/informacion-academica': {
     src: informacionAcademica,
     alt: 'Ingreso a la Facultad de Ciencias Económicas y Empresariales',
-    rotulo: 'Plan 101-4',
-    detalle: 'Licenciatura en 10 semestres',
+    // La placa la pone la página con el plan vigente: el plan se cambia desde el panel
   },
   '/malla-curricular': {
     src: mallaCurricular,
     alt: 'Edificios del campus de la Ciudad Universitaria de la UAGRM',
-    rotulo: 'Plan 101-4',
-    detalle: 'Con salidas de Técnico Medio y Superior',
+    // La placa la pone la página con el plan que se está viendo
     credito: 'Foto: Parallelepiped09, Wikimedia Commons, CC BY-SA 4.0',
   },
   '/docentes': { src: docentes, alt: 'Personal de la Carrera de Administración de Empresas frente a su edificio' },
@@ -69,6 +67,8 @@ export const FOTOS_ENCABEZADO: Record<string, FotoEncabezado> = {
   '/eventos': { src: eventos, alt: 'Semana Facultativa por el 87.º aniversario de la FCEE' },
   '/galeria': { src: galeria, alt: 'Equipo de la Carrera de Administración de Empresas' },
   '/documentos': { src: documentos, alt: 'Entrega del certificado ISO 9001:2015 a la FCEE' },
+  // Predeterminada: la Carrera puede subir otra en Panel › Sistema de gestión (SGOE) › Foto
+  '/sgoe': { src: documentos, alt: 'Entrega del certificado ISO 9001:2015 a la FCEE' },
   '/contacto': {
     src: contacto,
     alt: 'Autoridades de la Facultad de Ciencias Económicas y Empresariales',

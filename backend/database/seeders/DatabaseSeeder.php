@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             RevistaSeeder::class,
             MallaCurricularSeeder::class,
             PersonalCarreraSeeder::class,
+            AlumniSeeder::class,
+            SgoeSeeder::class,
             // Cada módulo agrega aquí su seeder (p. ej. InstitucionalSeeder::class)
         ]);
 

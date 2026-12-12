@@ -16,7 +16,6 @@ import {
   CircleCheck,
   Clock,
   Construction,
-  Contrast,
   ExternalLink,
   Eye,
   EyeOff,
@@ -41,6 +40,7 @@ import {
   Megaphone,
   Menu,
   MessageCircle,
+  Moon,
   MoveHorizontal,
   Newspaper,
   PanelLeftClose,
@@ -54,6 +54,7 @@ import {
   Search,
   Send,
   Settings,
+  Sun,
   Target,
   Trash2,
   TriangleAlert,
@@ -62,6 +63,7 @@ import {
   UserCog,
   Users,
   UserX,
+  Workflow,
   X,
 } from 'lucide-react'
 import { Building2, ClipboardCheck, ClipboardList, Coins, Cpu, Factory, HeartHandshake, Pause, Play } from 'lucide-react'
@@ -79,7 +81,8 @@ export const IconoCerrar = icono(X)
 export const IconoFlecha = icono(ArrowRight)
 export const IconoAbajo = icono(ChevronDown)
 export const IconoUsuario = icono(User)
-export const IconoVisualizacion = icono(Contrast)
+export const IconoSol = icono(Sun)
+export const IconoLuna = icono(Moon)
 export const IconoCorreo = icono(Mail)
 export const IconoClave = icono(Lock)
 export const IconoIngresar = icono(LogIn)
@@ -135,6 +138,8 @@ export const IconoObjetivo = icono(Target)
 export const IconoVision = icono(Eye)
 export const IconoCita = icono(Quote)
 export const IconoVerificado = icono(BadgeCheck)
+/** Procesos enlazados: la sección del sistema de gestión (SGOE), cuyo centro es el mapa de procesos */
+export const IconoProcesos = icono(Workflow)
 export const IconoResolucion = icono(ScrollText)
 export const IconoConstruccion = icono(Construction)
 export const IconoCorrecto = icono(CircleCheck)

@@ -11,9 +11,9 @@
  * En los componentes se usan SOLO estas clases (nunca colores sueltos):
  *   bg-fondo, bg-superficie, text-texto, text-texto-suave, text-titulo,
  *   bg-primario, text-sobre-primario, text-acento, bg-marino, bg-marino-oscuro,
- *   border-borde, border-borde-tarjeta (tarjetas: solo se ve en alto contraste), rounded-tema,
+ *   border-borde, border-borde-tarjeta, rounded-tema,
  *   bg-tarjeta, bg-chip, text-sobre-chip, sombra-suave, sombra-elevada
- * Así funcionan los temas, el modo noche y el alto contraste sin tocar cada pantalla.
+ * Así funciona el modo noche sin tocar cada pantalla.
  */
 @theme inline {
   --color-fondo: var(--c-fondo);
@@ -41,15 +41,18 @@
  * ~1024 px quedan en el tamaño de siempre de Tailwind. Así un título no ocupa media pantalla del teléfono ni se
  * parte en tres renglones, y no hay que poner sm:/md: en cada uno. Mínimo y máximo van en rem para que sigan
  * creciendo con el tamaño de letra que elige el usuario (accesibilidad).
- *   xl 18 → 20 px · 2xl 20 → 24 px · 3xl 24 → 30 px · 4xl 28 → 36 px · 5xl 32 → 48 px · 6xl 36 → 60 px
+ *   lg 16 → 18 px · xl 17 → 20 px · 2xl 19 → 24 px · 3xl 22 → 30 px · 4xl 26 → 36 px · 5xl 30 → 48 px · 6xl 32 → 60 px
+ * (los mínimos del celular se bajaron en diciembre de 2026: con 24 px en cada título de sección y párrafos de 18 px,
+ * el contenido se veía grande en el teléfono; en computadora los tamaños no cambian)
  */
 @theme {
-  --text-xl: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
-  --text-2xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --text-3xl: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
-  --text-4xl: clamp(1.75rem, 1.45rem + 1.25vw, 2.25rem);
-  --text-5xl: clamp(2rem, 1.4rem + 2.5vw, 3rem);
-  --text-6xl: clamp(2.25rem, 1.35rem + 3.75vw, 3.75rem);
+  --text-lg: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
+  --text-xl: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+  --text-2xl: clamp(1.1875rem, 0.95rem + 0.85vw, 1.5rem);
+  --text-3xl: clamp(1.375rem, 1rem + 1.3vw, 1.875rem);
+  --text-4xl: clamp(1.625rem, 1.1rem + 1.8vw, 2.25rem);
+  --text-5xl: clamp(1.875rem, 1rem + 3vw, 3rem);
+  --text-6xl: clamp(2rem, 0.9rem + 4.4vw, 3.75rem);
 }
 
 /* ---------- Modo día (por defecto): fondo blanco institucional ---------- */
@@ -65,7 +68,7 @@
   --c-marino: #21366e;
   --c-marino-oscuro: #0f1e45;
   --c-borde: #d9dce3; /* línea neutra de interfaz, no es un color de marca */
-  --c-borde-tarjeta: transparent; /* tarjetas sin línea (diseño limpio); en alto contraste sí la llevan */
+  --c-borde-tarjeta: transparent; /* tarjetas sin línea (diseño limpio) */
   --c-barra: #d9dce3; /* barras de desplazamiento */
   --c-barra-activa: #21366e;
   --c-tarjeta: #ffffff;
@@ -99,58 +102,9 @@
   color-scheme: dark;
 }
 
-/* ---------- Alto contraste (accesibilidad), solo con colores del manual ---------- */
-:root[data-contraste="alto"] {
-  --c-fondo: #ffffff;
-  --c-superficie: #ffffff;
-  --c-texto: #0a0a0a;
-  --c-texto-suave: #0a0a0a;
-  --c-titulo: #0a0a0a;
-  --c-acento: #0a0a0a;
-  --c-marino: #0a0a0a;
-  --c-marino-oscuro: #0a0a0a;
-  --c-borde: #0a0a0a;
-  --c-tarjeta: #ffffff;
-  --c-chip: #0a0a0a;
-  --c-sobre-chip: #ffffff;
-  --c-borde-tarjeta: #0a0a0a;
-  --c-barra: #0a0a0a;
-  --c-barra-activa: #0a0a0a;
-  --sombra-suave: none;
-  --sombra-elevada: none;
-}
-:root[data-contraste="alto"][data-modo="oscuro"] {
-  --c-fondo: #0a0a0a;
-  --c-superficie: #0a0a0a;
-  --c-texto: #ffffff;
-  --c-texto-suave: #ffffff;
-  --c-titulo: #ffffff;
-  --c-acento: #ffffff;
-  --c-borde: #ffffff;
-  --c-tarjeta: #0a0a0a;
-  --c-chip: #ffffff;
-  --c-sobre-chip: #0a0a0a;
-  --c-borde-tarjeta: #ffffff;
-  --c-barra: #ffffff;
-  --c-barra-activa: #ffffff;
-}
-
-/* ---------- Temas por público: mismos colores y tipografía, cambia forma y tamaño ---------- */
-:root,
-:root[data-tema="adultos"] {
+/* Radio de las esquinas de tarjetas, botones y campos (rounded-tema) */
+:root {
   --radio: 0.75rem;
-  --tam-tema: 1;
-  --peso-titulos: 700;
-}
-:root[data-tema="jovenes"] {
-  --radio: 1.25rem;
-  --tam-tema: 1;
-  --peso-titulos: 800;
-}
-:root[data-tema="ninos"] {
-  --radio: 1.75rem;
-  --tam-tema: 1.125;
-  --peso-titulos: 900;
 }
 
 /*
@@ -194,11 +148,6 @@
 }
 
 @layer base {
-  /* Tamaño de letra = tema x preferencia del usuario (--tam-usuario lo pone TemaProveedor) */
-  html {
-    font-size: calc(16px * var(--tam-tema) * var(--tam-usuario, 1));
-  }
-
   body {
     margin: 0;
     background: var(--c-fondo);
@@ -209,17 +158,7 @@
 
   h1, h2, h3 {
     font-family: var(--font-titulos);
-    font-weight: var(--peso-titulos);
-  }
-
-  :root[data-tema="jovenes"] h1,
-  :root[data-tema="jovenes"] h2 {
-    letter-spacing: -0.02em;
-  }
-
-  :root[data-contraste="alto"] a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    font-weight: 700;
   }
 
   /* Foco visible al navegar con teclado (accesibilidad). Los campos de texto usan su propio borde. */
@@ -319,4 +258,37 @@
 
 @utility sombra-elevada {
   box-shadow: var(--sombra-elevada);
+}
+
+/*
+ * Zona táctil de 44 px sin cambiar cómo se ve el control: un área invisible centrada sobre él, para tocar con el dedo
+ * los controles chicos (botón de pausa, flechas, enlace «Inicio» de la ruta). zona-tactil-alto agranda solo el alto,
+ * para controles que van pegados uno al lado del otro (puntos de los carruseles, filtros, redes del pie).
+ */
+@utility zona-tactil {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+  }
+}
+
+@utility zona-tactil-alto {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, 2.75rem);
+    translate: 0 -50%;
+  }
 }

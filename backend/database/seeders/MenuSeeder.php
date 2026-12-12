@@ -22,6 +22,7 @@ class MenuSeeder extends Seeder
             ['La Carrera', null, [
                 ['Información institucional', '/carrera'],
                 ['Autoridades y docentes', '/docentes'],
+                ['Sistema de gestión (SGOE)', '/sgoe'],
             ]],
             ['Oferta académica', null, [
                 ['Malla curricular', '/malla-curricular'],
@@ -50,8 +51,10 @@ class MenuSeeder extends Seeder
             ['Contenido institucional', [
                 ['Página de inicio', '/gestion/inicio', 'inicio'],
                 ['Información institucional', '/gestion/institucional', 'institucional'],
+                ['Sistema de gestión (SGOE)', '/gestion/sgoe', 'institucional'],
                 ['Autoridades y docentes', '/gestion/docentes', 'docentes'],
                 ['Información académica', '/gestion/informacion-academica', 'informacion_academica'],
+                ['Malla curricular', '/gestion/malla-curricular', 'informacion_academica'],
                 ['Documentos', '/gestion/documentos', 'documentos'],
             ]],
             ['Investigación y vinculación', [

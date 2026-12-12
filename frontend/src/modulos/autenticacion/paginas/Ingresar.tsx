@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { useSesion } from '@/compartido/sesion/useSesion'
 import { Boton } from '@/compartido/ui/Boton'
@@ -44,7 +44,7 @@ export function Ingresar() {
 
   return (
     <div className="mx-auto max-w-md">
-      <TituloPagina titulo="Ingresar" subtitulo="Acceso para el personal que administra el portal." />
+      <TituloPagina titulo="Ingresar" subtitulo="Para los graduados de la Carrera y el personal que administra el portal." />
 
       <Tarjeta>
         <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-4">
@@ -96,6 +96,16 @@ export function Ingresar() {
           </Boton>
         </form>
       </Tarjeta>
+
+      <div className="mt-5 space-y-2 text-center text-sm text-texto-suave">
+        <p>
+          ¿Es graduado de la Carrera y aún no tiene cuenta?{' '}
+          <Link to="/alumni/solicitar-cuenta" className="font-semibold text-titulo underline underline-offset-4 hover:text-acento">
+            Solicitar mi cuenta
+          </Link>
+        </p>
+        <p>¿Olvidó su contraseña? Pida a la Carrera que le asigne una nueva.</p>
+      </div>
     </div>
   )
 }

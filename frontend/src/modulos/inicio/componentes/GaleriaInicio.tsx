@@ -13,8 +13,7 @@ export function GaleriaInicio({ fotos }: { fotos: FotoPortada[] }) {
     <section aria-labelledby="titulo-galeria-inicio" className="mt-12 md:mt-20">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-acento">Galería</p>
-          <h2 id="titulo-galeria-inicio" className="mt-2 text-3xl text-titulo md:text-4xl">
+          <h2 id="titulo-galeria-inicio" className="text-3xl text-titulo md:text-4xl">
             Vida en la Carrera
           </h2>
         </div>

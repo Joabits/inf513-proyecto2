@@ -1,11 +1,10 @@
-import { useId, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Boton } from '@/compartido/ui/Boton'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { iconoPorTema } from '@/compartido/ui/iconoPorTema'
-import { IconoBuscar, IconoFlecha, IconoInstitucion, IconoLibro } from '@/compartido/ui/Iconos'
+import { IconoAbajo, IconoBuscar, IconoFlecha, IconoInstitucion, IconoLibro } from '@/compartido/ui/Iconos'
 import { opcionesDe } from '@/compartido/ui/opciones'
 import { Selector } from '@/compartido/ui/Selector'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
@@ -19,31 +18,6 @@ import { useInvestigacionPublica } from '../useInvestigacion'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
 const FILTROS = ['q', 'linea', 'tipo', 'estado'] as const
-
-/** Descripción de una línea en dos renglones; «Ver más» la muestra completa. */
-function DescripcionCorta({ texto }: { texto: string }) {
-  const [abierta, setAbierta] = useState(false)
-  const id = useId()
-  const larga = texto.length > 110
-  return (
-    <div className="mt-2 flex-1">
-      <p id={id} className={`text-sm leading-relaxed text-texto ${larga && !abierta ? 'line-clamp-2' : ''}`}>
-        {texto}
-      </p>
-      {larga && (
-        <button
-          type="button"
-          aria-expanded={abierta}
-          aria-controls={id}
-          onClick={() => setAbierta(!abierta)}
-          className="mt-1.5 text-sm font-semibold text-acento underline-offset-4 hover:underline"
-        >
-          {abierta ? 'Ver menos' : 'Ver más'}
-        </button>
-      )}
-    </div>
-  )
-}
 
 const sinTildes = (texto: string) =>
   texto
@@ -151,26 +125,36 @@ export function Investigacion() {
           <h2 id="titulo-lineas" className="mt-2 text-3xl text-titulo">
             {lineas.length} líneas de investigación
           </h2>
-          <ol className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {/* Lista compacta: el nombre y cuántos proyectos tiene; la descripción se despliega. En tarjetas con ícono,
+              las líneas ocupaban más de 3 pantallas en el celular. <details> funciona con teclado y lectores de pantalla */}
+          <ol className="mt-6 grid gap-x-10 lg:grid-cols-2">
             {lineas.map((linea) => (
-              <li key={linea.id} className="flex flex-col rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave">
-                {/* Ícono del tema en vez de un número: las líneas no son una secuencia */}
-                <ChipIcono icono={iconoPorTema(linea.nombre)} />
-                <h3 className="mt-4 text-lg font-bold leading-snug text-titulo">{linea.nombre}</h3>
-                <DescripcionCorta texto={linea.descripcion} />
-                {/* Sin proyectos la tarjeta queda limpia: repetir «sin proyectos» en cada línea solo es ruido */}
-                {linea.proyectos > 0 && (
-                  <div className="mt-5 border-t border-borde pt-4 text-sm">
-                    <button
-                      type="button"
-                      onClick={() => verProyectosDe(linea.id)}
-                      className="inline-flex items-center gap-2 font-semibold text-titulo hover:text-acento"
-                    >
-                      Ver {linea.proyectos} {linea.proyectos === 1 ? 'proyecto' : 'proyectos'}
-                      <IconoFlecha width={16} height={16} aria-hidden="true" />
-                    </button>
+              <li key={linea.id} className="border-b border-borde">
+                <details className="group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                    <h3 className="flex-1 font-semibold leading-snug text-titulo group-hover:text-acento">{linea.nombre}</h3>
+                    {/* Sin proyectos no se escribe nada: repetir «sin proyectos» en cada línea solo es ruido */}
+                    {linea.proyectos > 0 && (
+                      <span className="shrink-0 text-sm text-texto-suave">
+                        {linea.proyectos} {linea.proyectos === 1 ? 'proyecto' : 'proyectos'}
+                      </span>
+                    )}
+                    <IconoAbajo width={18} height={18} aria-hidden="true" className="shrink-0 text-texto-suave transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="pb-5">
+                    <p className="max-w-prose text-sm leading-relaxed text-texto">{linea.descripcion}</p>
+                    {linea.proyectos > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => verProyectosDe(linea.id)}
+                        className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-titulo hover:text-acento"
+                      >
+                        Ver {linea.proyectos === 1 ? 'el proyecto' : `los ${linea.proyectos} proyectos`}
+                        <IconoFlecha width={16} height={16} aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
-                )}
+                </details>
               </li>
             ))}
           </ol>

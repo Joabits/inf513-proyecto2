@@ -35,7 +35,7 @@ export function ListaVinculacion() {
       )}
 
       {!isLoading && !isError && vinculaciones && vinculaciones.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
           {vinculaciones.map((v) => (
             <TarjetaVinculacion key={v.id} vinculacion={v} />
           ))}

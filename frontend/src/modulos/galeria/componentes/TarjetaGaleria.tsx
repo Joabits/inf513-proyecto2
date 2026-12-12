@@ -15,8 +15,8 @@ export function TarjetaGaleria({ item, alAbrir }: { item: Galeria; alAbrir: (ite
       <img src={urlImagen(item.imagen)} alt={item.titulo || 'Fotografía de la galería'} loading="lazy" className="aspect-square w-full bg-fondo object-cover" />
 
       {(item.titulo || item.descripcion) && (
-        <span className="block p-3">
-          {item.titulo && <span className="line-clamp-1 font-semibold text-titulo transition-colors duration-200 group-hover:text-acento">{item.titulo}</span>}
+        <span className="block p-2.5 sm:p-3">
+          {item.titulo && <span className="line-clamp-1 text-sm font-semibold text-titulo sm:text-base transition-colors duration-200 group-hover:text-acento">{item.titulo}</span>}
           {item.descripcion && <span className="mt-1 line-clamp-2 text-xs text-texto-suave">{item.descripcion}</span>}
         </span>
       )}

@@ -46,3 +46,39 @@ export const graduadoSchema = z.object({
 })
 
 export type GraduadoFormValores = z.infer<typeof graduadoSchema>
+
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+
+/**
+ * CU-10 «Mis datos de graduado»: los datos académicos y el seguimiento a titulados (Programa ALUMNI CAE).
+ * Las mismas reglas que app/Modulos/Graduados/MiGraduadoRequest.php. «participa» queda vacío mientras el graduado no
+ * responda; si no participa, lo demás no se valida y el servidor borra esas respuestas.
+ */
+export const misDatosSchema = graduadoSchema
+  .extend({
+    participa: z.enum(['', 'si', 'no']),
+    situacion_laboral: z.string(),
+    empresa: opcional(150),
+    cargo: opcional(150),
+    sector: z.string(),
+    area_desempeno: z.string(),
+    ciudad: opcional(120),
+    formacion_continua: opcional(1000),
+    temas_actualizacion: z.array(z.string()),
+    interes_asociacion: z.boolean(),
+  })
+  .superRefine((datos, contexto) => {
+    if (datos.participa !== 'si') return
+
+    const falta = (campo: keyof typeof datos, mensaje: string) => contexto.addIssue({ code: 'custom', path: [campo], message: mensaje })
+    if (!datos.situacion_laboral) falta('situacion_laboral', 'Elija a qué se dedica actualmente.')
+    if (datos.situacion_laboral === 'dependiente') {
+      if (!datos.empresa) falta('empresa', 'Escriba la empresa o institución donde trabaja.')
+      if (!datos.sector) falta('sector', 'Elija el sector de la empresa o institución.')
+    }
+    if ((datos.situacion_laboral === 'dependiente' || datos.situacion_laboral === 'independiente') && !datos.area_desempeno) {
+      falta('area_desempeno', 'Elija el área en la que trabaja.')
+    }
+  })
+
+export type MisDatosValores = z.infer<typeof misDatosSchema>

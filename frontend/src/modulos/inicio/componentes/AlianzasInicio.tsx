@@ -14,8 +14,7 @@ export function AlianzasInicio({ alianzas }: { alianzas: AlianzaPortada[] }) {
     <section aria-labelledby="titulo-alianzas" className="franja-gris mt-12 py-14 md:mt-20 md:py-20">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-acento">Vinculación</p>
-          <h2 id="titulo-alianzas" className="mt-2 text-3xl text-titulo md:text-4xl">
+          <h2 id="titulo-alianzas" className="text-3xl text-titulo md:text-4xl">
             Nuestras alianzas
           </h2>
           <p className="mt-3 max-w-2xl text-texto-suave md:text-lg">Convenios y programas con universidades e instituciones de Bolivia y del exterior.</p>

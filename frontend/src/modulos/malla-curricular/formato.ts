@@ -1,3 +1,5 @@
+import type { EstadoPlan } from './tipos'
+
 const ORDINALES = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo']
 
 /** 1 -> «Primer semestre» */
@@ -9,3 +11,5 @@ export const normalizar = (texto: string) =>
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
+
+export const NOMBRE_ESTADO: Record<EstadoPlan, string> = { vigente: 'Vigente', anterior: 'Plan anterior', borrador: 'Borrador' }

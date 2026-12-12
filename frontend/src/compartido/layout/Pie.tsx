@@ -64,7 +64,7 @@ export function Pie() {
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-borde px-3 py-1 text-xs font-semibold text-titulo transition-colors hover:border-primario hover:text-acento"
+                    className="zona-tactil-alto inline-flex items-center gap-1.5 rounded-full border border-borde px-3 py-1 text-xs font-semibold text-titulo transition-colors hover:border-primario hover:text-acento"
                   >
                     <IconoRed red={red} size={14} />
                     {NOMBRE_RED[red]}

@@ -2,7 +2,7 @@ import logo from './carrera-logo.webp'
 
 /**
  * Logo de la Carrera de Administración de Empresas: el círculo completo, con el fondo transparente.
- * Es un disco blanco con sus propios colores, así que sirve igual de día, de noche y en alto contraste.
+ * Es un disco blanco con sus propios colores, así que sirve igual de día y de noche.
  */
 export function LogoCarrera({ className = '' }: { className?: string }) {
   return (

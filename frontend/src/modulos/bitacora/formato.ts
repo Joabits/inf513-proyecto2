@@ -228,6 +228,22 @@ const CAMPOS: Record<string, string> = {
   descripcion: 'descripción',
   publicado: 'publicado',
   publicada: 'publicada',
+  // Seguimiento a titulados (Programa ALUMNI CAE)
+  consentimiento_seguimiento: 'participa en el seguimiento',
+  situacion_laboral: 'situación laboral',
+  area_desempeno: 'área de desempeño',
+  formacion_continua: 'formación continua',
+  temas_actualizacion: 'temas de actualización',
+  interes_asociacion: 'interés en la Asociación de Graduados',
+  seguimiento_actualizado_en: 'seguimiento respondido',
+  linea_seguimiento: 'seguimiento a titulados',
+  linea_asociacion: 'Asociación de Graduados',
+  presentacion: 'presentación',
+  // Sistema de gestión (SGOE)
+  politica: 'política',
+  acreditacion: 'acreditación',
+  estructura_documental: 'estructura documental',
+  categoria_documentos_id: 'categoría de los documentos',
 }
 
 export const nombreCampo = (campo: string) => CAMPOS[campo] ?? campo.replaceAll('_', ' ')

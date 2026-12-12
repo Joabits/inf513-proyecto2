@@ -12,11 +12,11 @@ import { rutasContacto, rutasGestionContacto } from '@/modulos/contacto'
 import { rutasBusqueda } from '@/modulos/busqueda'
 import { rutasDocumentos, rutasGestionDocumentos } from '@/modulos/documentos'
 import { rutasGaleria, rutasGestionGaleria } from '@/modulos/galeria'
-import { rutasGestionGraduados, rutasGraduados } from '@/modulos/graduados'
+import { AvisoSeguimiento, rutasGestionGraduados, rutasGraduados } from '@/modulos/graduados'
 import { rutasGestionInicio, rutasInicio } from '@/modulos/inicio'
 import { rutasGestionInnova, rutasInnova } from '@/modulos/innova'
 import { rutasGestionInvestigacion, rutasInvestigacion } from '@/modulos/investigacion'
-import { rutasMallaCurricular } from '@/modulos/malla-curricular'
+import { rutasGestionMalla, rutasMallaCurricular } from '@/modulos/malla-curricular'
 import { rutasDocentes, rutasGestionDocentes } from '@/modulos/docentes'
 import { rutasGestionNoticias, rutasNoticias } from '@/modulos/noticias'
 import { rutasGestionInformacionAcademica, rutasInformacionAcademica } from '@/modulos/informacion-academica'
@@ -27,6 +27,7 @@ import { rutasGestionRevista, rutasRevista } from '@/modulos/revista'
 import { rutasGestionBitacora } from '@/modulos/bitacora'
 import { rutasGestionEstadisticas } from '@/modulos/estadisticas'
 import { rutasGestionVinculacion, rutasVinculacion } from '@/modulos/vinculacion'
+import { rutasGestionSgoe, rutasSgoe } from '@/modulos/sgoe'
 
 /*
  * Cada módulo exporta sus rutas desde src/modulos/<modulo>/index.ts
@@ -56,6 +57,7 @@ export const router = createBrowserRouter(
         ...rutasInformacionAcademica,
         ...rutasVinculacion,
         ...rutasGraduados,
+        ...rutasSgoe,
         // Opción del menú sin módulo todavía («en construcción») o dirección que no existe («no encontrada»)
         { path: '*', element: <RutaDesconocida /> },
       ],
@@ -64,7 +66,7 @@ export const router = createBrowserRouter(
       element: <PlantillaGestion />,
       errorElement: <PaginaError />,
       children: [
-        { path: 'gestion', element: <PanelGestion /> },
+        { path: 'gestion', element: <PanelGestion avisos={<AvisoSeguimiento />} /> },
         ...rutasGestionInicio,
         ...rutasGestionDocentes,
         ...rutasGestionNoticias,
@@ -84,6 +86,8 @@ export const router = createBrowserRouter(
         ...rutasGestionEventos,
         ...rutasGestionGaleria,
         ...rutasGestionVinculacion,
+        ...rutasGestionSgoe,
+        ...rutasGestionMalla,
         // Lo mismo dentro del panel
         { path: 'gestion/*', element: <RutaDesconocida /> },
       ],

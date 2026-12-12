@@ -47,13 +47,12 @@ function ImagenNoticia({ noticia, className }: { noticia: NoticiaPortada; classN
  * El enlace va siempre a la derecha del título y en la misma línea. Se ve corto («Ver todas») para que quepa también
  * en la columna angosta de eventos; el lector de pantalla lo anuncia completo.
  */
-function Encabezado(props: { id: string; etiqueta: string; titulo: string; destino: string; textoVisible: string; textoOculto: string }) {
-  const { id, etiqueta, titulo, destino, textoVisible, textoOculto } = props
+function Encabezado(props: { id: string; titulo: string; destino: string; textoVisible: string; textoOculto: string }) {
+  const { id, titulo, destino, textoVisible, textoOculto } = props
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-sm font-bold uppercase tracking-widest text-acento">{etiqueta}</p>
-        <h2 id={id} className="mt-2 text-3xl text-titulo">
+        <h2 id={id} className="text-3xl text-titulo">
           {titulo}
         </h2>
       </div>
@@ -74,7 +73,7 @@ function Noticias({ noticias }: { noticias: NoticiaPortada[] }) {
 
   return (
     <section aria-labelledby="titulo-noticias">
-      <Encabezado id="titulo-noticias" etiqueta="Novedades" titulo="Noticias" destino="/noticias" textoVisible="Ver todas" textoOculto="las noticias" />
+      <Encabezado id="titulo-noticias" titulo="Noticias" destino="/noticias" textoVisible="Ver todas" textoOculto="las noticias" />
 
       <div className={`grid grid-cols-1 gap-5 ${demas.length > 0 ? 'xl:grid-cols-2' : ''}`}>
         {/* La más reciente, grande. Al lado de las demás solo desde 1280 px: con menos ancho, las secundarias cortarían sus títulos */}
@@ -130,7 +129,7 @@ function Noticias({ noticias }: { noticias: NoticiaPortada[] }) {
 function Eventos({ eventos }: { eventos: EventoPortada[] }) {
   return (
     <section aria-labelledby="titulo-eventos">
-      <Encabezado id="titulo-eventos" etiqueta="Agenda" titulo="Próximos eventos" destino="/eventos" textoVisible="Ver todos" textoOculto="los eventos" />
+      <Encabezado id="titulo-eventos" titulo="Próximos eventos" destino="/eventos" textoVisible="Ver todos" textoOculto="los eventos" />
 
       <ul className="flex flex-col gap-4">
         {eventos.map((evento) => {

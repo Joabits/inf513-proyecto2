@@ -4,9 +4,14 @@ namespace App\Modulos\Graduados;
 
 use App\Compartido\Servicios\Bitacora;
 use App\Http\Controllers\Controller as BaseController;
+use App\Models\Rol;
+use App\Modulos\Usuarios\CambiarClaveRequest;
+use App\Modulos\Usuarios\UsuariosService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Controller extends BaseController
@@ -76,7 +81,12 @@ class Controller extends BaseController
         return response()->streamDownload(function () use ($graduados) {
             $salida = fopen('php://output', 'w');
             fwrite($salida, "\xEF\xBB\xBF"); // BOM UTF-8 para que Excel reconozca las tildes
-            fputcsv($salida, ['Nombre', 'CI', 'Correo', 'Teléfono', 'Gestión Ingreso', 'Gestión Egreso', 'Modalidad', 'Título']);
+            fputcsv($salida, [
+                'Nombre', 'CI', 'Correo', 'Teléfono', 'Gestión Ingreso', 'Gestión Egreso', 'Modalidad', 'Título',
+                'Participa en el seguimiento', 'Situación laboral', 'Empresa o institución', 'Cargo', 'Sector',
+                'Área de desempeño', 'Ciudad', 'Formación continua', 'Temas de actualización',
+                'Interés en la Asociación', 'Seguimiento actualizado',
+            ]);
             foreach ($graduados as $graduado) {
                 fputcsv($salida, [
                     $graduado->nombre_completo,
@@ -87,10 +97,41 @@ class Controller extends BaseController
                     $graduado->gestion_egreso,
                     $graduado->modalidad,
                     $graduado->titulo_tema ?? '',
+                    ...$this->columnasSeguimiento($graduado),
                 ]);
             }
             fclose($salida);
         }, $nombreArchivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Las respuestas del seguimiento, con el nombre de cada opción; vacías si el graduado no participa. */
+    private function columnasSeguimiento(Model $graduado): array
+    {
+        if (! $graduado->consentimiento_seguimiento) {
+            $respondio = $graduado->seguimiento_actualizado_en;
+
+            return [$respondio ? 'No' : 'Sin responder', ...array_fill(0, 9, ''), $respondio?->format('Y-m-d') ?? ''];
+        }
+
+        return [
+            'Sí',
+            Seguimiento::nombre(Seguimiento::SITUACIONES, $graduado->situacion_laboral),
+            $graduado->empresa ?? '',
+            $graduado->cargo ?? '',
+            Seguimiento::nombre(Seguimiento::SECTORES, $graduado->sector),
+            Seguimiento::nombre(Seguimiento::AREAS, $graduado->area_desempeno),
+            $graduado->ciudad ?? '',
+            $graduado->formacion_continua ?? '',
+            collect($graduado->temas_actualizacion ?? [])->map(fn ($t) => Seguimiento::nombre(Seguimiento::TEMAS, $t))->implode('; '),
+            $graduado->interes_asociacion ? 'Sí' : 'No',
+            $graduado->seguimiento_actualizado_en?->format('Y-m-d') ?? '',
+        ];
+    }
+
+    /** Seguimiento a titulados: indicadores del panel (solo totales). */
+    public function indicadores(): JsonResponse
+    {
+        return response()->json(['data' => $this->servicio->indicadores()]);
     }
 
     public function store(Request $request): JsonResponse
@@ -117,6 +158,66 @@ class Controller extends BaseController
         $this->bitacora->accion($request->user(), 'eliminar', "Graduado #{$id}", $nombre);
 
         return response()->json(['mensaje' => 'Graduado eliminado correctamente']);
+    }
+
+    /** CU-18: la Carrera quita una foto que no corresponde (por ejemplo, que no es del graduado). */
+    /** CU-18: la Carrera sube o cambia la foto del graduado para el directorio (reemplaza la anterior). */
+    public function subirFoto(int $id, FotoGraduadoRequest $request): Resource
+    {
+        $graduado = $this->servicio->cambiarFoto(Model::findOrFail($id), $request->file('foto'));
+        $this->bitacora->accion($request->user(), 'editar', "Graduado #{$id}", "Foto de {$graduado->nombre_completo} para el directorio");
+
+        return new Resource($graduado->load('autor'));
+    }
+
+    /**
+     * CU-18: la Carrera asigna una contraseña nueva a la cuenta del graduado (si la olvidó) y se la comunica.
+     * Solo cuentas con el rol de graduado: así quien gestiona graduados no puede cambiar la de alguien del personal.
+     * Igual que en Usuarios, sus sesiones abiertas se cierran y la bitácora registra el cambio sin la contraseña.
+     */
+    public function cambiarClave(int $id, CambiarClaveRequest $request, UsuariosService $usuarios): Response
+    {
+        $cuenta = Model::with('cuenta.rol')->findOrFail($id)->cuenta;
+        if ($cuenta?->rol?->slug !== Rol::USUARIO) {
+            throw ValidationException::withMessages(['password' => 'Este graduado no tiene una cuenta de graduado para ingresar al portal.']);
+        }
+
+        $usuarios->cambiarClave($cuenta, $request->validated('password'), $request->user());
+
+        return response()->noContent();
+    }
+
+    public function quitarFoto(int $id, HttpRequest $request): Resource
+    {
+        $graduado = $this->servicio->quitarFoto(Model::findOrFail($id));
+        $this->bitacora->accion($request->user(), 'editar', "Graduado #{$id}", "Foto de {$graduado->nombre_completo} quitada del directorio");
+
+        return new Resource($graduado->load('autor'));
+    }
+
+    /** CU-10: el graduado sube su foto para el Directorio de Graduados. Primero tiene que haber guardado sus datos. */
+    public function subirMiFoto(FotoGraduadoRequest $request): Resource
+    {
+        $graduado = $this->servicio->deCuenta($request->user());
+        if (! $graduado) {
+            throw ValidationException::withMessages(['foto' => 'Guarde primero sus datos de graduado; después podrá subir su foto.']);
+        }
+
+        $this->servicio->cambiarFoto($graduado, $request->file('foto'));
+        $this->bitacora->accion($request->user(), 'editar', "Graduado #{$graduado->id}", 'Mis datos de graduado: foto');
+
+        return new Resource($graduado->load('autor'));
+    }
+
+    public function quitarMiFoto(HttpRequest $request): Resource
+    {
+        $graduado = $this->servicio->deCuenta($request->user());
+        abort_unless($graduado, 404);
+
+        $this->servicio->quitarFoto($graduado);
+        $this->bitacora->accion($request->user(), 'editar', "Graduado #{$graduado->id}", 'Mis datos de graduado: foto quitada');
+
+        return new Resource($graduado->load('autor'));
     }
 
     /** CU-10: los datos del propio graduado (rol Usuario), o data: null si todavía no los cargó. */

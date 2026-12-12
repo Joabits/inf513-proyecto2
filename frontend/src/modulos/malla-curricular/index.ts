@@ -1,1 +1,1 @@
-export { rutasMallaCurricular } from './rutas'
+export { rutasGestionMalla, rutasMallaCurricular } from './rutas'

@@ -11,6 +11,13 @@ import { IconoSiguiente } from './Iconos'
 interface Props {
   titulo: string
   subtitulo?: string
+  /** Placa sobre la foto del encabezado cuando su dato sale de la BD (reemplaza la de FOTOS_ENCABEZADO) */
+  placa?: { rotulo: string; detalle?: string }
+  /**
+   * Foto que la Carrera subió desde el panel: reemplaza la de FOTOS_ENCABEZADO. Sin src (la página todavía la está
+   * pidiendo), el lugar de la foto queda reservado para no mostrar un momento la predeterminada.
+   */
+  foto?: { src?: string; alt: string }
 }
 
 /**
@@ -41,18 +48,19 @@ export function TituloPagina(props: Props) {
  * debe ser lo primero de la página. La ruta de navegación sale del menú de la BD: Inicio › sección › página.
  * Si la página tiene foto (FOTOS_ENCABEZADO), va la foto al costado con su placa; si no, el ícono de la sección.
  */
-function EncabezadoPortal({ titulo, subtitulo }: Props) {
+function EncabezadoPortal({ titulo, subtitulo, placa, foto: fotoPropia }: Props) {
   const { pathname } = useLocation()
   const { data: menu } = useMenu()
   const seccion = menu?.publico.find((opcion) => opcion.hijos.some((hijo) => hijo.ruta === pathname))?.titulo
   const Icono = iconoDeRuta(pathname)
-  const foto = FOTOS_ENCABEZADO[pathname]
+  const encabezado = fotoPropia ? { src: fotoPropia.src ?? '', alt: fotoPropia.alt } : FOTOS_ENCABEZADO[pathname]
+  const foto = encabezado && placa ? { ...encabezado, ...placa } : encabezado
 
   const ruta = (
     <nav aria-label="Ruta de navegación">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-texto-suave">
         <li>
-          <Link to="/" className="underline-offset-4 hover:text-acento hover:underline">
+          <Link to="/" className="zona-tactil underline-offset-4 hover:text-acento hover:underline">
             Inicio
           </Link>
         </li>
@@ -83,13 +91,18 @@ function EncabezadoPortal({ titulo, subtitulo }: Props) {
         </div>
 
         <figure className="relative mx-auto w-full max-w-lg lg:mr-0">
-          <img
-            src={foto.src}
-            alt={foto.alt}
-            width={960}
-            height={600}
-            className="aspect-[16/10] w-full rounded-tema object-cover sombra-elevada"
-          />
+          {foto.src ? (
+            <img
+              src={foto.src}
+              alt={foto.alt}
+              width={960}
+              height={600}
+              // En el celular, más baja (2:1): a lo ancho de la pantalla, en 16:10 ocupaba un cuarto del teléfono
+              className="aspect-[2/1] w-full rounded-tema object-cover sombra-elevada sm:aspect-[16/10]"
+            />
+          ) : (
+            <div aria-hidden="true" className="aspect-[2/1] w-full rounded-tema bg-superficie sm:aspect-[16/10]" />
+          )}
           {foto.rotulo && (
             // Placa institucional: azul oscuro con el filete rojo de la marca
             <figcaption className="absolute -bottom-4 left-3 max-w-[85%] rounded-tema border-l-4 border-primario bg-marino-oscuro px-4 py-2.5 text-white sombra-elevada sm:-left-4">
