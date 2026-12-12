@@ -3,6 +3,7 @@ import { RutaProtegida } from '@/compartido/sesion/RutaProtegida'
 import { GestionGraduados } from './paginas/GestionGraduados'
 import { ListaGraduados } from './paginas/ListaGraduados'
 import { MisDatosGraduado } from './paginas/MisDatosGraduado'
+import { ProgramaAlumni } from './paginas/ProgramaAlumni'
 import { SolicitarCuenta } from './paginas/SolicitarCuenta'
 
 export const rutasGraduados: RouteObject[] = [
@@ -10,9 +11,10 @@ export const rutasGraduados: RouteObject[] = [
     path: 'graduados',
     element: <ListaGraduados />,
   },
+  // Programa ALUMNI CAE: presentación, servicios, registro de graduados y el directorio al final
   {
     path: 'alumni',
-    element: <ListaGraduados />,
+    element: <ProgramaAlumni />,
   },
   // CU-10: el graduado solicita su cuenta (la Carrera la aprueba en el panel)
   {

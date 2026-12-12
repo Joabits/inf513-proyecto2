@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { iconoDeGrupo, iconoDeRuta } from '@/compartido/menu/iconosRuta'
 import { useMenu } from '@/compartido/menu/useMenu'
@@ -7,8 +8,11 @@ import { IconoPanel, IconoSiguiente } from '@/compartido/ui/Iconos'
 import { Tarjeta } from '@/compartido/ui/Tarjeta'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 
-/** Pantalla a la que llega el personal al ingresar: lo que su rol puede administrar. */
-export function PanelGestion() {
+/**
+ * Pantalla a la que llega el personal al ingresar: lo que su rol puede administrar.
+ * «avisos» son los que agregan los módulos (app/rutas.tsx), por ejemplo el del seguimiento a titulados.
+ */
+export function PanelGestion({ avisos }: { avisos?: ReactNode }) {
   const { data: usuario } = useSesion()
   const { data: menu } = useMenu()
   const grupos = menu?.gestion ?? []
@@ -16,6 +20,8 @@ export function PanelGestion() {
   return (
     <div>
       <TituloPagina titulo={`Hola, ${usuario?.nombre ?? ''}`} subtitulo={usuario?.rol?.nombre} />
+
+      {avisos}
 
       {grupos.length === 0 && <p className="text-texto-suave">Su rol todavía no tiene opciones de gestión.</p>}
 

@@ -3,15 +3,29 @@ import { useForm } from 'react-hook-form'
 import { aplicarErrores, mensajeDeError } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
-import { graduadoSchema, type GraduadoFormValores } from '../esquema/graduadoSchema'
+import { misDatosSchema, type GraduadoFormValores, type MisDatosValores } from '../esquema/graduadoSchema'
 import { useActualizarGraduado, useCrearGraduado } from '../hooks/useGraduados'
 import type { Graduado } from '../tipos'
+import { CamposSeguimiento } from './CamposSeguimiento'
+
+const CAMPOS_ACADEMICOS = ['nombre_completo', 'ci', 'correo', 'telefono', 'gestion_ingreso', 'gestion_egreso', 'modalidad', 'titulo_tema'] as const
+
+/** Lo que edita el personal: solo los datos académicos. El seguimiento lo responde el propio graduado. */
+const academicos = (valores: MisDatosValores) =>
+  Object.fromEntries(CAMPOS_ACADEMICOS.map((campo) => [campo, valores[campo]])) as GraduadoFormValores
+
+/** Seguimiento sin responder: «participa» vacío. */
+const respuestaDe = (graduado?: Graduado | null): MisDatosValores['participa'] => {
+  const seguimiento = graduado?.seguimiento
+  if (!seguimiento?.actualizado) return ''
+  return seguimiento.participa ? 'si' : 'no'
+}
 
 interface PropsFormularioGraduado {
   graduado?: Graduado | null
   alTerminar: () => void
-  /** CU-10: el propio graduado guarda sus datos por otra ruta (Mis datos de graduado) */
-  guardarPropio?: (valores: GraduadoFormValores) => Promise<unknown>
+  /** CU-10: el propio graduado guarda sus datos por otra ruta (Mis datos de graduado), con su seguimiento */
+  guardarPropio?: (valores: MisDatosValores) => Promise<unknown>
   /** En su propia página no hay a dónde volver: sin botón Cancelar */
   sinCancelar?: boolean
 }
@@ -26,8 +40,10 @@ export function FormularioGraduado({ graduado, alTerminar, guardarPropio, sinCan
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<GraduadoFormValores>({
-    resolver: zodResolver(graduadoSchema),
+    control,
+  } = useForm<MisDatosValores>({
+    // Para el personal «participa» queda vacío: el seguimiento no se valida ni se envía
+    resolver: zodResolver(misDatosSchema),
     defaultValues: {
       nombre_completo: graduado?.nombre_completo ?? '',
       ci: graduado?.ci ?? '',
@@ -37,17 +53,27 @@ export function FormularioGraduado({ graduado, alTerminar, guardarPropio, sinCan
       gestion_egreso: graduado?.gestion_egreso ?? '',
       modalidad: graduado?.modalidad ?? '',
       titulo_tema: graduado?.titulo_tema ?? '',
+      participa: guardarPropio ? respuestaDe(graduado) : '',
+      situacion_laboral: graduado?.seguimiento?.situacion_laboral ?? '',
+      empresa: graduado?.seguimiento?.empresa ?? '',
+      cargo: graduado?.seguimiento?.cargo ?? '',
+      sector: graduado?.seguimiento?.sector ?? '',
+      area_desempeno: graduado?.seguimiento?.area_desempeno ?? '',
+      ciudad: graduado?.seguimiento?.ciudad ?? '',
+      formacion_continua: graduado?.seguimiento?.formacion_continua ?? '',
+      temas_actualizacion: graduado?.seguimiento?.temas_actualizacion ?? [],
+      interes_asociacion: graduado?.seguimiento?.interes_asociacion ?? false,
     },
   })
 
-  const guardar = async (valores: GraduadoFormValores) => {
+  const guardar = async (valores: MisDatosValores) => {
     try {
       if (guardarPropio) {
         await guardarPropio(valores)
       } else if (esEdicion && graduado) {
-        await actualizar.mutateAsync({ id: graduado.id, datos: valores })
+        await actualizar.mutateAsync({ id: graduado.id, datos: academicos(valores) })
       } else {
-        await crear.mutateAsync(valores)
+        await crear.mutateAsync(academicos(valores))
       }
       alTerminar()
     } catch (error) {
@@ -165,6 +191,8 @@ export function FormularioGraduado({ graduado, alTerminar, guardarPropio, sinCan
           {...register('titulo_tema')}
         />
       </Campo>
+
+      {guardarPropio && <CamposSeguimiento register={register} control={control} errors={errors} />}
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
         {!sinCancelar && (

@@ -6,16 +6,38 @@ import {
   eliminarGraduado,
   getGraduados,
   getGraduadosPublicos,
+  getIndicadoresSeguimiento,
   getMiGraduado,
+  getProgramaAlumni,
   guardarMiGraduado,
   rechazarSolicitudGraduado,
   solicitarCuenta,
 } from '../api/graduados'
-import type { GraduadoFormValores } from '../esquema/graduadoSchema'
+import type { GraduadoFormValores, MisDatosValores } from '../esquema/graduadoSchema'
+import type { ProgramaAlumni } from '../tipos'
 import type { SolicitudCuentaValores } from '../esquema/solicitudCuentaSchema'
 
 export const CLAVE_GRADUADOS = ['graduados']
 export const CLAVE_GRADUADOS_PUBLICOS = ['graduados-publicos']
+const CLAVE_PROGRAMA = ['alumni-programa']
+const CLAVE_SEGUIMIENTO = ['graduados-seguimiento']
+
+/** Programa ALUMNI CAE: presentación, líneas de trabajo y servicios. */
+export function useProgramaAlumni() {
+  return useQuery({ queryKey: CLAVE_PROGRAMA, queryFn: getProgramaAlumni })
+}
+
+/** Cada guardado devuelve el programa completo: queda en caché y la página pública al día. */
+export function useGuardarProgramaAlumni<T>(guardar: (datos: T) => Promise<ProgramaAlumni>) {
+  const queryClient = useQueryClient()
+
+  return useMutation({ mutationFn: guardar, onSuccess: (programa) => queryClient.setQueryData(CLAVE_PROGRAMA, programa) })
+}
+
+/** Seguimiento a titulados: totales para el panel. */
+export function useIndicadoresSeguimiento() {
+  return useQuery({ queryKey: CLAVE_SEGUIMIENTO, queryFn: getIndicadoresSeguimiento })
+}
 
 export function useGraduadosPublicos() {
   return useQuery({
@@ -97,10 +119,11 @@ export function useRechazarSolicitudGraduado() {
 export const CLAVE_MI_GRADUADO = ['mi-graduado']
 
 /** CU-10: los datos del propio graduado. */
-export function useMiGraduado() {
+export function useMiGraduado(activa = true) {
   return useQuery({
     queryKey: CLAVE_MI_GRADUADO,
     queryFn: getMiGraduado,
+    enabled: activa,
   })
 }
 
@@ -108,11 +131,12 @@ export function useGuardarMiGraduado() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (datos: GraduadoFormValores) => guardarMiGraduado(datos),
+    mutationFn: (datos: MisDatosValores) => guardarMiGraduado(datos),
     onSuccess: (graduado) => {
       queryClient.setQueryData(CLAVE_MI_GRADUADO, graduado)
       queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
       queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
+      queryClient.invalidateQueries({ queryKey: CLAVE_SEGUIMIENTO })
     },
   })
 }

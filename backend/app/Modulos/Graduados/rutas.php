@@ -1,10 +1,18 @@
 <?php
 
 use App\Modulos\Graduados\Controller;
+use App\Modulos\Graduados\ProgramaAlumniController;
 use Illuminate\Support\Facades\Route;
 
 // Directorio público (/alumni): solo datos académicos
 Route::get('/graduados', [Controller::class, 'listarPublicos']);
+
+// Programa ALUMNI CAE: la página pública y su edición (la hace quien gestiona los graduados)
+Route::get('/alumni/programa', [ProgramaAlumniController::class, 'mostrar']);
+Route::middleware(['auth:sanctum', 'permiso:graduados.editar'])->prefix('gestion/alumni')->group(function () {
+    Route::put('/programa', [ProgramaAlumniController::class, 'actualizarContenido']);
+    Route::put('/servicios', [ProgramaAlumniController::class, 'guardarServicios']);
+});
 
 // CU-10: un graduado solicita su cuenta desde el portal. Público: hasta 5 solicitudes cada 10 minutos por conexión
 Route::post('/graduados/solicitudes', [Controller::class, 'solicitarCuenta'])->middleware('throttle:5,10');
@@ -15,6 +23,8 @@ Route::get('/gestion/graduados/exportar', [Controller::class, 'exportarCsv'])->m
 // CU-10 y CU-18: el personal registra, consulta, edita y elimina
 Route::middleware('auth:sanctum')->prefix('gestion/graduados')->group(function () {
     Route::get('/', [Controller::class, 'index'])->middleware('permiso:graduados.ver');
+    // Programa ALUMNI CAE: indicadores del seguimiento a titulados (solo totales)
+    Route::get('/seguimiento', [Controller::class, 'indicadores'])->middleware('permiso:graduados.ver');
     Route::post('/', [Controller::class, 'store'])->middleware('permiso:graduados.crear');
     Route::put('/{id}', [Controller::class, 'update'])->middleware('permiso:graduados.editar');
     Route::delete('/{id}', [Controller::class, 'destroy'])->middleware('permiso:graduados.eliminar');

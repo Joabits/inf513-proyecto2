@@ -12,7 +12,7 @@ import { rutasContacto, rutasGestionContacto } from '@/modulos/contacto'
 import { rutasBusqueda } from '@/modulos/busqueda'
 import { rutasDocumentos, rutasGestionDocumentos } from '@/modulos/documentos'
 import { rutasGaleria, rutasGestionGaleria } from '@/modulos/galeria'
-import { rutasGestionGraduados, rutasGraduados } from '@/modulos/graduados'
+import { AvisoSeguimiento, rutasGestionGraduados, rutasGraduados } from '@/modulos/graduados'
 import { rutasGestionInicio, rutasInicio } from '@/modulos/inicio'
 import { rutasGestionInnova, rutasInnova } from '@/modulos/innova'
 import { rutasGestionInvestigacion, rutasInvestigacion } from '@/modulos/investigacion'
@@ -64,7 +64,7 @@ export const router = createBrowserRouter(
       element: <PlantillaGestion />,
       errorElement: <PaginaError />,
       children: [
-        { path: 'gestion', element: <PanelGestion /> },
+        { path: 'gestion', element: <PanelGestion avisos={<AvisoSeguimiento />} /> },
         ...rutasGestionInicio,
         ...rutasGestionDocentes,
         ...rutasGestionNoticias,

@@ -76,7 +76,12 @@ class Controller extends BaseController
         return response()->streamDownload(function () use ($graduados) {
             $salida = fopen('php://output', 'w');
             fwrite($salida, "\xEF\xBB\xBF"); // BOM UTF-8 para que Excel reconozca las tildes
-            fputcsv($salida, ['Nombre', 'CI', 'Correo', 'Teléfono', 'Gestión Ingreso', 'Gestión Egreso', 'Modalidad', 'Título']);
+            fputcsv($salida, [
+                'Nombre', 'CI', 'Correo', 'Teléfono', 'Gestión Ingreso', 'Gestión Egreso', 'Modalidad', 'Título',
+                'Participa en el seguimiento', 'Situación laboral', 'Empresa o institución', 'Cargo', 'Sector',
+                'Área de desempeño', 'Ciudad', 'Formación continua', 'Temas de actualización',
+                'Interés en la Asociación', 'Seguimiento actualizado',
+            ]);
             foreach ($graduados as $graduado) {
                 fputcsv($salida, [
                     $graduado->nombre_completo,
@@ -87,10 +92,41 @@ class Controller extends BaseController
                     $graduado->gestion_egreso,
                     $graduado->modalidad,
                     $graduado->titulo_tema ?? '',
+                    ...$this->columnasSeguimiento($graduado),
                 ]);
             }
             fclose($salida);
         }, $nombreArchivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Las respuestas del seguimiento, con el nombre de cada opción; vacías si el graduado no participa. */
+    private function columnasSeguimiento(Model $graduado): array
+    {
+        if (! $graduado->consentimiento_seguimiento) {
+            $respondio = $graduado->seguimiento_actualizado_en;
+
+            return [$respondio ? 'No' : 'Sin responder', ...array_fill(0, 9, ''), $respondio?->format('Y-m-d') ?? ''];
+        }
+
+        return [
+            'Sí',
+            Seguimiento::nombre(Seguimiento::SITUACIONES, $graduado->situacion_laboral),
+            $graduado->empresa ?? '',
+            $graduado->cargo ?? '',
+            Seguimiento::nombre(Seguimiento::SECTORES, $graduado->sector),
+            Seguimiento::nombre(Seguimiento::AREAS, $graduado->area_desempeno),
+            $graduado->ciudad ?? '',
+            $graduado->formacion_continua ?? '',
+            collect($graduado->temas_actualizacion ?? [])->map(fn ($t) => Seguimiento::nombre(Seguimiento::TEMAS, $t))->implode('; '),
+            $graduado->interes_asociacion ? 'Sí' : 'No',
+            $graduado->seguimiento_actualizado_en?->format('Y-m-d') ?? '',
+        ];
+    }
+
+    /** Seguimiento a titulados: indicadores del panel (solo totales). */
+    public function indicadores(): JsonResponse
+    {
+        return response()->json(['data' => $this->servicio->indicadores()]);
     }
 
     public function store(Request $request): JsonResponse

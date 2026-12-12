@@ -1,6 +1,7 @@
 import { cliente, RUTA_BASE } from '@/compartido/api/cliente'
-import type { Graduado, GraduadoPublico } from '../tipos'
-import type { GraduadoFormValores } from '../esquema/graduadoSchema'
+import type { Graduado, GraduadoPublico, IndicadoresSeguimiento, ProgramaAlumni } from '../tipos'
+import type { GraduadoFormValores, MisDatosValores } from '../esquema/graduadoSchema'
+import type { DatosPrograma, DatosServiciosAlumni } from '../esquema/programaSchema'
 import type { SolicitudCuentaValores } from '../esquema/solicitudCuentaSchema'
 
 export async function getGraduadosPublicos(): Promise<GraduadoPublico[]> {
@@ -20,8 +21,23 @@ export async function getMiGraduado(): Promise<Graduado | null> {
   return data.data
 }
 
-export async function guardarMiGraduado(datos: GraduadoFormValores): Promise<Graduado> {
-  const { data } = await cliente.put<{ data: Graduado }>('/mi-cuenta/graduado', datos)
+/**
+ * Sin respuesta sobre el seguimiento no se envía nada de él: el servidor no lo toca y le seguirá recordando.
+ * Si responde, participe o no, el servidor guarda la fecha y borra lo que no corresponde.
+ */
+export async function guardarMiGraduado({ participa, ...datos }: MisDatosValores): Promise<Graduado> {
+  const {
+    situacion_laboral, empresa, cargo, sector, area_desempeno, ciudad, formacion_continua, temas_actualizacion, interes_asociacion,
+    ...academicos
+  } = datos
+  const seguimiento = participa
+    ? {
+        consentimiento_seguimiento: participa === 'si',
+        situacion_laboral, empresa, cargo, sector, area_desempeno, ciudad, formacion_continua, temas_actualizacion, interes_asociacion,
+      }
+    : {}
+
+  const { data } = await cliente.put<{ data: Graduado }>('/mi-cuenta/graduado', { ...academicos, ...seguimiento })
   return data.data
 }
 
@@ -60,3 +76,16 @@ export async function aprobarCuentaGraduado(id: number): Promise<Graduado> {
 export async function rechazarSolicitudGraduado(id: number): Promise<void> {
   await cliente.delete(`/gestion/graduados/${id}/solicitud`)
 }
+
+/** Programa ALUMNI CAE: presentación, líneas de trabajo y servicios (página pública /alumni). */
+export const getProgramaAlumni = () => cliente.get<ProgramaAlumni>('/alumni/programa').then((r) => r.data)
+
+export const actualizarProgramaAlumni = (datos: DatosPrograma) =>
+  cliente.put<ProgramaAlumni>('/gestion/alumni/programa', datos).then((r) => r.data)
+
+export const guardarServiciosAlumni = (datos: DatosServiciosAlumni) =>
+  cliente.put<ProgramaAlumni>('/gestion/alumni/servicios', datos).then((r) => r.data)
+
+/** Seguimiento a titulados: indicadores del panel (solo totales). */
+export const getIndicadoresSeguimiento = () =>
+  cliente.get<{ data: IndicadoresSeguimiento }>('/gestion/graduados/seguimiento').then((r) => r.data.data)

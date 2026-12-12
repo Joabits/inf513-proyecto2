@@ -6,6 +6,7 @@ use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection as Coleccion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -105,9 +106,13 @@ class Service
         return Model::where('cuenta_id', $cuenta->id)->first();
     }
 
-    /** CU-10: el graduado crea o actualiza su propio registro. Queda como cargado por él mismo. */
+    /**
+     * CU-10: el graduado crea o actualiza su propio registro. Queda como cargado por él mismo.
+     * Con sus respuestas al seguimiento a titulados, si las envió (Seguimiento::preparar).
+     */
     public function guardarDeCuenta(User $cuenta, array $datos): Model
     {
+        $datos = Seguimiento::preparar($datos);
         $graduado = $this->deCuenta($cuenta);
         if ($graduado) {
             $graduado->update($datos);
@@ -116,6 +121,38 @@ class Service
         }
 
         return Model::create([...$datos, 'cuenta_id' => $cuenta->id, 'user_id' => $cuenta->id]);
+    }
+
+    /**
+     * Seguimiento a titulados: totales para el panel, nunca datos de una persona. Cuentan solo los graduados que
+     * aceptaron participar; «al día» son los que respondieron en el último año.
+     */
+    public function indicadores(): array
+    {
+        $graduados = Model::with('cuenta')->get()->reject(fn (Model $g) => $g->cuentaPendiente());
+        $participan = $graduados->filter(fn (Model $g) => $g->consentimiento_seguimiento);
+        $trabajan = $participan->filter(fn (Model $g) => in_array($g->situacion_laboral, Seguimiento::TRABAJA, true));
+
+        return [
+            'graduados' => $graduados->count(),
+            'con_cuenta' => $graduados->filter(fn (Model $g) => $g->cuenta_id !== null)->count(),
+            'participan' => $participan->count(),
+            'al_dia' => $participan->filter(fn (Model $g) => $g->seguimientoVigente())->count(),
+            'trabajan' => $trabajan->count(),
+            'interes_asociacion' => $participan->filter(fn (Model $g) => $g->interes_asociacion)->count(),
+            'situacion' => self::contar($participan->pluck('situacion_laboral'), Seguimiento::SITUACIONES),
+            'sector' => self::contar($trabajan->pluck('sector'), Seguimiento::SECTORES),
+            'area' => self::contar($trabajan->pluck('area_desempeno'), Seguimiento::AREAS),
+            'temas' => self::contar($participan->pluck('temas_actualizacion')->flatten(), Seguimiento::TEMAS),
+        ];
+    }
+
+    /** [{nombre, total}] de mayor a menor, solo las opciones que alguien eligió. */
+    private static function contar(Coleccion $valores, array $opciones): array
+    {
+        return $valores->filter()->countBy()
+            ->map(fn (int $total, string $clave) => ['nombre' => Seguimiento::nombre($opciones, $clave), 'total' => $total])
+            ->sortByDesc('total')->values()->all();
     }
 
     public function crear(array $datos, int $userId): Model
