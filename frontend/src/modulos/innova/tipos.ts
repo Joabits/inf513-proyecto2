@@ -11,6 +11,12 @@ export interface ContenidoInnova {
   instagram: string | null
   tiktok: string | null
   recibe_solicitudes: boolean
+  /** Texto para las empresas, antes de las etapas para contratar */
+  contratacion: string | null
+  /** Texto para los estudiantes, antes de las áreas a las que pueden postularse */
+  postulacion: string | null
+  /** Presentación de la sección de proyectos con empresas e interacción social */
+  interaccion_social: string | null
 }
 
 export interface ServicioInnova {
@@ -19,9 +25,36 @@ export interface ServicioInnova {
   descripcion: string
 }
 
+/** Una etapa para contratar a INNOVA o un área para postularse: solo tienen nombre. */
+export interface ElementoInnova {
+  id: number
+  nombre: string
+}
+
+/** Igual que ProyectoInnova::ESTADOS */
+export const ESTADOS_PROYECTO = {
+  en_curso: 'En curso',
+  culminado: 'Culminado',
+} as const
+
+export type EstadoProyecto = keyof typeof ESTADOS_PROYECTO
+
+export interface ProyectoInnova {
+  id: number
+  titulo: string
+  organizacion: string | null
+  descripcion: string | null
+  estado: EstadoProyecto
+  /** Año en que se hizo o empezó */
+  gestion: number | null
+}
+
 export interface InformacionInnova {
   contenido: ContenidoInnova | null
   servicios: ServicioInnova[]
+  etapas: ElementoInnova[]
+  areas: ElementoInnova[]
+  proyectos: ProyectoInnova[]
 }
 
 /** Igual que SolicitudInnova::ESTADOS */

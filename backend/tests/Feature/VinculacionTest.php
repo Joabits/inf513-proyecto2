@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modulos\Vinculacion\Model as Vinculacion;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
+use Database\Seeders\VinculacionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -136,5 +137,49 @@ class VinculacionTest extends TestCase
         $this->assertDatabaseMissing('vinculaciones', [
             'id' => $vinculacion->id,
         ]);
+    }
+
+    // ---------- Texto de introducción de la página ----------
+
+    public function test_la_pagina_muestra_la_introduccion_de_la_carrera(): void
+    {
+        $this->getJson('/api/vinculacion/contenido')->assertOk()->assertJsonPath('presentacion', null);
+
+        $this->seed(VinculacionSeeder::class);
+
+        $this->getJson('/api/vinculacion/contenido')
+            ->assertOk()
+            ->assertJsonPath('presentacion', fn (string $t) => str_contains($t, 'convenios interinstitucionales gestionados por la Facultad'));
+    }
+
+    public function test_el_editor_cambia_la_introduccion_y_queda_en_la_bitacora(): void
+    {
+        $this->seed(VinculacionSeeder::class);
+        $editor = $this->editor();
+
+        $this->actingAs($editor)
+            ->putJson('/api/vinculacion/contenido', ['presentacion' => 'Nuevo texto de introducción.'])
+            ->assertOk()
+            ->assertJsonPath('presentacion', 'Nuevo texto de introducción.');
+
+        $this->assertDatabaseHas('vinculacion_contenido', ['user_id' => $editor->id]);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'editar', 'recurso' => 'Convenios y vinculación: introducción']);
+
+        // Volver a ejecutar el seeder no pisa lo que escribió el personal
+        $this->seed(VinculacionSeeder::class);
+        $this->getJson('/api/vinculacion/contenido')->assertJsonPath('presentacion', 'Nuevo texto de introducción.');
+
+        $this->actingAs($editor)
+            ->putJson('/api/vinculacion/contenido', ['presentacion' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('presentacion');
+    }
+
+    public function test_cambiar_la_introduccion_exige_permiso(): void
+    {
+        $this->putJson('/api/vinculacion/contenido', ['presentacion' => 'Texto'])->assertUnauthorized();
+
+        $comunicacion = User::factory()->create(['rol_id' => Rol::where('slug', Rol::EDITOR_COMUNICACION)->value('id')]);
+        $this->actingAs($comunicacion)->putJson('/api/vinculacion/contenido', ['presentacion' => 'Texto'])->assertForbidden();
     }
 }

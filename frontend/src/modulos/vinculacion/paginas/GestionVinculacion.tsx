@@ -4,9 +4,11 @@ import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
+import { FormIntroduccion } from '../componentes/FormIntroduccion'
 import { FormularioVinculacion } from '../componentes/FormularioVinculacion'
 import {
   useActualizarVinculacion,
+  useContenidoVinculacion,
   useCrearVinculacion,
   useEliminarVinculacion,
   useVinculaciones,
@@ -16,6 +18,7 @@ import type { Vinculacion } from '../tipos'
 export function GestionVinculacion() {
   // El panel pide también los borradores; la página pública recibe solo lo publicado
   const { data: vinculaciones, isLoading, isError } = useVinculaciones({ todas: 1 })
+  const contenido = useContenidoVinculacion()
   const crearMutation = useCrearVinculacion()
   const actualizarMutation = useActualizarVinculacion()
   const eliminarMutation = useEliminarVinculacion()
@@ -74,6 +77,13 @@ export function GestionVinculacion() {
           </Boton>
         )}
       </div>
+
+      {/* El formulario se monta cuando llega el texto: así arranca con lo guardado */}
+      {contenido.data && (
+        <fieldset disabled={!puedeEditar} className="min-w-0">
+          <FormIntroduccion presentacion={contenido.data.presentacion} />
+        </fieldset>
+      )}
 
       {isLoading && (
         <div className="text-center py-12 text-sm text-texto">

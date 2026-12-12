@@ -10,6 +10,9 @@ Route::get('/innova', [InnovaController::class, 'mostrar']);
 Route::middleware(['auth:sanctum', 'permiso:empresa_junior.editar'])->prefix('innova')->group(function () {
     Route::put('/contenido', [InnovaController::class, 'actualizarContenido']);
     Route::put('/servicios', [InnovaController::class, 'guardarServicios']);
+    Route::put('/contratacion', [InnovaController::class, 'guardarContratacion']);
+    Route::put('/postulacion', [InnovaController::class, 'guardarPostulacion']);
+    Route::put('/proyectos', [InnovaController::class, 'guardarProyectos']);
 });
 
 // CU-09 Enviar solicitud a INNOVA: público, con límite de envíos por conexión (SolicitudesInnovaService)

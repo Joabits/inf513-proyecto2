@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Rol;
 use App\Models\User;
+use App\Modulos\Innova\AreaInnova;
+use App\Modulos\Innova\EtapaInnova;
 use App\Modulos\Innova\Innova;
+use App\Modulos\Innova\ProyectoInnova;
 use App\Modulos\Innova\ServicioInnova;
 use App\Modulos\Innova\SolicitudInnova;
 use Database\Seeders\InnovaSeeder;
@@ -16,6 +19,8 @@ use Tests\TestCase;
 class InnovaTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const DIAGNOSTICO = 'Diagnóstico Organizacional y Propuestas de Mejora';
 
     protected function setUp(): void
     {
@@ -35,8 +40,8 @@ class InnovaTest extends TestCase
             'organizacion' => '  Panadería El Trigal  ',
             'correo' => 'Carlos.Mendez@Gmail.com',
             'telefono' => '',
-            'servicio_id' => ServicioInnova::where('nombre', 'Plan de negocios')->value('id'),
-            'descripcion' => 'Queremos abrir una segunda sucursal y necesitamos un plan de negocios.',
+            'servicio_id' => ServicioInnova::where('nombre', self::DIAGNOSTICO)->value('id'),
+            'descripcion' => 'Queremos ordenar los procesos de la panadería antes de abrir una segunda sucursal.',
             ...$cambios,
         ];
     }
@@ -49,7 +54,7 @@ class InnovaTest extends TestCase
             ->assertOk()
             ->assertJsonPath('contenido.recibe_solicitudes', true)
             ->assertJsonCount(4, 'servicios')
-            ->assertJsonPath('servicios.0.nombre', 'Plan de negocios');
+            ->assertJsonPath('servicios.0.nombre', self::DIAGNOSTICO);
     }
 
     public function test_editar_la_pagina_exige_permiso(): void
@@ -154,6 +159,131 @@ class InnovaTest extends TestCase
         ])->assertOk()->assertJsonPath('contenido.whatsapp', null)->assertJsonPath('contenido.tiktok', null);
     }
 
+    // ---------- Contenido de la Carrera (apartado 7) ----------
+
+    public function test_la_pagina_trae_el_contenido_que_entrego_la_carrera(): void
+    {
+        $this->getJson('/api/innova')
+            ->assertOk()
+            ->assertJsonPath('contenido.presentacion', fn (string $t) => str_starts_with($t, 'INNOVA – Diagnóstico & Propuestas es la Empresa Junior'))
+            ->assertJsonPath('contenido.whatsapp', '59175518122')
+            ->assertJsonPath('contenido.instagram', 'https://www.instagram.com/innova.fcee')
+            ->assertJsonPath('servicios.3.nombre', 'Paquete Integral')
+            ->assertJsonCount(4, 'etapas')
+            ->assertJsonPath('etapas.0.nombre', 'Contacto inicial y reunión exploratoria.')
+            ->assertJsonPath('areas', fn (array $areas) => array_column($areas, 'nombre') === ['Recursos Humanos', 'Marketing', 'Finanzas', 'Producción y Operaciones'])
+            ->assertJsonCount(0, 'proyectos');
+    }
+
+    public function test_el_seeder_reemplaza_el_ejemplo_intacto_pero_no_lo_que_edito_el_personal(): void
+    {
+        // Instalación anterior: la presentación y los servicios de ejemplo, sin contacto ni secciones nuevas
+        Innova::query()->update(['presentacion' => 'INNOVA es la Empresa Junior de la Carrera de Administración de Empresas: un equipo de estudiantes que, con la guía de docentes de la Carrera, brinda asesoría a emprendedores, pequeñas empresas y organizaciones de Santa Cruz.', 'whatsapp' => null, 'correo' => null, 'ubicacion' => null, 'facebook' => null, 'instagram' => null, 'tiktok' => null, 'contratacion' => null]);
+        ServicioInnova::query()->delete();
+        EtapaInnova::query()->delete();
+        foreach (['Plan de negocios', 'Estudio de mercado', 'Diagnóstico organizacional', 'Capacitación empresarial'] as $orden => $nombre) {
+            ServicioInnova::create(['nombre' => $nombre, 'descripcion' => 'Ejemplo.', 'orden' => $orden]);
+        }
+
+        $this->seed(InnovaSeeder::class);
+
+        $innova = Innova::sole();
+        $this->assertStringStartsWith('INNOVA – Diagnóstico & Propuestas', $innova->presentacion);
+        $this->assertSame('recursoshumanos.innova.adm@gmail.com', $innova->correo);
+        $this->assertSame(self::DIAGNOSTICO, ServicioInnova::orderBy('orden')->value('nombre'));
+        $this->assertSame(4, EtapaInnova::count());
+
+        // Lo que el personal cambia ya no se toca, aunque se vuelva a ejecutar
+        $innova->update(['presentacion' => 'Texto escrito por el personal de la Carrera.', 'tiktok' => null]);
+        ServicioInnova::orderByDesc('orden')->first()->delete();
+        $this->seed(InnovaSeeder::class);
+
+        $this->assertSame('Texto escrito por el personal de la Carrera.', $innova->fresh()->presentacion);
+        $this->assertNull($innova->fresh()->tiktok);
+        $this->assertSame(3, ServicioInnova::count());
+    }
+
+    public function test_el_editor_guarda_como_contratar_y_las_areas_en_orden(): void
+    {
+        $editor = $this->cuenta();
+
+        $this->actingAs($editor)
+            ->putJson('/api/innova/contratacion', [
+                'contratacion' => 'Escríbanos por WhatsApp o por correo.',
+                'etapas' => [['nombre' => 'Reunión inicial.'], ['nombre' => 'Propuesta.'], ['nombre' => 'Ejecución.']],
+            ])
+            ->assertOk()
+            ->assertJsonPath('contenido.contratacion', 'Escríbanos por WhatsApp o por correo.')
+            ->assertJsonCount(3, 'etapas')
+            ->assertJsonPath('etapas.2.nombre', 'Ejecución.');
+
+        $this->actingAs($editor)
+            ->putJson('/api/innova/postulacion', ['postulacion' => '', 'areas' => [['nombre' => 'Finanzas'], ['nombre' => 'Marketing']]])
+            ->assertOk()
+            ->assertJsonPath('contenido.postulacion', null)
+            ->assertJsonPath('areas.0.nombre', 'Finanzas');
+
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: cómo contratar']);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: postulación de estudiantes']);
+
+        $this->actingAs($editor)
+            ->putJson('/api/innova/postulacion', ['areas' => [['nombre' => 'Finanzas'], ['nombre' => 'FINANZAS']]])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors', fn ($e) => $e['areas.1.nombre'] === ['Esa área ya está en la lista.']);
+        $this->assertSame(2, AreaInnova::count());
+    }
+
+    public function test_el_editor_registra_proyectos_y_se_validan(): void
+    {
+        $editor = $this->cuenta();
+
+        $this->actingAs($editor)
+            ->putJson('/api/innova/proyectos', [
+                'interaccion_social' => 'Proyectos con PYMES de Santa Cruz.',
+                'proyectos' => [
+                    ['titulo' => 'Diagnóstico de una distribuidora', 'organizacion' => 'Distribuidora del Este', 'estado' => 'culminado', 'gestion' => 2025],
+                    ['titulo' => 'Taller de liderazgo', 'estado' => 'en_curso'],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonCount(2, 'proyectos')
+            ->assertJsonPath('proyectos.0.gestion', 2025)
+            ->assertJsonPath('proyectos.1.organizacion', null)
+            ->assertJsonPath('proyectos.1.estado', 'en_curso');
+
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: proyectos', 'detalle' => '2 proyecto(s)']);
+
+        $this->actingAs($editor)
+            ->putJson('/api/innova/proyectos', ['proyectos' => [['titulo' => '', 'estado' => 'archivado', 'gestion' => 1990]]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['proyectos.0.titulo', 'proyectos.0.estado', 'proyectos.0.gestion'])
+            ->assertJsonPath('errors', fn ($e) => $e['proyectos.0.estado'] === ['Elija si el proyecto está en curso o culminado.']);
+        $this->assertSame(2, ProyectoInnova::count());
+    }
+
+    public function test_las_secciones_nuevas_exigen_permiso(): void
+    {
+        $secciones = ['contratacion' => ['etapas' => []], 'postulacion' => ['areas' => []], 'proyectos' => ['proyectos' => []]];
+
+        foreach ($secciones as $seccion => $datos) {
+            $this->putJson("/api/innova/$seccion", $datos)->assertUnauthorized();
+        }
+
+        $this->actingAs($this->cuenta(Rol::EDITOR_COMUNICACION));
+        foreach ($secciones as $seccion => $datos) {
+            $this->putJson("/api/innova/$seccion", $datos)->assertForbidden();
+        }
+    }
+
+    public function test_los_proyectos_aparecen_en_el_buscador(): void
+    {
+        ProyectoInnova::create(['titulo' => 'Mystery shopper en una farmacia', 'estado' => 'culminado', 'orden' => 0]);
+
+        $this->getJson('/api/buscar?q=farmacia')
+            ->assertOk()
+            ->assertJsonPath('grupos', fn (array $grupos) => collect($grupos)->contains(fn ($g) => $g['tipo'] === 'proyecto_innova'));
+    }
+
     // ---------- CU-09 Enviar solicitud a INNOVA ----------
 
     public function test_un_visitante_envia_una_solicitud(): void
@@ -164,14 +294,14 @@ class InnovaTest extends TestCase
 
         $solicitud = SolicitudInnova::sole();
         $this->assertSame('pendiente', $solicitud->estado);
-        $this->assertSame('Plan de negocios', $solicitud->servicio);
+        $this->assertSame(self::DIAGNOSTICO, $solicitud->servicio);
         $this->assertSame('Panadería El Trigal', $solicitud->organizacion);
         $this->assertSame('carlos.mendez@gmail.com', $solicitud->correo);
         $this->assertNull($solicitud->telefono);
 
         // Si después cambia la lista de servicios, la solicitud conserva lo que se pidió
         ServicioInnova::query()->delete();
-        $this->assertSame('Plan de negocios', $solicitud->fresh()->servicio);
+        $this->assertSame(self::DIAGNOSTICO, $solicitud->fresh()->servicio);
     }
 
     public function test_se_puede_pedir_otro_servicio_que_no_esta_en_la_lista(): void
@@ -228,7 +358,7 @@ class InnovaTest extends TestCase
             ->getJson('/api/gestion/innova/solicitudes')
             ->assertOk()
             ->assertJsonPath('data.0.estado', 'pendiente')
-            ->assertJsonPath('data.0.servicio', 'Plan de negocios');
+            ->assertJsonPath('data.0.servicio', self::DIAGNOSTICO);
 
         $this->actingAs($editor)
             ->patchJson("/api/gestion/innova/solicitudes/{$solicitud->id}", [

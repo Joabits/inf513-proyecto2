@@ -16,6 +16,7 @@ import {
   IconoOrganizacion,
   IconoPlan,
   IconoProduccion,
+  IconoVer,
   IconoVerificado,
 } from './Iconos'
 
@@ -28,6 +29,8 @@ const TEMAS: [RegExp, ComponenteIcono][] = [
   [/plan de negocio/, IconoPlan],
   [/estudio de mercado|mercado/, IconoBuscar],
   [/diagnostico/, IconoDiagnostico],
+  [/mystery shopper|atencion al cliente/, IconoVer],
+  [/habilidades blandas|trabajo en equipo/, IconoComunidad],
   [/capacitacion|educacion|formacion|ensenanza/, IconoGraduacion],
   [/gerencia|estrateg|direccion/, IconoObjetivo],
   [/finanz|financ|valor|costo/, IconoFinanzas],

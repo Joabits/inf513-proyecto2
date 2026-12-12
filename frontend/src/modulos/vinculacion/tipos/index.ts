@@ -10,3 +10,8 @@ export interface Vinculacion {
   autor?: string | null
   creado_en: string | null
 }
+
+/** Texto de introducción de la página (ContenidoController::mostrar) */
+export interface ContenidoVinculacion {
+  presentacion: string | null
+}

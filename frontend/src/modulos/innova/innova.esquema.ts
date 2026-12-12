@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ESTADOS, type EstadoSolicitud } from './tipos'
+import { ESTADOS, ESTADOS_PROYECTO, type EstadoProyecto, type EstadoSolicitud } from './tipos'
 
 /* Igual que las reglas de los Request de app/Modulos/Innova: si cambian allá, cambian aquí. */
 
@@ -78,6 +78,63 @@ export const esquemaServicios = z.object({
     }),
 })
 
+/** Marca los nombres repetidos de una lista (sin importar mayúsculas), como distinct:ignore_case en Laravel. */
+const sinRepetidos =
+  <T extends { nombre: string }>(mensaje: string) =>
+  (lista: T[], contexto: z.RefinementCtx) => {
+    lista.forEach(({ nombre }, i) => {
+      const clave = nombre.trim().toLowerCase()
+      if (clave && lista.findIndex((otro) => otro.nombre.trim().toLowerCase() === clave) !== i) {
+        contexto.addIssue({ code: 'custom', path: [i, 'nombre'], message: mensaje })
+      }
+    })
+  }
+
+/**
+ * «Cómo contratar» y «Postulá a INNOVA» tienen la misma forma: un texto y una lista de nombres en orden.
+ * En el formulario se llaman texto y elementos; la API los envía con los nombres de cada Request.
+ */
+const esquemaTextoYLista = (maximoNombre: number, maximoElementos: number, repetido: string) =>
+  z.object({
+    texto: opcional(1000),
+    elementos: z
+      .array(z.object({ nombre: texto('el nombre', maximoNombre) }))
+      .max(maximoElementos)
+      .superRefine(sinRepetidos(repetido)),
+  })
+
+/** Igual que ContratacionRequest */
+export const MAXIMO_ETAPAS = 8
+export const esquemaContratacion = esquemaTextoYLista(160, MAXIMO_ETAPAS, 'Esa etapa ya está en la lista.')
+
+/** Igual que PostulacionRequest */
+export const MAXIMO_AREAS = 10
+export const esquemaPostulacion = esquemaTextoYLista(80, MAXIMO_AREAS, 'Esa área ya está en la lista.')
+
+/** Igual que ProyectosRequest */
+export const MAXIMO_PROYECTOS = 30
+
+const ANIO_MAXIMO = new Date().getFullYear() + 1
+
+export const esquemaProyectos = z.object({
+  interaccion_social: opcional(1000),
+  proyectos: z
+    .array(
+      z.object({
+        titulo: texto('el nombre del proyecto', 160),
+        organizacion: opcional(160),
+        descripcion: opcional(400),
+        estado: z.enum(Object.keys(ESTADOS_PROYECTO) as [EstadoProyecto, ...EstadoProyecto[]], 'Elija si el proyecto está en curso o culminado.'),
+        /** Texto en el formulario: vacío o un año */
+        gestion: z
+          .string()
+          .trim()
+          .refine((v) => v === '' || (/^[0-9]{4}$/.test(v) && Number(v) >= 2000 && Number(v) <= ANIO_MAXIMO), `Escriba el año de la gestión, por ejemplo ${new Date().getFullYear()}.`),
+      }),
+    )
+    .max(MAXIMO_PROYECTOS),
+})
+
 // ---------- CU-09 ----------
 
 export const MAXIMO_DESCRIPCION = 2000
@@ -117,5 +174,7 @@ export const esquemaAtencion = z
 
 export type DatosPresentacion = z.infer<typeof esquemaPresentacion>
 export type DatosServicios = z.infer<typeof esquemaServicios>
+export type DatosTextoYLista = z.infer<typeof esquemaContratacion>
+export type DatosProyectos = z.infer<typeof esquemaProyectos>
 export type DatosSolicitud = z.infer<typeof esquemaSolicitud>
 export type DatosAtencion = z.infer<typeof esquemaAtencion>

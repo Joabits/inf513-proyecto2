@@ -11,6 +11,7 @@ import {
   IconoGaleria,
   IconoFlecha,
   IconoGraduacion,
+  IconoInnova,
   IconoInstitucion,
   IconoInvestigacion,
   IconoLibro,
@@ -35,6 +36,9 @@ const ICONOS: Record<string, ComponenteIcono> = {
   persona: IconoDocentes,
   edicion: IconoRevista,
   articulo: IconoRevista,
+  innova: IconoInnova,
+  servicio_innova: IconoInnova,
+  proyecto_innova: IconoInnova,
 }
 
 const ACCION = 'mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-acento underline-offset-4 hover:underline'

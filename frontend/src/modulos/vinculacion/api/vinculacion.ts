@@ -1,5 +1,5 @@
 import { cliente } from '@/compartido/api/cliente'
-import type { Vinculacion } from '../tipos'
+import type { ContenidoVinculacion, Vinculacion } from '../tipos'
 
 export async function getVinculaciones(params?: Record<string, unknown>): Promise<Vinculacion[]> {
   const { data } = await cliente.get<{ data: Vinculacion[] }>('/vinculaciones', { params })
@@ -27,4 +27,14 @@ export async function actualizarVinculacion(id: number, datos: FormData): Promis
 
 export async function eliminarVinculacion(id: number): Promise<void> {
   await cliente.delete(`/vinculaciones/${id}`)
+}
+
+export async function getContenido(): Promise<ContenidoVinculacion> {
+  const { data } = await cliente.get<ContenidoVinculacion>('/vinculacion/contenido')
+  return data
+}
+
+export async function actualizarContenido(datos: { presentacion: string }): Promise<ContenidoVinculacion> {
+  const { data } = await cliente.put<ContenidoVinculacion>('/vinculacion/contenido', datos)
+  return data
 }

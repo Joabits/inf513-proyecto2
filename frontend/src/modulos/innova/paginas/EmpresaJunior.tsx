@@ -10,6 +10,7 @@ import { IconoBandeja, IconoCorreo, IconoEnviar, IconoFlecha, IconoMensaje, Icon
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormSolicitud } from '../componentes/FormSolicitud'
 import { parrafos } from '../formato'
+import { ESTADOS_PROYECTO, type ProyectoInnova } from '../tipos'
 import { useInnova } from '../useInnova'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
@@ -41,7 +42,7 @@ export function EmpresaJunior() {
     )
   }
 
-  const { contenido, servicios } = data
+  const { contenido, servicios, etapas, areas, proyectos } = data
   const recibe = contenido?.recibe_solicitudes ?? true
 
   function solicitar(id: number) {
@@ -52,6 +53,14 @@ export function EmpresaJunior() {
 
   const redes = (['facebook', 'instagram', 'tiktok'] as const).flatMap((red) => (contenido?.[red] ? [{ red, url: contenido[red] }] : []))
   const tieneContacto = !!(contenido?.ubicacion || contenido?.whatsapp || contenido?.correo || redes.length)
+
+  // Con etapas cargadas en el panel, el bloque del formulario explica cómo contratar; sin ellas, los pasos del formulario
+  const pasos = etapas.length > 0 ? etapas.map((e) => ({ icono: null, texto: e.nombre })) : PASOS
+  const conProyectos = !!contenido?.interaccion_social || proyectos.length > 0
+  const conPostulacion = !!contenido?.postulacion || areas.length > 0
+  const gruposProyectos = (Object.keys(ESTADOS_PROYECTO) as ProyectoInnova['estado'][])
+    .map((estado) => ({ estado, lista: proyectos.filter((p) => p.estado === estado) }))
+    .filter((g) => g.lista.length > 0)
 
   const proposito = [
     { titulo: 'Misión', texto: contenido?.mision, icono: IconoObjetivo },
@@ -97,7 +106,8 @@ export function EmpresaJunior() {
           <h2 id="titulo-servicios" className="mt-2 text-3xl text-titulo">
             Servicios
           </h2>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Tres columnas si la lista las llena; si no (4, 5, 7...), dos, para no dejar una tarjeta sola en la última fila */}
+          <ul className={`mt-8 grid gap-5 sm:grid-cols-2 ${servicios.length % 3 === 0 ? 'lg:grid-cols-3' : ''}`}>
             {servicios.map((servicio) => (
               <li
                 key={servicio.id}
@@ -123,25 +133,70 @@ export function EmpresaJunior() {
         </section>
       )}
 
+      {conProyectos && (
+        <section id="proyectos" aria-labelledby="titulo-proyectos" className="mt-12 scroll-mt-24 md:mt-20">
+          <p className={ANTETITULO}>Vinculación</p>
+          <h2 id="titulo-proyectos" className="mt-2 text-3xl text-titulo">
+            Proyectos con empresas e interacción social
+          </h2>
+          {contenido?.interaccion_social && (
+            <div className="mt-4 max-w-3xl space-y-3 text-texto">
+              {parrafos(contenido.interaccion_social).map((parrafo, i) => (
+                // Texto fijo que no se reordena: la posición sirve como clave
+                <p key={i}>{parrafo}</p>
+              ))}
+            </div>
+          )}
+          {gruposProyectos.map(({ estado, lista }) => (
+            <div key={estado} className="mt-8">
+              <h3 className="text-xl text-titulo">
+                {ESTADOS_PROYECTO[estado]} <span className="text-base font-normal text-texto-suave">({lista.length})</span>
+              </h3>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2">
+                {lista.map((proyecto) => (
+                  <li key={proyecto.id} className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave">
+                    <h4 className="font-cuerpo text-lg font-bold leading-snug text-titulo">{proyecto.titulo}</h4>
+                    {(proyecto.organizacion || proyecto.gestion) && (
+                      <p className="mt-1 text-sm font-semibold text-texto-suave">
+                        {[proyecto.organizacion, proyecto.gestion && `Gestión ${proyecto.gestion}`].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                    {proyecto.descripcion && <p className="mt-2 text-texto">{proyecto.descripcion}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section id="solicitud" aria-labelledby="titulo-solicitud" className="mt-12 grid scroll-mt-24 gap-8 md:mt-20 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
         <div>
           <p className={ANTETITULO}>Trabajemos juntos</p>
           <h2 id="titulo-solicitud" className="mt-2 text-3xl text-titulo">
-            Solicite un servicio
+            {etapas.length > 0 ? 'Cómo contratar' : 'Solicite un servicio'}
           </h2>
-          <p className="mt-3 text-texto-suave">Cuéntenos qué necesita y su organización. Así funciona:</p>
+          <p className="mt-3 text-texto-suave">
+            {etapas.length > 0 ? (contenido?.contratacion ?? 'El proceso de contratación contempla las siguientes etapas:') : 'Cuéntenos qué necesita y su organización. Así funciona:'}
+          </p>
           <ol className="mt-6 space-y-4">
-            {PASOS.map(({ icono, texto }, i) => (
+            {pasos.map(({ icono, texto }, i) => (
               <li key={texto} className="flex items-center gap-4">
-                <ChipIcono icono={icono} tamano="sm" />
+                {icono ? (
+                  <ChipIcono icono={icono} tamano="sm" />
+                ) : (
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-marino font-bold text-white">
+                    {i + 1}
+                  </span>
+                )}
                 <span className="text-texto">
-                  <strong className="text-titulo">{i + 1}.</strong> {texto}
+                  {icono && <strong className="text-titulo">{i + 1}.</strong>} {texto}
                 </span>
               </li>
             ))}
           </ol>
           {tieneContacto && (
-            <div className="mt-8 border-t border-borde pt-6">
+            <div id="contacto" className="mt-8 scroll-mt-24 border-t border-borde pt-6">
               <h3 className="text-lg text-titulo">Contacto de INNOVA</h3>
               <ul className="mt-4 space-y-3 text-texto">
                 {contenido?.ubicacion && (
@@ -198,6 +253,39 @@ export function EmpresaJunior() {
           </p>
         )}
       </section>
+
+      {conPostulacion && (
+        <section aria-labelledby="titulo-postulacion" className="mt-12 rounded-tema bg-superficie p-6 sm:p-10 md:mt-20">
+          <p className={ANTETITULO}>Para estudiantes</p>
+          <h2 id="titulo-postulacion" className="mt-2 text-3xl text-titulo">
+            Postulá a INNOVA
+          </h2>
+          {contenido?.postulacion && (
+            <div className="mt-3 max-w-3xl space-y-3 text-texto">
+              {parrafos(contenido.postulacion).map((parrafo, i) => (
+                // Texto fijo que no se reordena: la posición sirve como clave
+                <p key={i}>{parrafo}</p>
+              ))}
+            </div>
+          )}
+          {areas.length > 0 && (
+            <ul aria-label="Áreas de trabajo de INNOVA" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {areas.map((area) => (
+                <li key={area.id} className="flex items-center gap-3 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 sombra-suave">
+                  <ChipIcono icono={iconoPorTema(area.nombre)} tamano="sm" />
+                  <span className="font-semibold text-titulo">{area.nombre}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {tieneContacto && (
+            <a href="#contacto" className={`mt-6 inline-flex items-center gap-2 ${ENLACE}`}>
+              Ver el contacto de INNOVA
+              <IconoFlecha width={18} height={18} aria-hidden="true" />
+            </a>
+          )}
+        </section>
+      )}
     </div>
   )
 }
