@@ -16,8 +16,9 @@ const ANCHO = 'basis-[80%] sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(25%-0.75re
 const INTERVALO_MS = 3000
 
 /** Flechas y pausa: solo el trazo del ícono, sin círculo de fondo ni sombra. */
+// zona-tactil: se tocan en 44 × 44 px aunque se vean de 32
 const CONTROL =
-  'grid h-8 w-8 place-items-center rounded-full text-texto-suave transition-colors hover:text-acento ' +
+  'zona-tactil grid h-8 w-8 place-items-center rounded-full text-texto-suave transition-colors hover:text-acento ' +
   'focus-visible:outline-2 focus-visible:outline-titulo'
 
 const reducirMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -170,8 +171,8 @@ export function CarruselAccesos({ accesos }: { accesos: Acceso[] }) {
       </ul>
 
       {posiciones > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-1">
-          <button type="button" aria-label="Accesos anteriores" onClick={() => ir(primero - 1)} className={CONTROL}>
+        <div className="mt-4 flex items-center justify-center">
+          <button type="button" aria-label="Accesos anteriores" onClick={() => ir(primero - 1)} className={`${CONTROL} mr-1.5`}>
             <IconoAnterior strokeWidth={1.75} aria-hidden="true" />
           </button>
 
@@ -183,7 +184,7 @@ export function CarruselAccesos({ accesos }: { accesos: Acceso[] }) {
               aria-label={`Ir a ${accesos[i]?.titulo ?? `la posición ${i + 1}`}`}
               aria-current={i === primero}
               onClick={() => ir(i)}
-              className="grid h-6 place-items-center px-1 focus-visible:outline-2 focus-visible:outline-titulo"
+              className="zona-tactil-alto grid h-6 place-items-center px-2 focus-visible:outline-2 focus-visible:outline-titulo"
             >
               {i === primero ? (
                 // El punto elegido se alarga y se llena mientras dura la posición, igual que en el banner
@@ -200,7 +201,7 @@ export function CarruselAccesos({ accesos }: { accesos: Acceso[] }) {
             </button>
           ))}
 
-          <button type="button" aria-label="Accesos siguientes" onClick={() => ir(primero + 1)} className={CONTROL}>
+          <button type="button" aria-label="Accesos siguientes" onClick={() => ir(primero + 1)} className={`${CONTROL} ml-1.5`}>
             <IconoSiguiente strokeWidth={1.75} aria-hidden="true" />
           </button>
 
@@ -209,7 +210,7 @@ export function CarruselAccesos({ accesos }: { accesos: Acceso[] }) {
             aria-label={pausado ? 'Reanudar los accesos' : 'Pausar los accesos'}
             aria-pressed={pausado}
             onClick={() => setPausado((p) => !p)}
-            className={`${CONTROL} ml-1 h-6 w-6`}
+            className={`${CONTROL} ml-4 h-6 w-6`}
           >
             {pausado ? (
               <IconoReproducir width={13} height={13} fill="currentColor" aria-hidden="true" />

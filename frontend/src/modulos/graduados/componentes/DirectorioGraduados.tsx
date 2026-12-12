@@ -73,34 +73,24 @@ export function DirectorioGraduados() {
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {graduadosFiltrados.map((g) => (
-                <div
-                  key={g.id}
-                  className="flex flex-col justify-between rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave transition-all hover:sombra-media"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 border-b border-borde-tarjeta/60 pb-3">
-                      <span className="inline-flex rounded-full border border-borde bg-superficie px-2.5 py-0.5 text-xs font-semibold text-titulo">
-                        {g.modalidad}
-                      </span>
-                      <span className="text-xs font-medium text-texto-suave">Egreso: {g.gestion_egreso}</span>
+                // Nombre arriba; modalidad y gestiones (ingreso – egreso) en una línea; el tema como texto común
+                <div key={g.id} className="rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave">
+                  <div className="flex items-center gap-3">
+                    <FotoGraduado nombre={g.nombre_completo} foto={g.foto} />
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold leading-snug text-titulo">{g.nombre_completo}</h3>
+                      <p className="mt-0.5 text-sm text-texto-suave">
+                        {g.modalidad}, {g.gestion_ingreso} – {g.gestion_egreso}
+                      </p>
                     </div>
-
-                    <div className="mt-4 flex items-center gap-3">
-                      <FotoGraduado nombre={g.nombre_completo} foto={g.foto} />
-                      <h3 className="min-w-0 text-base font-bold text-titulo">{g.nombre_completo}</h3>
-                    </div>
-
-                    {g.titulo_tema && (
-                      <div className="mt-3 rounded-tema bg-superficie/50 p-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-texto-suave">Título / Tema</p>
-                        <p className="mt-1 text-sm font-medium text-texto line-clamp-3">{g.titulo_tema}</p>
-                      </div>
-                    )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-borde-tarjeta/60 pt-3 text-xs text-texto-suave">
-                    <span>Ingreso: {g.gestion_ingreso}</span>
-                  </div>
+                  {g.titulo_tema && (
+                    <p className="mt-4 line-clamp-3 border-t border-borde pt-3 text-sm leading-relaxed text-texto">
+                      <span className="text-texto-suave">Tema: </span>
+                      {g.titulo_tema}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

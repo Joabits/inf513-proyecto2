@@ -94,16 +94,16 @@ export function BannerInicio({ banners }: { banners: Banner[] }) {
       </div>
 
       {total > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-1">
+        <div className="mt-3 flex items-center justify-center">
           {banners.map((banner, i) => (
-            // Zona táctil de 24 px; el punto visible es más chico
+            // Zona táctil de 26 × 44 px; el punto visible es más chico
             <button
               key={banner.id}
               type="button"
               aria-label={`Imagen ${i + 1} de ${total}: ${banner.texto_alternativo}`}
               aria-current={i === actual}
               onClick={() => ir(i)}
-              className="grid h-6 place-items-center px-1 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-titulo"
+              className="zona-tactil-alto grid h-6 place-items-center px-2 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-titulo"
             >
               {i === actual ? (
                 // El punto elegido se alarga y se llena mientras dura la imagen
@@ -129,7 +129,7 @@ export function BannerInicio({ banners }: { banners: Banner[] }) {
             aria-label={pausado ? 'Reanudar el carrusel' : 'Pausar el carrusel'}
             aria-pressed={pausado}
             onClick={() => setPausado((p) => !p)}
-            className="ml-1 grid h-6 w-6 place-items-center rounded-full text-texto-suave transition-colors hover:text-acento focus-visible:outline-2 focus-visible:outline-titulo"
+            className="zona-tactil ml-2.5 grid h-6 w-6 place-items-center rounded-full text-texto-suave transition-colors hover:text-acento focus-visible:outline-2 focus-visible:outline-titulo"
           >
             {pausado ? <Play width={13} height={13} fill="currentColor" aria-hidden="true" /> : <Pause width={13} height={13} fill="currentColor" aria-hidden="true" />}
           </button>

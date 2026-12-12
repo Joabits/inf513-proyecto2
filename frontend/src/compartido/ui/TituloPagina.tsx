@@ -60,7 +60,7 @@ function EncabezadoPortal({ titulo, subtitulo, placa, foto: fotoPropia }: Props)
     <nav aria-label="Ruta de navegación">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-texto-suave">
         <li>
-          <Link to="/" className="underline-offset-4 hover:text-acento hover:underline">
+          <Link to="/" className="zona-tactil underline-offset-4 hover:text-acento hover:underline">
             Inicio
           </Link>
         </li>

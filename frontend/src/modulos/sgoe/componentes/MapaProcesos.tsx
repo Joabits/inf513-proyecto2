@@ -7,7 +7,7 @@ const CAJA = 'flex min-h-16 w-full items-center justify-center rounded-tema bord
 
 function Caja({ proceso }: { proceso: ProcesoSgoe }) {
   return (
-    <div className={`${CAJA} ${proceso.paralelo ? 'border-dashed border-texto-suave/50' : 'border-borde bg-tarjeta sombra-suave'}`}>
+    <div className={`${CAJA} ${proceso.paralelo ? 'border-dashed border-texto-suave/50' : 'border-borde bg-tarjeta'}`}>
       {proceso.nombre}
     </div>
   )

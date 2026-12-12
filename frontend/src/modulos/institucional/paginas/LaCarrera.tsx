@@ -9,13 +9,10 @@ import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import {
   type ComponenteIcono,
-  IconoCalendario,
   IconoFlecha,
   IconoGraduacion,
   IconoHistorial,
   IconoObjetivo,
-  IconoResolucion,
-  IconoVerificado,
   IconoVision,
 } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
@@ -82,9 +79,9 @@ export function LaCarrera() {
   }
 
   const datos = [
-    contenido.fecha_creacion && { etiqueta: 'Fundada el', valor: fechaLarga(contenido.fecha_creacion), icono: IconoCalendario },
-    contenido.resolucion && { etiqueta: 'Reconocida mediante', valor: contenido.resolucion, icono: IconoResolucion },
-    contenido.acreditacion && { etiqueta: 'Calidad', valor: contenido.acreditacion, icono: IconoVerificado },
+    contenido.fecha_creacion && { etiqueta: 'Fundada el', valor: fechaLarga(contenido.fecha_creacion) },
+    contenido.resolucion && { etiqueta: 'Reconocida mediante', valor: contenido.resolucion },
+    contenido.acreditacion && { etiqueta: 'Calidad', valor: contenido.acreditacion },
   ].filter((dato) => !!dato)
 
   return (
@@ -99,14 +96,12 @@ export function LaCarrera() {
           <Parrafos texto={contenido.presentacion} className="text-lg md:text-xl" />
         </div>
         {datos.length > 0 && (
-          <dl className="space-y-3 self-start">
-            {datos.map(({ etiqueta, valor, icono }) => (
-              <div key={etiqueta} className="flex items-center gap-4 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 sombra-suave">
-                <ChipIcono icono={icono} />
-                <div className="min-w-0">
-                  <dt className="text-sm text-texto-suave">{etiqueta}</dt>
-                  <dd className="font-bold text-titulo">{valor}</dd>
-                </div>
+          // Tres datos cortos: una lista simple, sin tarjetas ni íconos
+          <dl className="self-start border-t border-borde">
+            {datos.map(({ etiqueta, valor }) => (
+              <div key={etiqueta} className="border-b border-borde py-3.5">
+                <dt className="text-sm text-texto-suave">{etiqueta}</dt>
+                <dd className="mt-0.5 font-bold text-titulo">{valor}</dd>
               </div>
             ))}
           </dl>

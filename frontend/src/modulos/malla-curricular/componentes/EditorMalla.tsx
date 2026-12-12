@@ -51,7 +51,7 @@ export function EditorMalla({ plan, editable }: { plan: PlanDetalle; editable: b
 
             <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {materias.map((materia, i) => (
-                <li key={materia.id} className="flex flex-col rounded-tema border border-borde bg-tarjeta sombra-suave">
+                <li key={materia.id} className="flex flex-col rounded-tema border border-borde bg-tarjeta">
                   <button
                     type="button"
                     disabled={!editable}

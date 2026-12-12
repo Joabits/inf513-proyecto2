@@ -102,7 +102,7 @@ export function GestionVinculacion() {
       )}
 
       {!isLoading && !isError && vinculaciones && vinculaciones.length > 0 && (
-        <div className="overflow-x-auto bg-fondo border border-borde rounded-tema sombra-suave">
+        <div className="overflow-x-auto bg-fondo border border-borde rounded-tema">
           <table className="tabla-adaptable min-w-full divide-y divide-borde text-sm">
             <thead className={CABECERA_TABLA}>
               <tr>

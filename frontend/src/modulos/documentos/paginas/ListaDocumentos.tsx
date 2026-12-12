@@ -89,7 +89,7 @@ export function ListaDocumentos() {
                       type="button"
                       aria-pressed={activa}
                       onClick={() => setCategoria(nombre)}
-                      className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario ${
+                      className={`zona-tactil-alto rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario ${
                         activa ? 'border-primario bg-primario text-sobre-primario' : 'border-borde bg-tarjeta text-titulo hover:border-primario'
                       }`}
                     >

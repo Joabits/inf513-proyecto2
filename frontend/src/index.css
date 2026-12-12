@@ -256,3 +256,36 @@
 @utility sombra-elevada {
   box-shadow: var(--sombra-elevada);
 }
+
+/*
+ * Zona táctil de 44 px sin cambiar cómo se ve el control: un área invisible centrada sobre él, para tocar con el dedo
+ * los controles chicos (botón de pausa, flechas, enlace «Inicio» de la ruta). zona-tactil-alto agranda solo el alto,
+ * para controles que van pegados uno al lado del otro (puntos de los carruseles, filtros, redes del pie).
+ */
+@utility zona-tactil {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+  }
+}
+
+@utility zona-tactil-alto {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, 2.75rem);
+    translate: 0 -50%;
+  }
+}
