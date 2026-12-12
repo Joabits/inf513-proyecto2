@@ -28,7 +28,7 @@ export function ListaNoticias() {
       )}
 
       {noticias && noticias.length > 0 && (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {noticias.map((noticia) => (
             <li key={noticia.id}>
               <TarjetaNoticia noticia={noticia} />

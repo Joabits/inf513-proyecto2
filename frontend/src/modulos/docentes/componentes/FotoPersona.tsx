@@ -1,9 +1,10 @@
 import { iniciales } from '../formato'
 
+// En el celular las fotos de la página pública son más chicas: con dos tarjetas por fila, 112 px no entraban
 const TAMANOS = {
   sm: 'h-12 w-12 text-sm',
-  lg: 'h-28 w-28 text-3xl',
-  xl: 'h-40 w-40 text-5xl sm:h-48 sm:w-48',
+  lg: 'h-20 w-20 text-2xl sm:h-28 sm:w-28 sm:text-3xl',
+  xl: 'h-24 w-24 text-3xl sm:h-40 sm:w-40 sm:text-5xl md:h-48 md:w-48',
 }
 
 /**

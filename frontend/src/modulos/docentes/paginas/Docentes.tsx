@@ -10,15 +10,15 @@ import { FotoPersona } from '../componentes/FotoPersona'
 import { GRUPOS, type Grupo, type Persona } from '../tipos'
 import { useDocentesPublico } from '../useDocentes'
 
-/** Quien encabeza la Carrera: foto grande y nombre grande, antes que el resto. */
+/** Quien encabeza la Carrera: foto y nombre más grandes, antes que el resto. En el celular, la foto va al lado del nombre. */
 function PersonaDestacada({ persona }: { persona: Persona }) {
   return (
-    <article className="flex flex-col items-center gap-6 rounded-tema border border-borde-tarjeta bg-tarjeta p-8 text-center sombra-suave sm:flex-row sm:gap-10 sm:p-10 sm:text-left">
+    <article className="flex items-center gap-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:gap-10 sm:p-10">
       <FotoPersona nombre={persona.nombre} foto={persona.foto} tamano="xl" />
       <div className="min-w-0">
-        <h2 className="text-3xl leading-tight text-titulo md:text-4xl">{persona.nombre}</h2>
-        <p className="mt-2 text-lg text-texto-suave">{persona.cargo}</p>
-        <span aria-hidden="true" className="mx-auto mt-5 block h-1 w-14 rounded-full bg-primario sm:mx-0" />
+        <h2 className="text-2xl leading-tight text-titulo md:text-4xl">{persona.nombre}</h2>
+        <p className="mt-1 text-texto-suave sm:mt-2 sm:text-lg">{persona.cargo}</p>
+        <span aria-hidden="true" className="mt-4 block h-1 w-10 rounded-full bg-primario sm:mt-5 sm:w-14" />
       </div>
     </article>
   )
@@ -27,15 +27,15 @@ function PersonaDestacada({ persona }: { persona: Persona }) {
 /** Tarjeta de directorio: foto centrada, nombre y cargo debajo. */
 function TarjetaPersona({ persona, enPares }: { persona: Persona; enPares: boolean }) {
   return (
-    // Hasta 3 columnas y la última fila centrada: con 5 personas quedan 3 + 2, no 4 + 1
+    // Dos por fila desde el celular, hasta 3 en computadora, y la última fila centrada: con 5 personas quedan 3 + 2, no 4 + 1
     <li
-      className={`flex w-full flex-col items-center rounded-tema border border-borde-tarjeta bg-tarjeta px-5 py-7 text-center sombra-suave min-[480px]:w-[calc(50%-0.625rem)] ${
+      className={`flex w-[calc(50%-0.375rem)] flex-col items-center rounded-tema border border-borde-tarjeta bg-tarjeta px-3 py-5 text-center sombra-suave sm:w-[calc(50%-0.625rem)] sm:px-5 sm:py-7 ${
         enPares ? '' : 'lg:w-[calc(33.333%-0.84rem)]'
       }`}
     >
       <FotoPersona nombre={persona.nombre} foto={persona.foto} tamano="lg" />
-      <p className="mt-4 font-bold leading-snug text-titulo">{persona.nombre}</p>
-      <p className="mt-1 text-sm leading-snug text-texto-suave">{persona.cargo}</p>
+      <p className="mt-3 text-sm font-bold leading-snug text-titulo sm:mt-4 sm:text-base">{persona.nombre}</p>
+      <p className="mt-1 text-xs leading-snug text-texto-suave sm:text-sm">{persona.cargo}</p>
     </li>
   )
 }
@@ -148,7 +148,7 @@ export function Docentes() {
             {lista.length > 0 && grupo === 'docente' ? (
               <ListaDocentes lista={lista} />
             ) : lista.length > 0 ? (
-              <ul className={`mt-8 flex flex-wrap justify-center gap-5 ${enPares ? 'mx-auto max-w-3xl' : ''}`}>
+              <ul className={`mt-6 flex flex-wrap justify-center gap-3 sm:mt-8 sm:gap-5 ${enPares ? 'mx-auto max-w-3xl' : ''}`}>
                 {lista.map((persona) => (
                   <TarjetaPersona key={persona.id} persona={persona} enPares={enPares} />
                 ))}

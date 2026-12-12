@@ -47,7 +47,7 @@ export function ListaGaleria() {
       )}
 
       {fotos && fotos.length > 0 && (
-        <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {fotos.map((foto) => (
             <li key={foto.id}>
               <TarjetaGaleria item={foto} alAbrir={setAbierta} />

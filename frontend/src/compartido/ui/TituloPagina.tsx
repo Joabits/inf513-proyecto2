@@ -97,10 +97,11 @@ function EncabezadoPortal({ titulo, subtitulo, placa, foto: fotoPropia }: Props)
               alt={foto.alt}
               width={960}
               height={600}
-              className="aspect-[16/10] w-full rounded-tema object-cover sombra-elevada"
+              // En el celular, más baja (2:1): a lo ancho de la pantalla, en 16:10 ocupaba un cuarto del teléfono
+              className="aspect-[2/1] w-full rounded-tema object-cover sombra-elevada sm:aspect-[16/10]"
             />
           ) : (
-            <div aria-hidden="true" className="aspect-[16/10] w-full rounded-tema bg-superficie" />
+            <div aria-hidden="true" className="aspect-[2/1] w-full rounded-tema bg-superficie sm:aspect-[16/10]" />
           )}
           {foto.rotulo && (
             // Placa institucional: azul oscuro con el filete rojo de la marca
