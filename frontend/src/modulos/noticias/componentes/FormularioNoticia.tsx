@@ -31,7 +31,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
       titulo: noticia?.titulo ?? '',
       resumen: noticia?.resumen ?? '',
       contenido: noticia?.contenido ?? '',
-      publicada: noticia?.publicada ?? false,
+      publicada: noticia?.publicada ?? true,
     },
   })
 
@@ -157,16 +157,22 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
         )}
       </div>
 
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex items-start gap-2.5 pt-1">
         <input
           id="publicada"
           type="checkbox"
-          className="h-4 w-4 rounded border-borde text-primario focus:ring-acento"
+          aria-describedby="publicada-ayuda"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-borde text-primario focus:ring-acento"
           {...register('publicada')}
         />
-        <label htmlFor="publicada" className="cursor-pointer text-sm font-medium text-titulo">
-          Publicar inmediatamente (visible en el portal público)
-        </label>
+        <div>
+          <label htmlFor="publicada" className="cursor-pointer text-sm font-semibold text-titulo">
+            Publicar en el portal
+          </label>
+          <p id="publicada-ayuda" className="text-xs text-texto-suave">
+            Si lo desmarca, la noticia se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-end gap-3 pt-4">

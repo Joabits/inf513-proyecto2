@@ -128,4 +128,30 @@ class EventosTest extends TestCase
             'lugar' => 'Nuevo Auditorio',
         ]);
     }
+
+    public function test_un_evento_en_borrador_se_publica_y_se_oculta_desde_la_lista(): void
+    {
+        $editor = $this->editor();
+        $evento = Evento::create([
+            'titulo' => 'Feria de emprendimiento',
+            'descripcion' => 'Feria anual de la Carrera.',
+            'fecha_inicio' => '2026-12-20 09:00:00',
+            'fecha_fin' => '2026-12-20 13:00:00',
+            'lugar' => 'Patio de la FCEE',
+            'publicado' => false,
+            'user_id' => $editor->id,
+        ]);
+        $ruta = "/api/eventos/{$evento->id}/publicacion";
+
+        $this->patchJson($ruta, ['publicado' => true])->assertUnauthorized();
+        $this->actingAs($this->editor(Rol::EDITOR_INSTITUCIONAL))->patchJson($ruta, ['publicado' => true])->assertForbidden();
+
+        // Con sesión, /api/eventos trae también los borradores (lo usa el panel): se revisa lo guardado
+        $this->actingAs($editor)->patchJson($ruta, ['publicado' => true])->assertOk()->assertJsonPath('data.publicado', true);
+        $this->assertTrue($evento->fresh()->publicado);
+
+        $this->patchJson($ruta, ['publicado' => false])->assertOk()->assertJsonPath('data.publicado', false);
+        $this->assertFalse($evento->fresh()->publicado);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'ocultar', 'recurso' => "Evento #{$evento->id}"]);
+    }
 }

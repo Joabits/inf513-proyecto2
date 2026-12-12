@@ -137,4 +137,22 @@ class VinculacionTest extends TestCase
             'id' => $vinculacion->id,
         ]);
     }
+
+    public function test_una_vinculacion_en_borrador_se_publica_desde_la_lista(): void
+    {
+        $editor = $this->editor();
+        $convenio = Vinculacion::create([
+            'titulo' => 'Convenio con la Cámara de Industria',
+            'descripcion' => 'Prácticas para estudiantes de la Carrera.',
+            'publicado' => false,
+            'user_id' => $editor->id,
+        ]);
+        $ruta = "/api/vinculaciones/{$convenio->id}/publicacion";
+
+        $this->patchJson($ruta, ['publicado' => true])->assertUnauthorized();
+
+        $this->actingAs($editor)->patchJson($ruta, ['publicado' => true])->assertOk()->assertJsonPath('data.publicado', true);
+        $this->getJson('/api/vinculaciones')->assertJsonFragment(['titulo' => 'Convenio con la Cámara de Industria']);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'publicar', 'recurso' => "Vinculación #{$convenio->id}"]);
+    }
 }

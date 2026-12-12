@@ -5,14 +5,16 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
-import { useNoticias, useEliminarNoticia } from '../hooks/useNoticias'
+import { useCambiarPublicacionNoticia, useNoticias, useEliminarNoticia } from '../hooks/useNoticias'
 import { FormularioNoticia } from '../componentes/FormularioNoticia'
 import type { Noticia } from '../tipos'
 
 export function GestionNoticias() {
   const { data: noticias, isLoading, isError } = useNoticias(true)
   const eliminarMutation = useEliminarNoticia()
+  const publicar = useCambiarPublicacionNoticia()
   const puedeCrear = usePermiso('noticias.crear')
   const puedeEditar = usePermiso('noticias.editar')
   const puedeEliminar = usePermiso('noticias.eliminar')
@@ -98,15 +100,13 @@ export function GestionNoticias() {
                   </td>
                   <td data-titulo="Autor" className="px-4 py-3 text-xs">{item.autor}</td>
                   <td data-titulo="Estado" className="px-4 py-3">
-                    {item.publicada ? (
-                      <span className="inline-flex rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-sobre-chip">
-                        Publicada
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-full border border-borde px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
-                        Borrador
-                      </span>
-                    )}
+                    <InterruptorPublicacion
+                      publicado={!!item.publicada}
+                      etiqueta={`Publicar «${item.titulo}» en el portal`}
+                      editable={puedeEditar}
+                      textos={{ si: 'Publicada', no: 'Oculta' }}
+                      alCambiar={(publicada) => publicar.mutateAsync({ id: item.id, publicada })}
+                    />
                   </td>
                   <td data-titulo="Fecha" className="px-4 py-3 text-xs opacity-75">
                     {item.publicada_en || item.creada_en}

@@ -197,16 +197,22 @@ export function FormularioGaleria({
       </Campo>
 
       {/* Checkbox Publicado */}
-      <div className="flex items-center gap-2 pt-2">
+      <div className="flex items-start gap-2.5 pt-1">
         <input
-          type="checkbox"
           id="publicado"
-          className="h-4 w-4 rounded-tema border-borde text-primario focus:ring-primario"
+          type="checkbox"
+          aria-describedby="publicado-ayuda"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-tema border-borde text-primario focus:ring-primario"
           {...register('publicado')}
         />
-        <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
-          Publicar de inmediato (visible en la galería del portal)
-        </label>
+        <div>
+          <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
+            Publicar en la galería del portal
+          </label>
+          <p id="publicado-ayuda" className="text-xs text-texto-suave">
+            Si lo desmarca, la foto se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+          </p>
+        </div>
       </div>
 
       {/* Botones */}

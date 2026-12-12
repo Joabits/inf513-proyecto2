@@ -14,6 +14,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber('id')
         ->middleware('permiso:galeria.editar');
 
+    Route::patch('/galeria/{id}/publicacion', [GaleriaController::class, 'cambiarPublicacion'])
+        ->whereNumber('id')
+        ->middleware('permiso:galeria.editar');
+
     Route::delete('/galeria/{id}', [GaleriaController::class, 'destroy'])
         ->whereNumber('id')
         ->middleware('permiso:galeria.eliminar');

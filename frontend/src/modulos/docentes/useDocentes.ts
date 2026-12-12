@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { eliminarPersona, obtenerGestion, obtenerPublico, ordenarPersonas } from './api'
+import { cambiarVisibilidad, eliminarPersona, obtenerGestion, obtenerPublico, ordenarPersonas } from './api'
 import type { Grupo, Persona } from './tipos'
 
 const CLAVE_GESTION = ['docentes-gestion']
@@ -35,5 +35,19 @@ export function useOrdenarPersonas() {
   return useMutation({
     mutationFn: ({ grupo, ids }: { grupo: Grupo; ids: number[] }) => ordenarPersonas(grupo, ids),
     onSuccess: (lista) => consultas.setQueryData(CLAVE_GESTION, lista),
+  })
+}
+
+/** Muestra u oculta desde la lista. Termina cuando las listas ya se actualizaron, para que el interruptor no parpadee. */
+export function useCambiarVisibilidad() {
+  const consultas = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, visible }: { id: number; visible: boolean }) => cambiarVisibilidad(id, visible),
+    onSuccess: () =>
+      Promise.all([
+        consultas.invalidateQueries({ queryKey: CLAVE_GESTION }),
+        consultas.invalidateQueries({ queryKey: ['docentes-publico'] }),
+      ]),
   })
 }

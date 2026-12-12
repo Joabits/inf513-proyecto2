@@ -201,4 +201,21 @@ class DocentesTest extends TestCase
         $this->assertNull(Persona::find($id));
         Storage::disk('public')->assertMissing($foto);
     }
+
+    public function test_una_persona_se_oculta_y_se_vuelve_a_mostrar_desde_la_lista(): void
+    {
+        $editor = $this->editor();
+        $persona = Persona::where('cargo', 'Director de Carrera')->firstOrFail();
+        $ruta = "/api/gestion/docentes/{$persona->id}/visibilidad";
+
+        $this->patchJson($ruta, ['visible' => false])->assertUnauthorized();
+        $this->actingAs($this->editor(Rol::EDITOR_COMUNICACION))->patchJson($ruta, ['visible' => false])->assertForbidden();
+
+        $this->actingAs($editor)->patchJson($ruta, ['visible' => false])->assertOk()->assertJsonPath('data.visible', false);
+        $this->getJson('/api/docentes')->assertJsonMissing(['nombre' => $persona->nombre]);
+
+        $this->patchJson($ruta, ['visible' => true])->assertOk()->assertJsonPath('data.visible', true);
+        $this->getJson('/api/docentes')->assertJsonFragment(['nombre' => $persona->nombre]);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'ocultar', 'detalle' => $persona->nombre]);
+    }
 }

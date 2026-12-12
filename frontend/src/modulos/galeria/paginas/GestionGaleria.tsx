@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { RUTA_BASE } from '@/compartido/api/cliente'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
@@ -8,7 +9,7 @@ import { IconoAgregar, IconoEditar, IconoEliminar } from '@/compartido/ui/Iconos
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
 import { FormularioGaleria } from '../componentes/FormularioGaleria'
-import { useEliminarGaleria, useGaleria } from '../hooks/useGaleria'
+import { useCambiarPublicacionGaleria, useEliminarGaleria, useGaleria } from '../hooks/useGaleria'
 import type { Galeria } from '../tipos'
 
 export function GestionGaleria() {
@@ -18,6 +19,7 @@ export function GestionGaleria() {
   const puedeCrear = usePermiso('galeria.crear')
   const puedeEditar = usePermiso('galeria.editar')
   const puedeEliminar = usePermiso('galeria.eliminar')
+  const publicar = useCambiarPublicacionGaleria()
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [itemEnEdicion, setItemEnEdicion] = useState<Galeria | null>(null)
@@ -132,15 +134,12 @@ export function GestionGaleria() {
 
                     {/* Estado */}
                     <td data-titulo="Estado" className="px-4 py-3 text-center">
-                      {item.publicado ? (
-                        <span className="inline-block rounded-tema bg-primario/10 px-2.5 py-1 text-xs font-semibold text-primario">
-                          Publicado
-                        </span>
-                      ) : (
-                        <span className="inline-block rounded-tema bg-marino/10 px-2.5 py-1 text-xs font-semibold text-marino">
-                          Borrador
-                        </span>
-                      )}
+                      <InterruptorPublicacion
+                        publicado={!!item.publicado}
+                        etiqueta={`Publicar «${item.titulo || 'foto sin título'}» en la galería del portal`}
+                        editable={puedeEditar}
+                        alCambiar={(publicado) => publicar.mutateAsync({ id: item.id, publicado })}
+                      />
                     </td>
 
                     {/* Fecha */}

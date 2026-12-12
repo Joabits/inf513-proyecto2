@@ -56,6 +56,14 @@ class Service
         return $registro->fresh('autor');
     }
 
+    public function cambiarPublicacion(int $id, bool $publicado): Model
+    {
+        $registro = Model::findOrFail($id);
+        $registro->update(['publicado' => $publicado]);
+
+        return $registro;
+    }
+
     public function eliminar(int $id): bool
     {
         $registro = Model::findOrFail($id);

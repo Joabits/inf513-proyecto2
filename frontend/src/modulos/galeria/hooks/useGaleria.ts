@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   actualizarGaleria,
+  cambiarPublicacionGaleria,
   crearGaleria,
   eliminarGaleria,
   getGaleria,
@@ -55,5 +56,15 @@ export function useEliminarGaleria() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CLAVE_GALERIA })
     },
+  })
+}
+
+/** Publica u oculta desde la lista. Termina cuando la lista ya se actualizó, para que el interruptor no parpadee. */
+export function useCambiarPublicacionGaleria() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, publicado }: { id: number; publicado: boolean }) => cambiarPublicacionGaleria(id, publicado),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE_GALERIA }),
   })
 }

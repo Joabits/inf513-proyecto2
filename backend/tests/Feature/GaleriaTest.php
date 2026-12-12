@@ -137,4 +137,26 @@ class GaleriaTest extends TestCase
 
         Storage::disk('public')->assertMissing($ruta);
     }
+
+    public function test_una_foto_se_oculta_y_se_vuelve_a_publicar_desde_la_lista(): void
+    {
+        $editor = $this->editor();
+        $foto = GaleriaModel::create([
+            'titulo' => 'Aniversario de la Carrera',
+            'imagen' => 'galeria/aniversario.jpg',
+            'publicado' => true,
+            'user_id' => $editor->id,
+        ]);
+        $ruta = "/api/galeria/{$foto->id}/publicacion";
+
+        $this->patchJson($ruta, ['publicado' => false])->assertUnauthorized();
+
+        // Con sesión, /api/galeria trae también lo oculto (lo usa el panel): se revisa lo guardado
+        $this->actingAs($editor)->patchJson($ruta, ['publicado' => false])->assertOk()->assertJsonPath('data.publicado', false);
+        $this->assertFalse($foto->fresh()->publicado);
+
+        $this->patchJson($ruta, ['publicado' => true])->assertOk()->assertJsonPath('data.publicado', true);
+        $this->assertTrue($foto->fresh()->publicado);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'publicar', 'recurso' => "Galería #{$foto->id}"]);
+    }
 }

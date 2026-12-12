@@ -30,7 +30,7 @@ export function FormularioVinculacion({
       titulo: vinculacion?.titulo ?? '',
       descripcion: vinculacion?.descripcion ?? '',
       enlace: vinculacion?.enlace ?? '',
-      publicado: vinculacion?.publicado ?? false,
+      publicado: vinculacion?.publicado ?? true,
     },
   })
 
@@ -128,16 +128,22 @@ export function FormularioVinculacion({
         />
       </div>
 
-      <div className="flex items-center space-x-2 pt-2">
+      <div className="flex items-start gap-2.5 pt-1">
         <input
           id="publicado"
           type="checkbox"
-          className="h-4 w-4 rounded-tema border-borde text-primario focus:ring-primario"
+          aria-describedby="publicado-ayuda"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-tema border-borde text-primario focus:ring-primario"
           {...register('publicado')}
         />
-        <label htmlFor="publicado" className="text-sm font-medium text-texto select-none">
-          Publicar inmediatamente en el portal
-        </label>
+        <div>
+          <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
+            Publicar en el portal
+          </label>
+          <p id="publicado-ayuda" className="text-xs text-texto-suave">
+            Si lo desmarca, se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-end space-x-3 pt-4 border-t border-borde">

@@ -1,16 +1,12 @@
 import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
 import { FormularioVinculacion } from '../componentes/FormularioVinculacion'
-import {
-  useActualizarVinculacion,
-  useCrearVinculacion,
-  useEliminarVinculacion,
-  useVinculaciones,
-} from '../hooks/useVinculacion'
+import { useActualizarVinculacion, useCambiarPublicacionVinculacion, useCrearVinculacion, useEliminarVinculacion, useVinculaciones } from '../hooks/useVinculacion'
 import type { Vinculacion } from '../tipos'
 
 export function GestionVinculacion() {
@@ -23,6 +19,7 @@ export function GestionVinculacion() {
   const puedeEditar = usePermiso('vinculacion.editar')
   const puedeEliminar = usePermiso('vinculacion.eliminar')
   const conAcciones = puedeEditar || puedeEliminar
+  const publicar = useCambiarPublicacionVinculacion()
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [vinculacionAEditar, setVinculacionAEditar] = useState<Vinculacion | null>(null)
@@ -156,15 +153,12 @@ export function GestionVinculacion() {
                     )}
                   </td>
                   <td data-titulo="Estado" className="px-4 py-3 whitespace-nowrap">
-                    {v.publicado ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-chip text-sobre-chip">
-                        Publicado
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-borde text-texto-suave">
-                        Borrador
-                      </span>
-                    )}
+                    <InterruptorPublicacion
+                      publicado={!!v.publicado}
+                      etiqueta={`Publicar «${v.titulo}» en el portal`}
+                      editable={puedeEditar}
+                      alCambiar={(publicado) => publicar.mutateAsync({ id: v.id, publicado })}
+                    />
                   </td>
                   <td data-titulo="Autor" className="px-4 py-3 whitespace-nowrap text-xs text-texto-suave">
                     {v.autor || '—'}

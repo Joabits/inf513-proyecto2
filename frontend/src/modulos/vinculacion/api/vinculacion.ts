@@ -28,3 +28,9 @@ export async function actualizarVinculacion(id: number, datos: FormData): Promis
 export async function eliminarVinculacion(id: number): Promise<void> {
   await cliente.delete(`/vinculaciones/${id}`)
 }
+
+/** Publica u oculta la vinculación sin abrir el formulario. */
+export async function cambiarPublicacionVinculacion(id: number, publicado: boolean): Promise<Vinculacion> {
+  const { data } = await cliente.patch<{ data: Vinculacion }>(`/vinculaciones/${id}/publicacion`, { publicado })
+  return data.data
+}

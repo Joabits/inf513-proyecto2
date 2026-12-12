@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoBajar, IconoEditar, IconoEliminar, IconoSubir } from '@/compartido/ui/Iconos'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import type { Persona } from '../tipos'
-import { useEliminarPersona } from '../useDocentes'
+import { useCambiarVisibilidad, useEliminarPersona } from '../useDocentes'
 import { FormPersona } from './FormPersona'
 import { FotoPersona } from './FotoPersona'
 
@@ -23,6 +24,7 @@ export function FilaPersona(props: {
   const { persona, esPrimera, esUltima, ordenando, alMover } = props
   const [editando, setEditando] = useState(false)
   const eliminar = useEliminarPersona()
+  const visibilidad = useCambiarVisibilidad()
   const puedeEditar = usePermiso('docentes.editar')
   const puedeEliminar = usePermiso('docentes.eliminar')
   const idPanel = `panel-persona-${persona.id}`
@@ -35,8 +37,15 @@ export function FilaPersona(props: {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h4 className="font-cuerpo text-base font-bold text-titulo">{persona.nombre}</h4>
             {persona.destacado && <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-semibold text-sobre-chip">Destacado</span>}
-            {!persona.visible && (
-              <span className="rounded-full border border-borde px-2 py-0.5 text-xs font-semibold text-texto-suave">Oculto</span>
+            {/* Sin permiso de edición solo se marca a quien está oculto */}
+            {(puedeEditar || !persona.visible) && (
+              <InterruptorPublicacion
+                publicado={persona.visible}
+                etiqueta={`Mostrar a ${persona.nombre} en el portal`}
+                editable={puedeEditar}
+                textos={{ si: 'Visible', no: 'Oculto' }}
+                alCambiar={(visible) => visibilidad.mutateAsync({ id: persona.id, visible })}
+              />
             )}
           </div>
           <p className="text-sm text-texto-suave">{persona.cargo}</p>

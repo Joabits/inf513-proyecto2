@@ -57,6 +57,16 @@ class Controller extends BaseController
         return new Resource($registro);
     }
 
+    /** Publica u oculta la vinculación con un clic desde la lista del panel, sin abrir el formulario. */
+    public function cambiarPublicacion(int $id, HttpRequest $request): Resource
+    {
+        $publicado = $request->validate(['publicado' => ['required', 'boolean']], [], ['publicado' => 'estado de publicación'])['publicado'];
+        $registro = $this->servicio->cambiarPublicacion($id, (bool) $publicado);
+        $this->bitacora->accion($request->user(), $publicado ? 'publicar' : 'ocultar', "Vinculación #{$id}", $registro->titulo);
+
+        return new Resource($registro);
+    }
+
     public function destroy(int $id, HttpRequest $request): JsonResponse
     {
         $titulo = Model::findOrFail($id)->titulo;

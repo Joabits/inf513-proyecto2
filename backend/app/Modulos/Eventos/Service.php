@@ -40,6 +40,14 @@ class Service
         return $evento;
     }
 
+    public function cambiarPublicacion(int $id, bool $publicado): Model
+    {
+        $registro = Model::findOrFail($id);
+        $registro->update(['publicado' => $publicado]);
+
+        return $registro;
+    }
+
     public function eliminar(int $id): void
     {
         $evento = Model::findOrFail($id);

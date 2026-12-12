@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
-import { useActualizarEvento, useCrearEvento, useEliminarEvento, useEventos } from '../hooks/useEventos'
+import { useActualizarEvento, useCambiarPublicacionEvento, useCrearEvento, useEliminarEvento, useEventos } from '../hooks/useEventos'
 import { FormularioEvento } from '../componentes/FormularioEvento'
 import type { Evento } from '../tipos'
 import type { EventoFormulario } from '../esquema/eventoSchema'
@@ -18,6 +19,7 @@ export function GestionEventos() {
   const puedeEditar = usePermiso('eventos.editar')
   const puedeEliminar = usePermiso('eventos.eliminar')
   const conAcciones = puedeEditar || puedeEliminar
+  const publicar = useCambiarPublicacionEvento()
 
   const [eventoSeleccionado, setEventoSeleccionado] = useState<Evento | null>(null)
   const [modalAbierto, setModalAbierto] = useState(false)
@@ -111,13 +113,12 @@ export function GestionEventos() {
                     <div className="text-texto/70">{evento.fecha_fin}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        evento.publicado ? 'bg-chip text-sobre-chip' : 'border border-borde text-texto-suave'
-                      }`}
-                    >
-                      {evento.publicado ? 'Publicado' : 'Borrador'}
-                    </span>
+                    <InterruptorPublicacion
+                      publicado={!!evento.publicado}
+                      etiqueta={`Publicar «${evento.titulo}» en el portal`}
+                      editable={puedeEditar}
+                      alCambiar={(publicado) => publicar.mutateAsync({ id: evento.id, publicado })}
+                    />
                   </td>
                   {conAcciones && (
                     <td className="px-4 py-3 text-right">

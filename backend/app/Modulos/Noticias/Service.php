@@ -68,6 +68,18 @@ class Service
         return $noticia->fresh('autor');
     }
 
+    /** La primera vez que se publica queda la fecha de publicación; ocultarla no la borra. */
+    public function cambiarPublicacion(int $id, bool $publicada): Model
+    {
+        $noticia = Model::findOrFail($id);
+        $noticia->update([
+            'publicada' => $publicada,
+            'publicada_en' => $publicada && ! $noticia->publicada_en ? now() : $noticia->publicada_en,
+        ]);
+
+        return $noticia->fresh('autor');
+    }
+
     public function eliminar(int $id): bool
     {
         $noticia = Model::findOrFail($id);
