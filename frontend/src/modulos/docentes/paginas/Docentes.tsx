@@ -25,10 +25,14 @@ function PersonaDestacada({ persona }: { persona: Persona }) {
 }
 
 /** Tarjeta de directorio: foto centrada, nombre y cargo debajo. */
-function TarjetaPersona({ persona }: { persona: Persona }) {
+function TarjetaPersona({ persona, enPares }: { persona: Persona; enPares: boolean }) {
   return (
     // Hasta 3 columnas y la última fila centrada: con 5 personas quedan 3 + 2, no 4 + 1
-    <li className="flex w-full flex-col items-center rounded-tema border border-borde-tarjeta bg-tarjeta px-5 py-7 text-center sombra-suave min-[480px]:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]">
+    <li
+      className={`flex w-full flex-col items-center rounded-tema border border-borde-tarjeta bg-tarjeta px-5 py-7 text-center sombra-suave min-[480px]:w-[calc(50%-0.625rem)] ${
+        enPares ? '' : 'lg:w-[calc(33.333%-0.84rem)]'
+      }`}
+    >
       <FotoPersona nombre={persona.nombre} foto={persona.foto} tamano="lg" />
       <p className="mt-4 font-bold leading-snug text-titulo">{persona.nombre}</p>
       <p className="mt-1 text-sm leading-snug text-texto-suave">{persona.cargo}</p>
@@ -75,6 +79,8 @@ export function Docentes() {
       {(Object.keys(GRUPOS) as Grupo[]).map((grupo) => {
         const lista = personas.filter((p) => p.grupo === grupo && !p.destacado)
         if (lista.length === 0 && grupo !== 'docente') return null
+        // Las autoridades van de a dos: Rector y Vicerrectora, después Decano y Vicedecano
+        const enPares = grupo === 'autoridad'
 
         return (
           <section key={grupo} aria-labelledby={`titulo-${grupo}`} className="mb-14 md:mb-20">
@@ -83,9 +89,9 @@ export function Docentes() {
             </h2>
 
             {lista.length > 0 ? (
-              <ul className="mt-8 flex flex-wrap justify-center gap-5">
+              <ul className={`mt-8 flex flex-wrap justify-center gap-5 ${enPares ? 'mx-auto max-w-3xl' : ''}`}>
                 {lista.map((persona) => (
-                  <TarjetaPersona key={persona.id} persona={persona} />
+                  <TarjetaPersona key={persona.id} persona={persona} enPares={enPares} />
                 ))}
               </ul>
             ) : (

@@ -43,13 +43,27 @@ class DocentesTest extends TestCase
         $this->assertSame('Lic. Freddy Fuentes Soliz', Persona::where('cargo', 'Director de Carrera')->value('nombre'));
     }
 
-    public function test_el_rector_y_la_vicerrectora_se_cargan_ocultos_y_el_director_destacado(): void
+    public function test_las_autoridades_van_de_la_universidad_a_la_carrera_y_el_director_destacado(): void
     {
-        $ocultos = Persona::where('visible', false)->pluck('cargo')->all();
-        sort($ocultos);
+        $autoridades = Persona::where('grupo', 'autoridad')->orderBy('orden')->get();
 
-        $this->assertSame(['Rector U.A.G.R.M.', 'Vicerrectora U.A.G.R.M.'], $ocultos);
+        $this->assertSame(
+            ['Rector U.A.G.R.M.', 'Vicerrectora U.A.G.R.M.', 'Decano F.C.E.E.', 'Vicedecano F.C.E.E.', 'Director de Carrera'],
+            $autoridades->pluck('cargo')->all(),
+        );
+        $this->assertTrue($autoridades->every('visible'));
         $this->assertSame(['Director de Carrera'], Persona::where('destacado', true)->pluck('cargo')->all());
+    }
+
+    public function test_la_migracion_publica_al_rector_y_la_vicerrectora_que_estaban_ocultos(): void
+    {
+        // Como quedaron en producción: cargados ocultos por la versión anterior del seeder
+        Persona::whereIn('cargo', ['Rector U.A.G.R.M.', 'Vicerrectora U.A.G.R.M.'])->update(['visible' => false]);
+        Persona::where('cargo', 'Encargada de Graduación')->update(['visible' => false]);
+
+        (require database_path('migrations/2026_12_12_110000_publicar_rector_y_vicerrectora.php'))->up();
+
+        $this->assertSame(['Encargada de Graduación'], Persona::where('visible', false)->pluck('cargo')->all(), 'Solo publica a esos dos');
     }
 
     public function test_el_seeder_no_borra_lo_editado(): void
@@ -71,15 +85,13 @@ class DocentesTest extends TestCase
         $datos = $this->getJson('/api/docentes')->assertOk()->json('data');
         $nombres = collect($datos)->pluck('nombre');
 
-        $this->assertCount(8, $nombres);
-        $this->assertNotContains('Dr. Reinerio Vargas Banegas', $nombres);
-        $this->assertNotContains('Ing. Juana Borja Saavedra', $nombres);
-        $this->assertSame('Lic. Ricardo Terrazas Soto', $nombres->first());
+        $this->assertCount(10, $nombres);
+        $this->assertSame(['Dr. Reinerio Vargas Banegas', 'Ing. Juana Borja Saavedra', 'Lic. Ricardo Terrazas Soto'], $nombres->take(3)->all());
 
-        // Publicar al Rector desde el panel lo hace aparecer, sin tocar código
-        Persona::where('cargo', 'Rector U.A.G.R.M.')->update(['visible' => true]);
+        // Ocultarlo desde el panel lo saca de la página, sin tocar código
+        Persona::where('cargo', 'Rector U.A.G.R.M.')->update(['visible' => false]);
 
-        $this->assertContains('Dr. Reinerio Vargas Banegas', collect($this->getJson('/api/docentes')->json('data'))->pluck('nombre'));
+        $this->assertNotContains('Dr. Reinerio Vargas Banegas', collect($this->getJson('/api/docentes')->json('data'))->pluck('nombre'));
     }
 
     public function test_la_api_marca_a_la_persona_destacada(): void
