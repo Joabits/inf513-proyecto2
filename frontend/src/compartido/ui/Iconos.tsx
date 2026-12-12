@@ -16,7 +16,6 @@ import {
   CircleCheck,
   Clock,
   Construction,
-  Contrast,
   ExternalLink,
   Eye,
   EyeOff,
@@ -41,6 +40,7 @@ import {
   Megaphone,
   Menu,
   MessageCircle,
+  Moon,
   MoveHorizontal,
   Newspaper,
   PanelLeftClose,
@@ -54,6 +54,7 @@ import {
   Search,
   Send,
   Settings,
+  Sun,
   Target,
   Trash2,
   TriangleAlert,
@@ -79,7 +80,8 @@ export const IconoCerrar = icono(X)
 export const IconoFlecha = icono(ArrowRight)
 export const IconoAbajo = icono(ChevronDown)
 export const IconoUsuario = icono(User)
-export const IconoVisualizacion = icono(Contrast)
+export const IconoSol = icono(Sun)
+export const IconoLuna = icono(Moon)
 export const IconoCorreo = icono(Mail)
 export const IconoClave = icono(Lock)
 export const IconoIngresar = icono(LogIn)

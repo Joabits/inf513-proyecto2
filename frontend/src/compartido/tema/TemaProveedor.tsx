@@ -1,52 +1,56 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { TemaContexto } from './contexto'
-import { modoSegunHora, type Modo, type PreferenciasTema } from './tipos'
+import { modoSegunHora, type Modo } from './tipos'
 
-const CLAVE = 'cae-preferencias-tema'
-const PREDETERMINADAS: PreferenciasTema = { tema: 'adultos', modo: 'auto', tamano: 1, contraste: 'normal' }
+const CLAVE = 'cae-modo'
+/** Antes se guardaban también tema, tamaño de letra y contraste: de ahí solo se rescata el modo. */
+const CLAVE_ANTERIOR = 'cae-preferencias-tema'
 
-function leerPreferencias(): PreferenciasTema {
+const esModo = (valor: unknown): valor is Modo => valor === 'claro' || valor === 'oscuro'
+
+/** El modo que eligió el visitante con el botón, o null si todavía no eligió (sigue la hora). */
+function leerModo(): Modo | null {
   try {
     const guardado = localStorage.getItem(CLAVE)
-    return guardado ? { ...PREDETERMINADAS, ...JSON.parse(guardado) } : PREDETERMINADAS
+    if (esModo(guardado)) return guardado
+    const anterior = JSON.parse(localStorage.getItem(CLAVE_ANTERIOR) ?? 'null')?.modo
+    return esModo(anterior) ? anterior : null
   } catch {
-    return PREDETERMINADAS
+    return null
   }
 }
 
 export function TemaProveedor({ children }: { children: ReactNode }) {
-  const [preferencias, setPreferencias] = useState(leerPreferencias)
+  const [elegido, setElegido] = useState(leerModo)
   const [modoPorHora, setModoPorHora] = useState(() => modoSegunHora())
 
-  // Revisa la hora cada minuto para cambiar solo de día a noche
+  // Mientras no elija, revisa la hora cada minuto para pasar solo de día a noche
   useEffect(() => {
+    if (elegido) return
     const id = setInterval(() => setModoPorHora(modoSegunHora()), 60_000)
     return () => clearInterval(id)
-  }, [])
+  }, [elegido])
 
-  const modoActivo: Modo = preferencias.modo === 'auto' ? modoPorHora : preferencias.modo
+  const modoActivo: Modo = elegido ?? modoPorHora
 
-  // Aplica todo como atributos en <html>; index.css hace el resto
+  // index.css cambia los colores según data-modo en <html>
   useEffect(() => {
-    const html = document.documentElement
-    html.dataset.tema = preferencias.tema
-    html.dataset.modo = modoActivo
-    html.dataset.contraste = preferencias.contraste
-    html.style.setProperty('--tam-usuario', String(preferencias.tamano))
+    document.documentElement.dataset.modo = modoActivo
+  }, [modoActivo])
+
+  useEffect(() => {
+    if (!elegido) return
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(preferencias))
+      localStorage.setItem(CLAVE, elegido)
+      localStorage.removeItem(CLAVE_ANTERIOR)
     } catch {
       /* navegación privada: se usa sin guardar */
     }
-  }, [preferencias, modoActivo])
+  }, [elegido])
 
   const valor = useMemo(
-    () => ({
-      ...preferencias,
-      modoActivo,
-      cambiar: (cambios: Partial<PreferenciasTema>) => setPreferencias((p) => ({ ...p, ...cambios })),
-    }),
-    [preferencias, modoActivo],
+    () => ({ modoActivo, alternar: () => setElegido(modoActivo === 'oscuro' ? 'claro' : 'oscuro') }),
+    [modoActivo],
   )
 
   return <TemaContexto value={valor}>{children}</TemaContexto>

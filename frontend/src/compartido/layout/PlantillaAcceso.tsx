@@ -1,6 +1,6 @@
 import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
-import { PanelAccesibilidad } from '@/compartido/tema/PanelAccesibilidad'
+import { BotonModo } from '@/compartido/tema/BotonModo'
 import { IconoAnterior, IconoCorrecto } from '@/compartido/ui/Iconos'
 import { ContextoPlantilla } from './contextoPlantilla'
 import { PieSimple } from './Pie'
@@ -20,7 +20,7 @@ export function PlantillaAcceso() {
         <Link to="/" className="shrink-0" aria-label="Volver al portal">
           <MarcaCarrera />
         </Link>
-        <PanelAccesibilidad />
+        <BotonModo />
       </header>
 
       <main id="contenido" className="contenedor grid flex-1 items-center gap-12 py-10 lg:grid-cols-2 lg:gap-20">

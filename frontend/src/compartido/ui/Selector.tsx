@@ -227,9 +227,8 @@ export function Selector(props: PropsSelector) {
                 if (!opcion.deshabilitada && i !== activa) setActiva(i)
               }}
               onClick={() => elegir(i)}
-              // El borde solo se ve en alto contraste, donde el fondo resaltado no se distingue
-              className={`flex items-center justify-between gap-3 rounded-tema border ${compacto ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${
-                i === activa ? 'border-borde-tarjeta bg-superficie' : 'border-transparent'
+              className={`flex items-center justify-between gap-3 rounded-tema ${compacto ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${
+                i === activa ? 'bg-superficie' : ''
               } ${
                 opcion.deshabilitada
                   ? 'cursor-not-allowed text-texto-suave opacity-50'

@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { Modo, PreferenciasTema } from './tipos'
+import type { Modo } from './tipos'
 
-export interface ValorTema extends PreferenciasTema {
+export interface ValorTema {
   modoActivo: Modo
-  cambiar: (cambios: Partial<PreferenciasTema>) => void
+  /** Pasa de día a noche o al revés, y recuerda la elección. */
+  alternar: () => void
 }
 
 export const TemaContexto = createContext<ValorTema | null>(null)

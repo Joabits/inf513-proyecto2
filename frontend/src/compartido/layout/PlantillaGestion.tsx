@@ -3,7 +3,7 @@ import { Link, Navigate, Outlet, ScrollRestoration } from 'react-router'
 import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
 import { useMenu } from '@/compartido/menu/useMenu'
 import { useSesion } from '@/compartido/sesion/useSesion'
-import { PanelAccesibilidad } from '@/compartido/tema/PanelAccesibilidad'
+import { BotonModo } from '@/compartido/tema/BotonModo'
 import { EstadoCarga } from '@/compartido/ui/EstadoCarga'
 import { IconoCerrar, IconoContraerMenu, IconoExpandirMenu, IconoExterno, IconoMenu } from '@/compartido/ui/Iconos'
 import { ANCHO_MENU_COMPACTO, BarraGestion, CabeceraMenu, MenuGestion } from './BarraGestion'
@@ -108,7 +108,7 @@ export function PlantillaGestion() {
           >
             <IconoExterno width={15} height={15} aria-hidden="true" /> Ver el portal
           </Link>
-          <PanelAccesibilidad />
+          <BotonModo />
           <MenuPerfil usuario={usuario} />
         </div>
       </header>

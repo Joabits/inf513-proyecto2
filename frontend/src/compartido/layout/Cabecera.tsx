@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
 import { useMenu } from '@/compartido/menu/useMenu'
 import { useSesion } from '@/compartido/sesion/useSesion'
-import { PanelAccesibilidad } from '@/compartido/tema/PanelAccesibilidad'
+import { BotonModo } from '@/compartido/tema/BotonModo'
 import { IconoBuscar, IconoCerrar, IconoMenu } from '@/compartido/ui/Iconos'
 import { Buscador } from './Buscador'
 import { MenuEscritorio } from './MenuEscritorio'
@@ -94,7 +94,7 @@ export function Cabecera() {
             {buscarAbierto ? <IconoCerrar /> : <IconoBuscar />}
           </button>
 
-          <PanelAccesibilidad />
+          <BotonModo />
 
           {usuario && (
             <div className="hidden lg:block">
