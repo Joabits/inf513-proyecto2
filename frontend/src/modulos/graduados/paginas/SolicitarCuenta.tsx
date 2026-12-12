@@ -4,21 +4,30 @@ import { Link } from 'react-router'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
+import { EntradaClave } from '@/compartido/ui/EntradaClave'
 import { IconoEnviar, IconoListo } from '@/compartido/ui/Iconos'
+import { SelectorCampo } from '@/compartido/ui/Selector'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
+import { AYUDA_CLAVE } from '@/compartido/validacion/clave'
+import { enfocarPrimerError, erroresDelServidor } from '../enfoque'
 import { solicitudCuentaSchema, type SolicitudCuentaValores } from '../esquema/solicitudCuentaSchema'
 import { useSolicitarCuenta } from '../hooks/useGraduados'
+import { OPCIONES_MODALIDAD } from '../modalidades'
 
 const VACIO: SolicitudCuentaValores = {
   nombre_completo: '', ci: '', correo: '', telefono: '', gestion_ingreso: '', gestion_egreso: '', modalidad: '', titulo_tema: '',
   password: '', password_confirmation: '', sitio_web: '',
 }
 
-const MODALIDADES = ['Tesis de Grado', 'Proyecto de Grado', 'Examen de Grado', 'Trabajo Dirigido', 'Graduación por Excelencia']
+/** Los campos en el orden en que se ven: ante un error (de zod o del servidor) se enfoca el primero que lo tenga. */
+const CAMPOS_EN_ORDEN = [
+  'nombre_completo', 'ci', 'correo', 'telefono', 'gestion_ingreso', 'gestion_egreso', 'modalidad', 'titulo_tema', 'password',
+  'password_confirmation',
+] as const satisfies readonly (keyof SolicitudCuentaValores)[]
 
 /**
  * CU-10: el graduado solicita su cuenta desde el portal. Escribe sus datos de graduado, su correo y una contraseña;
- * la cuenta queda inactiva hasta que la Carrera revise los datos y la apruebe. Después ingresa por /gestion y
+ * la cuenta queda inactiva hasta que la Carrera revise los datos y la apruebe. Después ingresa por /gestion/ingresar y
  * mantiene sus datos al día en «Mis datos de graduado».
  */
 export function SolicitarCuenta() {
@@ -27,13 +36,31 @@ export function SolicitarCuenta() {
     register,
     handleSubmit,
     setError,
+    setFocus,
+    control,
     formState: { errors },
-  } = useForm<SolicitudCuentaValores>({ resolver: zodResolver(solicitudCuentaSchema), defaultValues: VACIO })
+  } = useForm<SolicitudCuentaValores>({
+    resolver: zodResolver(solicitudCuentaSchema),
+    // react-hook-form enfocaría por el orden de registro, no el visual: se enfoca aquí (enfoque.ts)
+    shouldFocusError: false,
+    defaultValues: VACIO,
+  })
 
-  const enviar = (datos: SolicitudCuentaValores) => solicitud.mutate(datos, { onError: (e) => aplicarErrores(e, setError) })
+  /**
+   * Cada error del servidor junto a su campo, y el foco en el primero: en el celular el formulario es largo y el
+   * mensaje (por ejemplo, que ya hay un graduado con ese CI) quedaría muy arriba del botón, sin que se vea.
+   */
+  const mostrarErrores = (error: unknown) => {
+    aplicarErrores(error, setError)
+    enfocarPrimerError(CAMPOS_EN_ORDEN, erroresDelServidor(error), setFocus)
+  }
 
+  const enviar = (datos: SolicitudCuentaValores) => solicitud.mutate(datos, { onError: mostrarErrores })
+
+  /** Cada control con su id y con su ayuda o su error asociados (Campo los pinta en `${id}-info`). */
   const entrada = (campo: keyof SolicitudCuentaValores) => ({
     id: `solicitud-${campo}`,
+    'aria-describedby': `solicitud-${campo}-info`,
     'aria-invalid': !!errors[campo],
     className: CLASE_ENTRADA,
     ...register(campo),
@@ -53,16 +80,34 @@ export function SolicitarCuenta() {
           </span>
           <h2 className="mt-5 text-2xl text-titulo">Solicitud enviada</h2>
           <p className="mx-auto mt-2 max-w-md text-texto-suave">{solicitud.data.mensaje}</p>
-          <Link to="/alumni" className="mt-6 inline-block font-semibold text-titulo underline-offset-4 hover:underline">
-            Volver al directorio de graduados
-          </Link>
+          <p className="mx-auto mt-2 max-w-md text-sm text-texto-suave">
+            No le enviaremos un correo: intente ingresar en unos días. Si su cuenta todavía no fue aprobada, se lo indicaremos al ingresar.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+            <Link to="/gestion/ingresar" className="font-semibold text-titulo underline-offset-4 hover:underline">
+              Ir a ingresar
+            </Link>
+            <Link to="/alumni" className="font-semibold text-titulo underline-offset-4 hover:underline">
+              Volver al directorio de graduados
+            </Link>
+          </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-8">
+        <form
+          onSubmit={handleSubmit(enviar, (errores) => enfocarPrimerError(CAMPOS_EN_ORDEN, errores, setFocus))}
+          noValidate
+          className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-8"
+        >
           <ol className="grid gap-3 text-sm text-texto-suave sm:grid-cols-3">
             <li><strong className="text-titulo">1. Usted</strong> escribe sus datos y elige una contraseña.</li>
             <li><strong className="text-titulo">2. La Carrera</strong> revisa que sea graduado y aprueba su cuenta.</li>
-            <li><strong className="text-titulo">3. Usted</strong> ingresa por /gestion y actualiza sus datos cuando cambien.</li>
+            <li>
+              <strong className="text-titulo">3. Usted</strong>{' '}
+              <Link to="/gestion/ingresar" className="font-semibold text-titulo underline underline-offset-4 hover:text-acento">
+                ingresa al portal
+              </Link>{' '}
+              y actualiza sus datos cuando cambien.
+            </li>
           </ol>
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -91,14 +136,15 @@ export function SolicitarCuenta() {
               <input autoComplete="off" placeholder="Ej. II-2024" {...entrada('gestion_egreso')} />
             </Campo>
             <Campo id="solicitud-modalidad" etiqueta="Modalidad de graduación" error={errors.modalidad?.message}>
-              <select {...entrada('modalidad')}>
-                <option value="">Seleccione modalidad...</option>
-                {MODALIDADES.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+              <SelectorCampo
+                control={control}
+                name="modalidad"
+                id="solicitud-modalidad"
+                aria-describedby="solicitud-modalidad-info"
+                aria-invalid={!!errors.modalidad}
+                textoVacio="Seleccione la modalidad"
+                opciones={OPCIONES_MODALIDAD}
+              />
             </Campo>
           </div>
 
@@ -107,14 +153,13 @@ export function SolicitarCuenta() {
           </Campo>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Campo id="solicitud-password" etiqueta="Contraseña" error={errors.password?.message}>
-              <input type="password" autoComplete="new-password" {...entrada('password')} />
+            <Campo id="solicitud-password" etiqueta="Contraseña" ayuda={AYUDA_CLAVE} error={errors.password?.message}>
+              <EntradaClave {...entrada('password')} />
             </Campo>
             <Campo id="solicitud-password_confirmation" etiqueta="Repita la contraseña" error={errors.password_confirmation?.message}>
-              <input type="password" autoComplete="new-password" {...entrada('password_confirmation')} />
+              <EntradaClave {...entrada('password_confirmation')} />
             </Campo>
           </div>
-          <p className="-mt-2 text-xs text-texto-suave">Al menos 8 caracteres, con letras y números.</p>
 
           {/* Campo trampa: oculto para las personas y para los lectores de pantalla */}
           <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">

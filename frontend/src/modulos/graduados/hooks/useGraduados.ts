@@ -1,10 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
   actualizarGraduado,
   aprobarCuentaGraduado,
-  cambiarClaveGraduado,
   crearGraduado,
   eliminarGraduado,
+  exportarGraduados,
   getGraduados,
   getGraduadosPublicos,
   getIndicadoresSeguimiento,
@@ -15,11 +15,9 @@ import {
   quitarMiFoto,
   rechazarSolicitudGraduado,
   solicitarCuenta,
-  subirFotoGraduado,
   subirMiFoto,
 } from '../api/graduados'
-import type { ClaveGraduadoValores } from '../esquema/claveSchema'
-import type { GraduadoFormValores, MisDatosValores } from '../esquema/graduadoSchema'
+import type { MisDatosValores } from '../esquema/graduadoSchema'
 import type { Graduado, ProgramaAlumni } from '../tipos'
 import type { SolicitudCuentaValores } from '../esquema/solicitudCuentaSchema'
 
@@ -27,6 +25,13 @@ export const CLAVE_GRADUADOS = ['graduados']
 export const CLAVE_GRADUADOS_PUBLICOS = ['graduados-publicos']
 const CLAVE_PROGRAMA = ['alumni-programa']
 const CLAVE_SEGUIMIENTO = ['graduados-seguimiento']
+
+/** Un cambio en un graduado se ve en la lista del panel, en el directorio público y en los totales del seguimiento. */
+function refrescarGraduados(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
+  queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
+  queryClient.invalidateQueries({ queryKey: CLAVE_SEGUIMIENTO })
+}
 
 /** Programa ALUMNI CAE: presentación, líneas de trabajo y servicios. */
 export function useProgramaAlumni() {
@@ -59,27 +64,23 @@ export function useGraduados() {
   })
 }
 
+/** CU-18: registrar un graduado con su foto y su cuenta (opcionales), en un solo envío multipart. */
 export function useCrearGraduado() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (datos: GraduadoFormValores) => crearGraduado(datos),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
-    },
+    mutationFn: (datos: FormData) => crearGraduado(datos),
+    onSuccess: () => refrescarGraduados(queryClient),
   })
 }
 
+/** CU-18: guardar los datos, la foto y la cuenta (crearla o cambiar su contraseña) de un graduado, en un solo envío. */
 export function useActualizarGraduado() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, datos }: { id: number; datos: GraduadoFormValores }) => actualizarGraduado(id, datos),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
-    },
+    mutationFn: ({ id, datos }: { id: number; datos: FormData }) => actualizarGraduado(id, datos),
+    onSuccess: () => refrescarGraduados(queryClient),
   })
 }
 
@@ -88,11 +89,13 @@ export function useEliminarGraduado() {
 
   return useMutation({
     mutationFn: (id: number) => eliminarGraduado(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
-    },
+    onSuccess: () => refrescarGraduados(queryClient),
   })
+}
+
+/** CU-18: el CSV de los graduados (con la búsqueda escrita, solo esos). */
+export function useExportarGraduados() {
+  return useMutation({ mutationFn: (buscar: string) => exportarGraduados(buscar) })
 }
 
 /** CU-10: solicitud de cuenta desde el portal (sin sesión). */
@@ -100,16 +103,16 @@ export function useSolicitarCuenta() {
   return useMutation({ mutationFn: (datos: SolicitudCuentaValores) => solicitarCuenta(datos) })
 }
 
-/** CU-18: aprobar o rechazar las cuentas que solicitaron los graduados. */
+/**
+ * CU-18: aprobar o rechazar las cuentas que solicitaron los graduados. La lista se refresca también si falla: otra
+ * persona pudo resolver la solicitud antes, y la fila muestra el motivo junto a su estado real.
+ */
 export function useAprobarCuentaGraduado() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (id: number) => aprobarCuentaGraduado(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
-    },
+    onSettled: () => refrescarGraduados(queryClient),
   })
 }
 
@@ -118,7 +121,7 @@ export function useRechazarSolicitudGraduado() {
 
   return useMutation({
     mutationFn: (id: number) => rechazarSolicitudGraduado(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS }),
+    onSettled: () => refrescarGraduados(queryClient),
   })
 }
 
@@ -140,39 +143,26 @@ export function useGuardarMiGraduado() {
     mutationFn: (datos: MisDatosValores) => guardarMiGraduado(datos),
     onSuccess: (graduado) => {
       queryClient.setQueryData(CLAVE_MI_GRADUADO, graduado)
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
-      queryClient.invalidateQueries({ queryKey: CLAVE_SEGUIMIENTO })
+      refrescarGraduados(queryClient)
     },
   })
 }
 
-/**
- * La foto para el directorio: subirla (con un archivo) o quitarla (sin archivo).
- * Sin id es la del propio graduado (Mis datos); con id, la Carrera la cambia desde el panel.
- */
-export function useFotoGraduado(id?: number) {
+/** CU-10: el propio graduado sube su foto para el directorio (con un archivo) o la quita (sin archivo), en Mis datos. */
+export function useMiFotoGraduado() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (archivo: File | null): Promise<Graduado> => {
-      if (id === undefined) return archivo ? subirMiFoto(archivo) : quitarMiFoto()
-      return archivo ? subirFotoGraduado(id, archivo) : quitarFotoGraduado(id)
-    },
+    mutationFn: (archivo: File | null): Promise<Graduado> => (archivo ? subirMiFoto(archivo) : quitarMiFoto()),
     onSuccess: (graduado) => {
-      if (id === undefined) queryClient.setQueryData(CLAVE_MI_GRADUADO, graduado)
+      queryClient.setQueryData(CLAVE_MI_GRADUADO, graduado)
       queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS })
       queryClient.invalidateQueries({ queryKey: CLAVE_GRADUADOS_PUBLICOS })
     },
   })
 }
 
-/** CU-18: la Carrera asigna una contraseña nueva a la cuenta del graduado. */
-export function useCambiarClaveGraduado(id: number) {
-  return useMutation({ mutationFn: (datos: ClaveGraduadoValores) => cambiarClaveGraduado(id, datos) })
-}
-
-/** CU-18: la Carrera quita la foto de un graduado. */
+/** CU-18: la Carrera quita la foto de un graduado desde la lista. */
 export function useQuitarFotoGraduado() {
   const queryClient = useQueryClient()
 

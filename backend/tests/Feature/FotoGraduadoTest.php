@@ -9,7 +9,9 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 /** El graduado sube su foto para el Directorio de Graduados; la Carrera puede quitar una que no corresponde. */
@@ -137,5 +139,40 @@ class FotoGraduadoTest extends TestCase
         $this->actingAs($this->cuenta(Rol::DIRECTOR))->deleteJson("/api/gestion/graduados/{$graduado->id}")->assertOk();
 
         Storage::disk('public')->assertMissing($ruta);
+    }
+
+    public function test_si_el_borrado_se_revierte_la_foto_se_conserva(): void
+    {
+        [$cuenta, $graduado] = $this->graduadoConCuenta();
+        $this->subir($cuenta, UploadedFile::fake()->image('yo.jpg', 400, 400));
+        $ruta = $graduado->fresh()->foto;
+
+        try {
+            DB::transaction(function () use ($graduado) {
+                $graduado->fresh()->delete();
+                throw new RuntimeException('Falla después de borrar');
+            });
+        } catch (RuntimeException) {
+            // el registro vuelve con la reversión
+        }
+
+        $this->assertModelExists($graduado);
+        Storage::disk('public')->assertExists($ruta);
+    }
+
+    public function test_la_carrera_tambien_cambia_la_foto_al_editar_el_graduado(): void
+    {
+        [$cuenta, $graduado] = $this->graduadoConCuenta();
+        $this->subir($cuenta, UploadedFile::fake()->image('yo.jpg', 400, 400));
+        $anterior = $graduado->fresh()->foto;
+
+        $this->actingAs($this->cuenta(Rol::EDITOR_INSTITUCIONAL))->post("/api/gestion/graduados/{$graduado->id}", [
+            '_method' => 'PUT', 'nombre_completo' => 'Rosa Vaca', 'ci' => '4455667', 'gestion_ingreso' => 'I-2017',
+            'gestion_egreso' => 'II-2022', 'modalidad' => 'Proyecto de Grado', 'foto' => UploadedFile::fake()->image('carnet.jpg', 400, 500),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        Storage::disk('public')->assertMissing($anterior);
+        Storage::disk('public')->assertExists($graduado->fresh()->foto);
+        $this->getJson('/api/graduados')->assertJsonPath('data.0.foto', Storage::disk('public')->url($graduado->fresh()->foto));
     }
 }

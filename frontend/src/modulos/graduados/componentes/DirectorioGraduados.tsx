@@ -23,6 +23,7 @@ export function DirectorioGraduados() {
       if (!buscado) return true
       return (
         normalizar(g.nombre_completo).includes(buscado) ||
+        normalizar(g.gestion_ingreso).includes(buscado) ||
         normalizar(g.gestion_egreso).includes(buscado) ||
         normalizar(g.modalidad).includes(buscado) ||
         (g.titulo_tema && normalizar(g.titulo_tema).includes(buscado))
@@ -76,7 +77,7 @@ export function DirectorioGraduados() {
                 // Nombre arriba; modalidad y gestiones (ingreso – egreso) en una línea; el tema como texto común
                 <div key={g.id} className="rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave">
                   <div className="flex items-center gap-3">
-                    <FotoGraduado nombre={g.nombre_completo} foto={g.foto} />
+                    <FotoGraduado nombre={g.nombre_completo} foto={g.foto} decorativa />
                     <div className="min-w-0">
                       <h3 className="text-base font-bold leading-snug text-titulo">{g.nombre_completo}</h3>
                       <p className="mt-0.5 text-sm text-texto-suave">

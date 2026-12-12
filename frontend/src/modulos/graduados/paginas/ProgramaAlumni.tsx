@@ -113,6 +113,7 @@ export function ProgramaAlumni() {
             Con su cuenta de graduado aparece en el directorio y mantiene al día su situación laboral y profesional. La Carrera usa
             esa información solo en totales, para mejorar la formación.
           </p>
+          <p className="mt-2 text-sm text-texto-suave">¿Ya aparece en el directorio? Pida su cuenta en la Dirección de Carrera.</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
               to="/alumni/solicitar-cuenta"

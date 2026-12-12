@@ -76,7 +76,12 @@ class UsuariosService
             $this->exigirOtroDirector($usuario, 'activo', 'Es el único Director de Carrera activo: no se puede desactivar.');
         }
 
-        $usuario->update(['activo' => $activo]);
+        DB::transaction(function () use ($usuario, $activo, $autor) {
+            $usuario->update(['activo' => $activo]);
+            if ($activo) {
+                $this->aprobarSolicitudDeGraduado($usuario, $autor);
+            }
+        });
 
         // Una cuenta desactivada sale del panel en ese momento, no cuando venza su sesión
         if (! $activo) {
@@ -84,6 +89,25 @@ class UsuariosService
         }
 
         return $this->completo($usuario);
+    }
+
+    /**
+     * Activar aquí la cuenta de un graduado cuya solicitud (CU-10) espera aprobación es aprobarla: la solicitud deja de
+     * estar pendiente, como si la Carrera la hubiera aprobado en Graduados. Así no queda una cuenta activa que el panel
+     * de Graduados sigue mostrando «por aprobar» (Rechazar la dejaría suelta y Aprobar podría reactivarla después de que
+     * el Director la desactive). Se escribe directo en la tabla, como AutenticacionService, para no depender del módulo.
+     */
+    private function aprobarSolicitudDeGraduado(User $usuario, User $autor): void
+    {
+        if ($usuario->rol?->slug !== Rol::USUARIO) {
+            return;
+        }
+
+        $solicitudes = DB::table('graduados')->where('cuenta_id', $usuario->id)->where('solicitud_pendiente', true);
+        foreach ($solicitudes->pluck('id') as $id) {
+            $this->bitacora->accion($autor, 'aprobar', "Graduado #{$id}", "Cuenta de {$usuario->email} (activada en Usuarios)");
+        }
+        $solicitudes->update(['solicitud_pendiente' => false]);
     }
 
     /** El Director asigna una contraseña nueva. Las sesiones abiertas de esa cuenta se cierran. */

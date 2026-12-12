@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Rol;
 use App\Models\User;
+use App\Modulos\Graduados\Model as Graduado;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,6 +91,24 @@ class AutenticacionTest extends TestCase
         $this->usuario(['activo' => false]);
 
         $this->ingresar()
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'Estas credenciales no coinciden con nuestros registros.');
+
+        $this->assertGuest();
+    }
+
+    public function test_una_cuenta_creada_por_la_carrera_y_desactivada_recibe_el_mensaje_de_siempre(): void
+    {
+        // Cuenta de graduado que la Carrera creó desde el panel (nunca fue una solicitud) y luego se desactivó,
+        // aunque todavía no haya ingresado nunca
+        $cuenta = $this->usuario(['email' => 'graduada@gmail.com', 'activo' => false, 'rol_id' => Rol::where('slug', Rol::USUARIO)->value('id')]);
+        Graduado::create([
+            'nombre_completo' => 'Ana Paz Rojas', 'ci' => '8945123', 'gestion_ingreso' => 'I-2019', 'gestion_egreso' => 'II-2024',
+            'modalidad' => 'Tesis de Grado', 'user_id' => $this->usuario(['email' => 'institucional@cae.test'])->id,
+            'cuenta_id' => $cuenta->id, 'solicitud_pendiente' => false,
+        ]);
+
+        $this->ingresar(correo: 'graduada@gmail.com')
             ->assertUnprocessable()
             ->assertJsonPath('errors.email.0', 'Estas credenciales no coinciden con nuestros registros.');
 

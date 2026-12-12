@@ -8,7 +8,7 @@ import { useGuardarMiGraduado, useMiGraduado } from '../hooks/useGraduados'
 import { pendienteDe } from '../seguimiento'
 
 /**
- * CU-10 Registrar o actualizar datos de graduado: el propio graduado (rol Usuario) carga y mantiene al día sus datos.
+ * CU-10 Registrar o actualizar datos de graduado: el propio graduado (rol Graduado) carga y mantiene al día sus datos.
  * Así la Carrera puede hacer seguimiento a sus titulados. En el directorio público solo se ven nombre, gestiones,
  * modalidad y tema; el CI, el correo, el teléfono y el seguimiento a titulados los ve solo el personal autorizado.
  * Si nunca respondió el seguimiento, o lo respondió hace más de un año, se le pide que lo actualice.
@@ -44,7 +44,7 @@ export function MisDatosGraduado() {
             {graduado
               ? 'Estos son los datos que tiene registrados. Corrija lo que haya cambiado y guarde.'
               : 'Todavía no registró sus datos. Complete el formulario para aparecer en el directorio de graduados.'}{' '}
-            En el directorio público solo se muestran su nombre, su foto si la subió, sus gestiones, la modalidad y el tema de
+            En el directorio público solo se muestran su nombre, su foto (si la hay), sus gestiones, la modalidad y el tema de
             graduación; su situación laboral nunca se publica.
           </p>
 
@@ -64,13 +64,11 @@ export function MisDatosGraduado() {
             // Se vuelve a montar cuando llegan los datos guardados, para que el formulario los muestre
             key={graduado?.id ?? 'nuevo'}
             graduado={graduado}
-            sinCancelar
-            guardarPropio={async (valores) => {
+            alGuardar={async (valores) => {
               setGuardado(false)
               await guardar.mutateAsync(valores)
               setGuardado(true)
             }}
-            alTerminar={() => undefined}
           />
         </div>
       )}

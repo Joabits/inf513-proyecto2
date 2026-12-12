@@ -1,47 +1,29 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
-import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { IconoActivar, IconoAgregar, IconoBuscar, IconoDesactivar, IconoDocumento, IconoEditar, IconoEliminar, IconoExterno, IconoImagen } from '@/compartido/ui/Iconos'
+import { IconoAgregar, IconoBuscar, IconoCerrar, IconoDocumento, IconoExterno } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
+import { opcionesDe } from '@/compartido/ui/opciones'
 import { Pestanas } from '@/compartido/ui/Pestanas'
+import { Selector } from '@/compartido/ui/Selector'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
-import { exportarGraduados } from '../api/graduados'
-import { ClaveGraduado } from '../componentes/ClaveGraduado'
+import { FilaGraduado } from '../componentes/FilaGraduado'
 import { FormProgramaAlumni } from '../componentes/FormProgramaAlumni'
 import { FormServiciosAlumni } from '../componentes/FormServiciosAlumni'
-import { FotoGraduado } from '../componentes/FotoGraduado'
-import { FormularioGraduado } from '../componentes/FormularioGraduado'
+import { FormularioGraduadoPanel } from '../componentes/FormularioGraduadoPanel'
 import { SeguimientoGraduados } from '../componentes/SeguimientoGraduados'
-import { SubirFotoGraduado } from '../componentes/SubirFotoGraduado'
-import {
-  useAprobarCuentaGraduado,
-  useEliminarGraduado,
-  useGraduados,
-  useProgramaAlumni,
-  useQuitarFotoGraduado,
-  useRechazarSolicitudGraduado,
-} from '../hooks/useGraduados'
-import { nombreDe, SITUACIONES } from '../seguimiento'
-import type { Graduado } from '../tipos'
+import { cumpleFiltro, FILTROS_CUENTA, type FiltroCuenta } from '../cuenta'
+import { useExportarGraduados, useGraduados, useProgramaAlumni } from '../hooks/useGraduados'
 
 const SECCIONES = [
   { id: 'graduados', titulo: 'Graduados' },
   { id: 'seguimiento', titulo: 'Seguimiento' },
   { id: 'programa', titulo: 'Programa ALUMNI' },
 ]
-
-/** Cómo va el seguimiento de un graduado, para saber a quién recordarle. Sin cuenta no puede responderlo. */
-function estadoSeguimiento(g: Graduado): { texto: string; detalle?: string } {
-  const s = g.seguimiento
-  if (!g.cuenta) return { texto: 'Sin cuenta' }
-  if (!s?.actualizado) return { texto: 'Sin responder' }
-  if (!s.participa) return { texto: s.pendiente ? 'No participa · hace más de un año' : 'No participa' }
-  return { texto: s.pendiente ? 'Desactualizado' : 'Al día', detalle: nombreDe(SITUACIONES, s.situacion_laboral) }
-}
 
 /** Programa ALUMNI CAE: presentación y servicios que muestra /alumni. */
 function PanelPrograma({ editable }: { editable: boolean }) {
@@ -78,15 +60,13 @@ const normalizar = (texto: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+const FILTROS = opcionesDe(FILTROS_CUENTA)
+
 export function GestionGraduados() {
   const { data: graduados, isPending, isError, refetch } = useGraduados()
-  const eliminar = useEliminarGraduado()
-  const aprobar = useAprobarCuentaGraduado()
-  const rechazar = useRechazarSolicitudGraduado()
-  const quitarFoto = useQuitarFotoGraduado()
+  const exportar = useExportarGraduados()
   const puedeCrear = usePermiso('graduados.crear')
   const puedeEditar = usePermiso('graduados.editar')
-  const puedeEliminar = usePermiso('graduados.eliminar')
   const puedeExportar = usePermiso('graduados.exportar')
 
   const [parametros, setParametros] = useSearchParams()
@@ -94,12 +74,23 @@ export function GestionGraduados() {
   const activa = SECCIONES.some((sec) => sec.id === pedida) ? pedida! : SECCIONES[0].id
 
   const [busqueda, setBusqueda] = useState('')
-  const [modalAbierto, setModalAbierto] = useState(false)
-  const [graduadoSeleccionado, setGraduadoSeleccionado] = useState<Graduado | null>(null)
+  const [filtro, setFiltro] = useState<FiltroCuenta>('')
+  const [creando, setCreando] = useState(false)
+  // Qué se acaba de hacer (y, si se creó una cuenta, con qué correo ingresa). Con «enfocar», el foco va al aviso
+  const [aviso, setAviso] = useState<{ texto: string; enfocar: boolean } | null>(null)
+  const refAviso = useRef<HTMLDivElement>(null)
+
+  const avisar = (texto: string, opciones?: { enfocar?: boolean }) => setAviso({ texto, enfocar: Boolean(opciones?.enfocar) })
+
+  // Aprobar, rechazar, eliminar o quitar la foto hacen desaparecer el botón que se pulsó (o mueven la fila): el foco
+  // va al aviso, que dice qué pasó, en vez de perderse. Después de editar no: la ventana lo devuelve a «Editar»
+  useEffect(() => {
+    if (aviso?.enfocar) refAviso.current?.focus()
+  }, [aviso])
 
   // Los mismos campos que usa el servidor al exportar (Graduados\Service::CAMPOS_BUSQUEDA): así
-  // «Exportar lo buscado» lleva exactamente las filas que se ven
-  const graduadosFiltrados = useMemo(() => {
+  // «Exportar lo buscado» lleva exactamente los graduados que coinciden con la búsqueda
+  const coinciden = useMemo(() => {
     const buscado = normalizar(busqueda.trim())
     return (graduados ?? []).filter((g) => {
       if (!buscado) return true
@@ -112,19 +103,22 @@ export function GestionGraduados() {
     })
   }, [graduados, busqueda])
 
+  // Con el filtro de cuenta; las solicitudes por aprobar van primero (el resto sigue por nombre, como llega)
+  const visibles = useMemo(
+    () => coinciden.filter((g) => cumpleFiltro(g, filtro)).sort((a, b) => Number(!!b.cuenta_pendiente) - Number(!!a.cuenta_pendiente)),
+    [coinciden, filtro],
+  )
+
+  const pendientes = graduados?.filter((g) => g.cuenta_pendiente).length ?? 0
+  const soloSolicitudes = filtro === 'por_aprobar'
+  // El CSV no aplica el filtro de cuenta (trae la columna Cuenta para filtrarla en Excel): lo dice el botón
+  const etiquetaExportar = busqueda.trim()
+    ? `Exportar lo buscado (CSV${filtro ? ', todas las cuentas' : ''})`
+    : `Exportar CSV${filtro ? ' (todas las cuentas)' : ''}`
+
   const abrirCrear = () => {
-    setGraduadoSeleccionado(null)
-    setModalAbierto(true)
-  }
-
-  const abrirEditar = (graduado: Graduado) => {
-    setGraduadoSeleccionado(graduado)
-    setModalAbierto(true)
-  }
-
-  const cerrarModal = () => {
-    setGraduadoSeleccionado(null)
-    setModalAbierto(false)
+    setAviso(null)
+    setCreando(true)
   }
 
   return (
@@ -145,23 +139,50 @@ export function GestionGraduados() {
             </Link>
           )}
           {activa === 'graduados' && puedeExportar && (
-            <a
-              href={exportarGraduados(busqueda)}
-              download
-              title={busqueda.trim() ? 'Exporta solo los graduados que coinciden con la búsqueda' : 'Exporta todos los graduados'}
-              className="inline-flex items-center gap-2 rounded-tema border border-borde-tarjeta bg-superficie px-4 py-2 text-sm font-semibold text-titulo hover:bg-superficie/80 transition-colors"
+            <Boton
+              type="button"
+              variante="borde"
+              disabled={exportar.isPending || coinciden.length === 0}
+              onClick={() => exportar.mutate(busqueda)}
+              title={
+                (busqueda.trim() ? 'Exporta los graduados que coinciden con la búsqueda.' : 'Exporta todos los graduados.') +
+                (filtro ? ' El filtro de cuenta no se aplica: el CSV trae la columna Cuenta para filtrarla en Excel.' : '')
+              }
+              className="inline-flex items-center gap-2 text-sm"
             >
               <IconoDocumento width={18} height={18} aria-hidden="true" />
-              {busqueda.trim() ? 'Exportar lo buscado (CSV)' : 'Exportar a Excel/CSV'}
-            </a>
+              {exportar.isPending ? 'Preparando...' : etiquetaExportar}
+            </Boton>
           )}
           {activa === 'graduados' && puedeCrear && (
-            <Boton type="button" onClick={abrirCrear} className="inline-flex items-center gap-2">
+            <Boton type="button" onClick={abrirCrear} aria-haspopup="dialog" className="inline-flex items-center gap-2">
               <IconoAgregar width={18} height={18} /> Registrar graduado
             </Boton>
           )}
         </div>
       </div>
+
+      {activa === 'graduados' && exportar.isError && (
+        <div className="mb-4">
+          <MensajeError texto="No se pudo exportar la lista de graduados. Intente nuevamente." />
+        </div>
+      )}
+
+      {creando && (
+        <Modal
+          titulo="Registrar graduado"
+          descripcion="Complete los datos del graduado. La foto y la cuenta para ingresar al portal son opcionales."
+          alCerrar={() => setCreando(false)}
+        >
+          <FormularioGraduadoPanel
+            alCancelar={() => setCreando(false)}
+            alGuardar={(texto) => {
+              setCreando(false)
+              avisar(texto)
+            }}
+          />
+        </Modal>
+      )}
 
       <Pestanas
         etiqueta="Secciones de Graduados"
@@ -180,19 +201,47 @@ export function GestionGraduados() {
       </div>
 
       <div role="tabpanel" id="panel-graduados" aria-labelledby="pestana-graduados" hidden={activa !== 'graduados'} className="pt-6">
-        <div className="mb-6 flex flex-wrap items-center gap-4">
-          <div className="relative min-w-[280px] flex-1">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-texto-suave">
-              <IconoBuscar width={18} height={18} />
-            </span>
+        {/* Siempre presente, para que el lector de pantalla anuncie el aviso cuando aparece. Fijo al pie de la ventana:
+            se ve aunque se haya editado una fila de más abajo en la lista */}
+        <div role="status" className="pointer-events-none fixed bottom-4 left-4 right-4 z-40 sm:bottom-6 sm:left-auto sm:right-6 sm:w-full sm:max-w-md">
+          {aviso && (
+            <div
+              ref={refAviso}
+              tabIndex={-1}
+              className="pointer-events-auto flex items-start justify-between gap-3 rounded-tema bg-chip px-4 py-3 text-sm font-semibold text-sobre-chip sombra-elevada focus:outline-2 focus:outline-offset-2 focus:outline-primario"
+            >
+              <p>{aviso.texto}</p>
+              <button
+                type="button"
+                onClick={() => setAviso(null)}
+                aria-label="Cerrar el aviso"
+                className="-my-1 -mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-sobre-chip/10"
+              >
+                <IconoCerrar width={16} height={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+          <label className="relative flex-1">
+            <span className="sr-only">Buscar graduados</span>
+            <IconoBuscar className="pointer-events-none absolute left-3 top-1/2 mt-0.5 -translate-y-1/2 text-texto-suave" width={18} height={18} />
             <input
               type="search"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar por nombre, CI, modalidad o tema..."
-              className={`${CLASE_ENTRADA} !mt-0 pl-10`}
+              placeholder="Buscar por nombre, CI, modalidad o tema"
+              className={`${CLASE_ENTRADA} pl-10`}
             />
-          </div>
+          </label>
+          <Selector
+            aria-label="Filtrar por cuenta para ingresar"
+            className="sm:w-52"
+            valor={filtro}
+            alCambiar={(valor) => setFiltro(valor as FiltroCuenta)}
+            opciones={FILTROS}
+          />
         </div>
 
         {isPending && <EstadoCarga />}
@@ -206,171 +255,59 @@ export function GestionGraduados() {
           </div>
         )}
 
-        {graduados && graduados.some((g) => g.cuenta_pendiente) && (
-          <div role="status" className="mb-4 rounded-tema border border-primario/30 bg-primario/10 p-4 text-sm text-texto">
-            <strong className="text-acento">
-              {graduados.filter((g) => g.cuenta_pendiente).length === 1
-                ? '1 graduado solicitó su cuenta'
-                : `${graduados.filter((g) => g.cuenta_pendiente).length} graduados solicitaron su cuenta`}
-            </strong>{' '}
-            desde el portal. Revise sus datos y apruebe la cuenta para que puedan ingresar, o rechace la solicitud si no es
-            graduado de la Carrera.
+        {pendientes > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-tema border border-primario/30 bg-primario/10 p-4 text-sm text-texto">
+            <p>
+              <strong className="text-acento">
+                {pendientes === 1 ? '1 graduado solicitó su cuenta' : `${pendientes} graduados solicitaron su cuenta`}
+              </strong>{' '}
+              desde el portal. Revise sus datos y apruebe la cuenta para que puedan ingresar, o rechace la solicitud si no es
+              graduado de la Carrera.
+            </p>
+            {/* Sigue en su lugar al pulsarlo (el foco no se pierde) y sirve para volver a ver a todos */}
+            <Boton type="button" variante="borde" onClick={() => setFiltro(soloSolicitudes ? '' : 'por_aprobar')} className="bg-tarjeta text-sm">
+              {soloSolicitudes ? 'Ver todos los graduados' : 'Ver solo las solicitudes'}
+            </Boton>
           </div>
         )}
 
         {graduados && (
-          <div className="overflow-hidden rounded-tema border border-borde-tarjeta bg-tarjeta sombra-suave">
-            {graduadosFiltrados.length === 0 ? (
-              <div className="p-8 text-center text-texto-suave">
-                {busqueda ? 'No se encontraron graduados que coincidan con la búsqueda.' : 'No hay graduados registrados todavía.'}
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="tabla-adaptable w-full text-left text-sm">
-                  <thead className={CABECERA_TABLA}>
-                    <tr>
-                      <th scope="col" className="px-5 py-3">Nombre completo</th>
-                      <th scope="col" className="px-5 py-3">CI</th>
-                      <th scope="col" className="px-5 py-3">Gestión</th>
-                      <th scope="col" className="px-5 py-3">Modalidad</th>
-                      <th scope="col" className="px-5 py-3 text-right">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-borde-tarjeta">
-                    {graduadosFiltrados.map((g) => (
-                      <tr key={g.id} className="transition-colors hover:bg-superficie/60">
-                        <td className="px-5 py-4 font-semibold text-titulo">
-                          <div className="flex items-center gap-2.5">
-                            <FotoGraduado nombre={g.nombre_completo} foto={g.foto} tamano="sm" />
-                            <span>{g.nombre_completo}</span>
-                          </div>
-                          {g.cuenta_pendiente && (
-                            <>
-                              <div className="mt-1 inline-flex whitespace-nowrap rounded-full bg-primario/10 px-2.5 py-0.5 text-xs font-semibold text-acento">
-                                Cuenta por aprobar
-                              </div>
-                              <div className="mt-0.5 text-xs font-normal text-texto-suave [overflow-wrap:anywhere]">{g.cuenta?.correo}</div>
-                            </>
-                          )}
-                          {g.titulo_tema && (
-                            <div className="mt-0.5 text-xs font-normal text-texto-suave line-clamp-1">
-                              {g.titulo_tema}
-                            </div>
-                          )}
-                          {!g.cuenta_pendiente && (
-                            <div className="mt-1 text-xs font-normal text-texto">
-                              <span className="font-semibold text-titulo">Seguimiento:</span> {estadoSeguimiento(g).texto}
-                              {estadoSeguimiento(g).detalle && <span className="text-texto-suave"> · {estadoSeguimiento(g).detalle}</span>}
-                            </div>
-                          )}
-                        </td>
-                        <td data-titulo="CI" className="whitespace-nowrap px-5 py-4 text-texto">{g.ci}</td>
-                        <td data-titulo="Gestión" className="whitespace-nowrap px-5 py-4 text-texto">
-                          {g.gestion_ingreso} — {g.gestion_egreso}
-                        </td>
-                        <td data-titulo="Modalidad" className="px-5 py-4 text-texto">
-                          <span className="inline-flex rounded-full border border-borde px-2.5 py-0.5 text-xs font-semibold text-titulo">
-                            {g.modalidad}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            {g.cuenta_pendiente && puedeEditar && (
-                              <button
-                                type="button"
-                                onClick={() => aprobar.mutate(g.id)}
-                                disabled={aprobar.isPending}
-                                title="Aprobar la cuenta: el graduado podrá ingresar"
-                                className="inline-flex items-center gap-1.5 rounded-tema bg-primario px-2.5 py-1.5 text-xs font-semibold text-sobre-primario hover:bg-marino disabled:opacity-60"
-                              >
-                                <IconoActivar width={15} height={15} /> Aprobar
-                              </button>
-                            )}
-                            {g.cuenta_pendiente && puedeEliminar && (
-                              <BotonConfirmar
-                                pregunta="¿Rechazar la solicitud? Se borran el registro y la cuenta."
-                                confirmar="Rechazar"
-                                ocupado={rechazar.isPending}
-                                alConfirmar={() => rechazar.mutate(g.id)}
-                              >
-                                <IconoDesactivar width={15} height={15} /> Rechazar
-                              </BotonConfirmar>
-                            )}
-                            {!g.cuenta_pendiente && puedeEditar && (
-                              <button
-                                type="button"
-                                onClick={() => abrirEditar(g)}
-                                title="Editar graduado"
-                                className="inline-flex items-center gap-1.5 rounded-tema px-2.5 py-1.5 text-xs font-semibold text-titulo hover:bg-superficie"
-                              >
-                                <IconoEditar width={15} height={15} /> Editar
-                              </button>
-                            )}
-                            {g.foto && puedeEditar && (
-                              <BotonConfirmar
-                                pregunta="¿Quitar su foto del directorio?"
-                                confirmar="Quitar"
-                                ocupado={quitarFoto.isPending}
-                                alConfirmar={() => quitarFoto.mutate(g.id)}
-                              >
-                                <IconoImagen width={15} height={15} /> Quitar foto
-                              </BotonConfirmar>
-                            )}
-                            {!g.cuenta_pendiente && puedeEliminar && (
-                              <BotonConfirmar
-                                pregunta="¿Eliminar graduado?"
-                                confirmar="Eliminar"
-                                ocupado={eliminar.isPending}
-                                alConfirmar={() => eliminar.mutate(g.id)}
-                              >
-                                <IconoEliminar width={15} height={15} /> Eliminar
-                              </BotonConfirmar>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-
-      </div>
-
-      {/* Modal para crear o editar graduado */}
-      {modalAbierto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-titulo"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        >
-          {/* Fondo oscuro translúcido */}
-          <div
-            className="fixed inset-0 bg-negro/60 backdrop-blur-xs transition-opacity"
-            onClick={cerrarModal}
-            aria-hidden="true"
-          />
-
-          {/* Contenido del modal */}
-          <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave">
-            <h2 id="modal-titulo" className="mb-1 text-xl font-bold text-titulo">
-              {graduadoSeleccionado ? 'Editar graduado' : 'Registrar nuevo graduado'}
-            </h2>
-            <p className="mb-6 text-sm text-texto-suave">
-              {graduadoSeleccionado
-                ? 'Actualice su foto, su información académica y de contacto y, si tiene cuenta, su contraseña.'
-                : 'Complete los campos para registrar un nuevo graduado en el sistema.'}
+          <>
+            <p className="mb-3 text-sm text-texto-suave" aria-live="polite">
+              {visibles.length === graduados.length
+                ? `${graduados.length} ${graduados.length === 1 ? 'graduado' : 'graduados'}`
+                : `${visibles.length} de ${graduados.length} graduados`}
             </p>
 
-            {graduadoSeleccionado && <SubirFotoGraduado graduado={graduadoSeleccionado} deLaCarrera />}
-            <FormularioGraduado graduado={graduadoSeleccionado} alTerminar={cerrarModal} />
-            {graduadoSeleccionado && !graduadoSeleccionado.cuenta_pendiente && <ClaveGraduado graduado={graduadoSeleccionado} />}
-          </div>
-        </div>
-      )}
+            <div className="overflow-hidden rounded-tema border border-borde-tarjeta bg-tarjeta sombra-suave">
+              {visibles.length === 0 ? (
+                <div className="p-8 text-center text-texto-suave">
+                  {graduados.length === 0 ? 'No hay graduados registrados todavía.' : 'Ningún graduado coincide con la búsqueda o el filtro.'}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="tabla-adaptable w-full text-left text-sm">
+                    <thead className={CABECERA_TABLA}>
+                      <tr>
+                        <th scope="col" className="px-5 py-3">Nombre completo</th>
+                        <th scope="col" className="px-5 py-3">CI</th>
+                        <th scope="col" className="px-5 py-3">Gestión</th>
+                        <th scope="col" className="px-5 py-3">Modalidad</th>
+                        <th scope="col" className="px-5 py-3 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-borde-tarjeta">
+                      {visibles.map((g) => (
+                        <FilaGraduado key={g.id} graduado={g} avisar={avisar} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   )
 }
