@@ -39,6 +39,8 @@ const ICONOS: Record<string, ComponenteIcono> = {
   innova: IconoInnova,
   servicio_innova: IconoInnova,
   proyecto_innova: IconoInnova,
+  practicas: IconoGraduacion,
+  requisito_practica: IconoDocumento,
 }
 
 const ACCION = 'mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-acento underline-offset-4 hover:underline'

@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             InstitucionalSeeder::class,
             InnovaSeeder::class,
             VinculacionSeeder::class,
+            PracticasSeeder::class,
             InvestigacionSeeder::class,
             RevistaSeeder::class,
             MallaCurricularSeeder::class,

@@ -2,6 +2,7 @@
 
 use App\Modulos\Vinculacion\ContenidoController;
 use App\Modulos\Vinculacion\Controller as VinculacionController;
+use App\Modulos\Vinculacion\PracticasController;
 use Illuminate\Support\Facades\Route;
 
 // Texto de introducción de la página «Convenios y vinculación»: público, y su edición en el panel
@@ -16,4 +17,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vinculaciones/{id}', [VinculacionController::class, 'update'])->middleware('permiso:vinculacion.editar');
     Route::put('/vinculaciones/{id}', [VinculacionController::class, 'update'])->middleware('permiso:vinculacion.editar');
     Route::delete('/vinculaciones/{id}', [VinculacionController::class, 'destroy'])->middleware('permiso:vinculacion.eliminar');
+});
+
+// Pasantías y prácticas empresariales: página pública y su edición (Editor Institucional)
+Route::get('/practicas', [PracticasController::class, 'mostrar']);
+
+Route::middleware(['auth:sanctum', 'permiso:vinculacion.editar'])->prefix('gestion/practicas')->group(function () {
+    Route::get('/categorias', [PracticasController::class, 'categorias']);
+    Route::put('/', [PracticasController::class, 'actualizar']);
 });
