@@ -23,6 +23,7 @@ import {
   IconoRevista,
   IconoUsuario,
   IconoUsuarios,
+  IconoVerificado,
 } from '@/compartido/ui/Iconos'
 
 /**
@@ -35,6 +36,7 @@ const POR_SECCION: Record<string, ComponenteIcono> = {
   inicio: IconoCasa,
   carrera: IconoInstitucion,
   institucional: IconoInstitucion,
+  sgoe: IconoVerificado,
   docentes: IconoDocentes,
   'malla-curricular': IconoLibro,
   'informacion-academica': IconoGraduacion,

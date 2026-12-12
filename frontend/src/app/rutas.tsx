@@ -27,6 +27,7 @@ import { rutasGestionRevista, rutasRevista } from '@/modulos/revista'
 import { rutasGestionBitacora } from '@/modulos/bitacora'
 import { rutasGestionEstadisticas } from '@/modulos/estadisticas'
 import { rutasGestionVinculacion, rutasVinculacion } from '@/modulos/vinculacion'
+import { rutasGestionSgoe, rutasSgoe } from '@/modulos/sgoe'
 
 /*
  * Cada módulo exporta sus rutas desde src/modulos/<modulo>/index.ts
@@ -56,6 +57,7 @@ export const router = createBrowserRouter(
         ...rutasInformacionAcademica,
         ...rutasVinculacion,
         ...rutasGraduados,
+        ...rutasSgoe,
         // Opción del menú sin módulo todavía («en construcción») o dirección que no existe («no encontrada»)
         { path: '*', element: <RutaDesconocida /> },
       ],
@@ -84,6 +86,7 @@ export const router = createBrowserRouter(
         ...rutasGestionEventos,
         ...rutasGestionGaleria,
         ...rutasGestionVinculacion,
+        ...rutasGestionSgoe,
         // Lo mismo dentro del panel
         { path: 'gestion/*', element: <RutaDesconocida /> },
       ],

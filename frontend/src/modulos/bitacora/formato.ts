@@ -239,6 +239,11 @@ const CAMPOS: Record<string, string> = {
   linea_seguimiento: 'seguimiento a titulados',
   linea_asociacion: 'Asociación de Graduados',
   presentacion: 'presentación',
+  // Sistema de gestión (SGOE)
+  politica: 'política',
+  acreditacion: 'acreditación',
+  estructura_documental: 'estructura documental',
+  categoria_documentos_id: 'categoría de los documentos',
 }
 
 export const nombreCampo = (campo: string) => CAMPOS[campo] ?? campo.replaceAll('_', ' ')
