@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { TemaContexto } from './contexto'
-import { modoSegunHora, type Modo } from './tipos'
+import { esPaletaNoche, modoSegunHora, type Modo, type PaletaNoche } from './tipos'
 
 const CLAVE = 'cae-modo'
+const CLAVE_PALETA = 'cae-paleta-noche'
 /** Antes se guardaban también tema, tamaño de letra y contraste: de ahí solo se rescata el modo. */
 const CLAVE_ANTERIOR = 'cae-preferencias-tema'
 
@@ -20,9 +21,20 @@ function leerModo(): Modo | null {
   }
 }
 
+/** El color de noche que eligió el visitante; si no eligió, el Azul FCEE. */
+function leerPaleta(): PaletaNoche {
+  try {
+    const guardada = localStorage.getItem(CLAVE_PALETA)
+    return esPaletaNoche(guardada) ? guardada : 'azul'
+  } catch {
+    return 'azul'
+  }
+}
+
 export function TemaProveedor({ children }: { children: ReactNode }) {
   const [elegido, setElegido] = useState(leerModo)
   const [modoPorHora, setModoPorHora] = useState(() => modoSegunHora())
+  const [paleta, setPaleta] = useState(leerPaleta)
 
   // Mientras no elija, revisa la hora cada minuto para pasar solo de día a noche
   useEffect(() => {
@@ -33,10 +45,19 @@ export function TemaProveedor({ children }: { children: ReactNode }) {
 
   const modoActivo: Modo = elegido ?? modoPorHora
 
-  // index.css cambia los colores según data-modo en <html>
+  // index.css cambia los colores según data-modo y, de noche, data-paleta en <html>
   useEffect(() => {
     document.documentElement.dataset.modo = modoActivo
   }, [modoActivo])
+
+  useEffect(() => {
+    document.documentElement.dataset.paleta = paleta
+    try {
+      localStorage.setItem(CLAVE_PALETA, paleta)
+    } catch {
+      /* navegación privada: se usa sin guardar */
+    }
+  }, [paleta])
 
   useEffect(() => {
     if (!elegido) return
@@ -49,8 +70,16 @@ export function TemaProveedor({ children }: { children: ReactNode }) {
   }, [elegido])
 
   const valor = useMemo(
-    () => ({ modoActivo, alternar: () => setElegido(modoActivo === 'oscuro' ? 'claro' : 'oscuro') }),
-    [modoActivo],
+    () => ({
+      modoActivo,
+      paleta,
+      elegirModo: (modo: Modo) => setElegido(modo),
+      elegirPaleta: (nueva: PaletaNoche) => {
+        setPaleta(nueva)
+        setElegido('oscuro')
+      },
+    }),
+    [modoActivo, paleta],
   )
 
   return <TemaContexto value={valor}>{children}</TemaContexto>

@@ -7,6 +7,9 @@
  *   Azul oscuro #0F1E45  Gris claro #F4F5F7  Blanco #FFFFFF  Negro #0A0A0A  (secundarios)
  *   Tipografía institucional: Montserrat.
  * El manual no permite otras tonalidades ni degradados: no agregar colores nuevos.
+ * Excepción (decisión de la Carrera, dic. 2026): de noche el visitante puede elegir otro color de fondo (Negro FCEE,
+ * Grafito, Azul noche o Gris tenue); esas paletas agregan grises y azules apagados solo para fondos, tarjetas y
+ * textos. El rojo y el azul FCEE de la marca no cambian.
  *
  * En los componentes se usan SOLO estas clases (nunca colores sueltos):
  *   bg-fondo, bg-superficie, text-texto, text-texto-suave, text-titulo,
@@ -79,7 +82,7 @@
   color-scheme: light;
 }
 
-/* ---------- Modo noche: la paleta oficial sobre el azul oscuro ---------- */
+/* ---------- Modo noche: la paleta oficial sobre el azul oscuro (Azul FCEE, la que viene elegida) ---------- */
 :root[data-modo="oscuro"] {
   --c-fondo: #0f1e45;
   --c-superficie: #21366e;
@@ -100,6 +103,72 @@
   --sombra-suave: 0 1px 2px rgb(10 10 10 / 0.3), 0 8px 22px -10px rgb(10 10 10 / 0.75);
   --sombra-elevada: 0 18px 36px -14px rgb(10 10 10 / 0.7);
   color-scheme: dark;
+}
+
+/*
+ * ---------- Otros colores de noche: el visitante los elige en «Apariencia» (data-paleta en <html>) ----------
+ * Solo cambian fondos, tarjetas, líneas y textos; botones y logo siguen en el rojo y el azul FCEE.
+ * Todos los textos pasan el contraste AA (4,5 : 1) sobre su fondo. Si cambia un color, cambia también PALETAS_NOCHE
+ * (compartido/tema/tipos.ts), que dibuja las muestras del menú.
+ */
+
+/* Negro FCEE: solo colores del manual. Fondo negro y tarjetas en azul oscuro */
+:root[data-modo="oscuro"][data-paleta="negro"] {
+  --c-fondo: #0a0a0a;
+  --c-superficie: #0f1e45;
+  --c-tarjeta: #0f1e45;
+  --c-borde: #21366e;
+  --c-texto: #f4f5f7;
+  --c-texto-suave: #f4f5f7;
+  --c-titulo: #ffffff;
+  --c-marino-oscuro: #0a0a0a;
+  --c-barra: #21366e;
+  --c-chip: #21366e;
+}
+
+/* Grafito: grises neutros casi negros; las tarjetas se separan del fondo con un tono apenas más claro */
+:root[data-modo="oscuro"][data-paleta="grafito"] {
+  --c-fondo: #111317;
+  --c-superficie: #181b20;
+  --c-tarjeta: #1b1e24;
+  --c-borde: #2c313a;
+  --c-texto: #e6e8ec;
+  --c-texto-suave: #a7aeba;
+  --c-titulo: #ffffff;
+  --c-marino-oscuro: #0a0a0a;
+  --c-barra: #2c313a;
+  --c-barra-activa: #a7aeba;
+  --c-chip: #262a31;
+}
+
+/* Azul noche: como el grafito, con un toque del azul FCEE muy apagado */
+:root[data-modo="oscuro"][data-paleta="azulnoche"] {
+  --c-fondo: #0b111e;
+  --c-superficie: #121a2a;
+  --c-tarjeta: #141d2f;
+  --c-borde: #26324b;
+  --c-texto: #e3e8f1;
+  --c-texto-suave: #9da9bf;
+  --c-titulo: #ffffff;
+  --c-marino-oscuro: #070b14;
+  --c-barra: #26324b;
+  --c-barra-activa: #9da9bf;
+  --c-chip: #1f2b45;
+}
+
+/* Gris tenue: un gris oscuro más claro y suave, con menos contraste */
+:root[data-modo="oscuro"][data-paleta="tenue"] {
+  --c-fondo: #1c1f25;
+  --c-superficie: #23272e;
+  --c-tarjeta: #262a32;
+  --c-borde: #3a404a;
+  --c-texto: #dee1e6;
+  --c-texto-suave: #a3aab5;
+  --c-titulo: #f4f5f7;
+  --c-marino-oscuro: #15171b;
+  --c-barra: #3a404a;
+  --c-barra-activa: #a3aab5;
+  --c-chip: #333944;
 }
 
 /* Radio de las esquinas de tarjetas, botones y campos (rounded-tema) */
