@@ -16,7 +16,7 @@ import { AvisoSeguimiento, rutasGestionGraduados, rutasGraduados } from '@/modul
 import { rutasGestionInicio, rutasInicio } from '@/modulos/inicio'
 import { rutasGestionInnova, rutasInnova } from '@/modulos/innova'
 import { rutasGestionInvestigacion, rutasInvestigacion } from '@/modulos/investigacion'
-import { rutasMallaCurricular } from '@/modulos/malla-curricular'
+import { rutasGestionMalla, rutasMallaCurricular } from '@/modulos/malla-curricular'
 import { rutasDocentes, rutasGestionDocentes } from '@/modulos/docentes'
 import { rutasGestionNoticias, rutasNoticias } from '@/modulos/noticias'
 import { rutasGestionInformacionAcademica, rutasInformacionAcademica } from '@/modulos/informacion-academica'
@@ -87,6 +87,7 @@ export const router = createBrowserRouter(
         ...rutasGestionGaleria,
         ...rutasGestionVinculacion,
         ...rutasGestionSgoe,
+        ...rutasGestionMalla,
         // Lo mismo dentro del panel
         { path: 'gestion/*', element: <RutaDesconocida /> },
       ],

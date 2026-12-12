@@ -54,6 +54,7 @@ class MenuSeeder extends Seeder
                 ['Sistema de gestión (SGOE)', '/gestion/sgoe', 'institucional'],
                 ['Autoridades y docentes', '/gestion/docentes', 'docentes'],
                 ['Información académica', '/gestion/informacion-academica', 'informacion_academica'],
+                ['Malla curricular', '/gestion/malla-curricular', 'informacion_academica'],
                 ['Documentos', '/gestion/documentos', 'documentos'],
             ]],
             ['Investigación y vinculación', [

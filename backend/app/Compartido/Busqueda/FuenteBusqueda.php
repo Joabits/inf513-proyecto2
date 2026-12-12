@@ -2,6 +2,7 @@
 
 namespace App\Compartido\Busqueda;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,7 +30,7 @@ interface FuenteBusqueda
     /** @return string[] Columnas donde buscar. La primera es el título: sus coincidencias van primero. */
     public function columnas(): array;
 
-    /** @return array<int, array{0: string, 1: string}> Orden de los resultados con igual relevancia: [[columna, 'asc'|'desc'], ...] */
+    /** @return array<int, array{0: string|Expression, 1: string}> Orden de los resultados con igual relevancia: [[columna, 'asc'|'desc'], ...] */
     public function orden(): array;
 
     /**

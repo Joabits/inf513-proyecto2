@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Boton } from '@/compartido/ui/Boton'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
@@ -19,9 +19,9 @@ import {
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { DetalleMateria } from '../componentes/DetalleMateria'
 import { TarjetaMateria } from '../componentes/TarjetaMateria'
-import { nombreSemestre, normalizar } from '../formato'
+import { NOMBRE_ESTADO, nombreSemestre, normalizar } from '../formato'
 import { ESTILO_RELACION, type Relacion } from '../relacion'
-import type { MateriaMalla } from '../tipos'
+import type { MateriaMalla, PlanPublicado } from '../tipos'
 import { useMalla } from '../useMalla'
 
 const LEYENDA: [string, string][] = [
@@ -30,11 +30,44 @@ const LEYENDA: [string, string][] = [
   ['border-marino bg-marino', 'Materia que habilita'],
 ]
 
+/** Botones para pasar de un plan publicado a otro: el vigente y los anteriores que siguen publicados. */
+function SelectorPlan({ planes, actual, alElegir }: { planes: PlanPublicado[]; actual: string; alElegir: (plan: PlanPublicado) => void }) {
+  return (
+    <div role="group" aria-label="Plan de estudios" className="mb-8 flex flex-wrap gap-2">
+      {planes.map((plan) => {
+        const activo = plan.codigo === actual
+        return (
+          <button
+            key={plan.codigo}
+            type="button"
+            aria-pressed={activo}
+            onClick={() => alElegir(plan)}
+            className={`rounded-tema border px-4 py-2 text-left transition-colors ${
+              activo ? 'border-primario bg-primario text-sobre-primario' : 'border-borde bg-tarjeta text-titulo hover:border-primario'
+            }`}
+          >
+            <span className="block font-bold">Plan {plan.codigo}</span>
+            <span className={`text-xs ${activo ? '' : 'text-texto-suave'}`}>{NOMBRE_ESTADO[plan.estado]}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** CU-02 Consultar malla curricular. Al elegir una materia se resaltan sus requisitos y lo que habilita. */
 export function MallaCurricular() {
-  const { data, isPending, isError, refetch } = useMalla()
+  const [parametros, setParametros] = useSearchParams()
+  const codigo = parametros.get('plan')
+  const { data, isPending, isError, refetch } = useMalla(codigo)
   const [elegida, setElegida] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
+
+  const cambiarPlan = (plan: PlanPublicado) => {
+    setElegida(null)
+    setBusqueda('')
+    setParametros(plan.estado === 'vigente' ? {} : { plan: plan.codigo }, { replace: true })
+  }
 
   // sigla -> materia y su semestre
   const indice = useMemo(() => {
@@ -51,15 +84,22 @@ export function MallaCurricular() {
   if (isError) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-16 text-center">
-        <MensajeError texto="No se pudo cargar la malla curricular." />
-        <Boton variante="borde" onClick={() => refetch()}>
-          Reintentar
-        </Boton>
+        <MensajeError texto={codigo ? `No se encontró el plan de estudios ${codigo}.` : 'No se pudo cargar la malla curricular.'} />
+        {codigo ? (
+          <Link to="/malla-curricular" className="font-semibold text-titulo underline underline-offset-4">
+            Ver el plan vigente
+          </Link>
+        ) : (
+          <Boton variante="borde" onClick={() => refetch()}>
+            Reintentar
+          </Boton>
+        )}
       </div>
     )
   }
 
-  const { plan, semestres } = data
+  const { plan, semestres, planes } = data
+  const vigente = planes.find((p) => p.estado === 'vigente')
   const seleccion = elegida ? indice.get(elegida) : undefined
   const buscado = normalizar(busqueda.trim())
 
@@ -98,7 +138,22 @@ export function MallaCurricular() {
       <TituloPagina
         titulo="Malla curricular"
         subtitulo="Elija una materia para ver qué necesita aprobar antes y qué materias habilita."
+        placa={plan ? { rotulo: `Plan ${plan.codigo}`, detalle: plan.estado === 'vigente' ? 'Plan vigente' : 'Plan anterior' } : undefined}
       />
+
+      {plan && planes.length > 1 && <SelectorPlan planes={planes} actual={plan.codigo} alElegir={cambiarPlan} />}
+
+      {plan && (plan.descripcion || plan.estado === 'anterior') && (
+        <div className={`mb-6 max-w-3xl ${plan.estado === 'anterior' ? 'rounded-tema border border-borde bg-superficie p-4' : ''}`}>
+          {plan.descripcion && <p className="text-texto">{plan.descripcion}</p>}
+          {plan.estado === 'anterior' && (
+            <p className={`text-sm text-texto-suave ${plan.descripcion ? 'mt-1' : ''}`}>
+              Es un plan anterior: sigue publicado para quienes lo cursan.
+              {vigente && ` El plan vigente es el ${vigente.codigo}.`}
+            </p>
+          )}
+        </div>
+      )}
 
       {plan && (
         <section aria-label="Datos del plan de estudios" className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
@@ -179,7 +234,7 @@ export function MallaCurricular() {
         </div>
 
         <p className="mt-6 hidden items-center gap-2 text-sm text-texto-suave lg:flex">
-          <IconoDeslizar width={18} height={18} aria-hidden="true" /> Deslice hacia los lados para ver los diez semestres.
+          <IconoDeslizar width={18} height={18} aria-hidden="true" /> Deslice hacia los lados para ver los {semestres.length} semestres.
         </p>
         <div className="mt-6 flex flex-col gap-8 lg:mt-2 lg:flex-row lg:gap-3 lg:overflow-x-auto lg:pb-4">
           {semestres.map((semestre) => {

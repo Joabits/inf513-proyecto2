@@ -87,6 +87,7 @@ function PlanEnCifras() {
 /** Página pública de información académica (CU-16). */
 export function PaginaInformacion() {
   const { data: informacion, isPending, isError, refetch } = useInformacion()
+  const { data: plan } = usePlanEstudios()
 
   if (isPending) return <EstadoCarga />
 
@@ -110,6 +111,7 @@ export function PaginaInformacion() {
       <TituloPagina
         titulo="Información Académica"
         subtitulo="El plan de estudios, la misión, la visión, el perfil profesional y el campo ocupacional de la Carrera."
+        placa={plan ? { rotulo: `Plan ${plan.codigo}`, detalle: `${plan.nivel} en ${plan.semestres} semestres` } : undefined}
       />
 
       <PlanEnCifras />

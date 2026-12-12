@@ -11,6 +11,8 @@ import { IconoSiguiente } from './Iconos'
 interface Props {
   titulo: string
   subtitulo?: string
+  /** Placa sobre la foto del encabezado cuando su dato sale de la BD (reemplaza la de FOTOS_ENCABEZADO) */
+  placa?: { rotulo: string; detalle?: string }
 }
 
 /**
@@ -41,12 +43,13 @@ export function TituloPagina(props: Props) {
  * debe ser lo primero de la página. La ruta de navegación sale del menú de la BD: Inicio › sección › página.
  * Si la página tiene foto (FOTOS_ENCABEZADO), va la foto al costado con su placa; si no, el ícono de la sección.
  */
-function EncabezadoPortal({ titulo, subtitulo }: Props) {
+function EncabezadoPortal({ titulo, subtitulo, placa }: Props) {
   const { pathname } = useLocation()
   const { data: menu } = useMenu()
   const seccion = menu?.publico.find((opcion) => opcion.hijos.some((hijo) => hijo.ruta === pathname))?.titulo
   const Icono = iconoDeRuta(pathname)
-  const foto = FOTOS_ENCABEZADO[pathname]
+  const encabezado = FOTOS_ENCABEZADO[pathname]
+  const foto = encabezado && placa ? { ...encabezado, ...placa } : encabezado
 
   const ruta = (
     <nav aria-label="Ruta de navegación">
