@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { IconoBajar, IconoDocumento, IconoFlecha, IconoVerificado } from '@/compartido/ui/Iconos'
+import { IconoBajar, IconoDocumento, IconoFlecha } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { enlaceDescarga } from '../api'
 import { MapaProcesos } from '../componentes/MapaProcesos'
@@ -113,20 +113,19 @@ export function SistemaGestion() {
           </div>
 
           {indice.length > 0 && (
-            <nav aria-labelledby="titulo-indice" className="self-start rounded-tema bg-marino-oscuro p-6 text-sobre-primario sm:p-7">
-              <IconoVerificado className="h-10 w-10" aria-hidden="true" />
-              <h2 id="titulo-indice" className="mt-4 text-xl font-bold">
+            <nav aria-labelledby="titulo-indice" className="self-start rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave sm:p-7">
+              <h2 id="titulo-indice" className="text-xl font-bold text-titulo">
                 En esta página
               </h2>
-              <ul className="mt-4 divide-y divide-sobre-primario/15">
+              <ul className="mt-3 divide-y divide-borde">
                 {indice.map(({ id, texto, detalle }) => (
                   <li key={id}>
                     <a href={`#${id}`} className="group flex items-center justify-between gap-4 py-3">
                       <span>
-                        <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">{texto}</span>
-                        <span className="text-sm text-sobre-primario/80">{detalle}</span>
+                        <span className="block font-semibold text-titulo group-hover:underline group-hover:underline-offset-4">{texto}</span>
+                        <span className="text-sm text-texto-suave">{detalle}</span>
                       </span>
-                      <IconoFlecha width={18} height={18} aria-hidden="true" className="shrink-0 rotate-90" />
+                      <IconoFlecha width={18} height={18} aria-hidden="true" className="shrink-0 rotate-90 text-acento" />
                     </a>
                   </li>
                 ))}

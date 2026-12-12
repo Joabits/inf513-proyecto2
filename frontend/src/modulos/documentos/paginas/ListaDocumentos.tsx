@@ -121,7 +121,8 @@ export function ListaDocumentos() {
           </div>
 
           {visibles.length > 0 ? (
-            <ul className="mt-4 grid gap-6 md:grid-cols-2">
+            // Dos columnas desde el celular, tres en la computadora y cuatro en pantallas anchas
+            <ul className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {visibles.map((doc) => (
                 <li key={doc.id}>
                   <TarjetaDocumento documento={doc} />

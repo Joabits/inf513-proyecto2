@@ -12,12 +12,15 @@ export function ListaGraduados() {
         subtitulo="Registro y consulta académica de los profesionales titulados de la carrera."
       />
 
-      <section aria-label="Cuenta de graduado" className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-tema bg-marino-oscuro p-5 text-sobre-primario sm:p-6">
+      <section
+        aria-label="Cuenta de graduado"
+        className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6"
+      >
         <div className="flex items-center gap-4">
-          <IconoGraduacion className="h-10 w-10 shrink-0" aria-hidden="true" />
+          <IconoGraduacion className="h-9 w-9 shrink-0 text-acento" aria-hidden="true" />
           <div>
-            <h2 className="text-lg font-bold">¿Es graduado de la Carrera?</h2>
-            <p className="text-sm text-sobre-primario/80">Solicite su cuenta para aparecer en el directorio y mantener sus datos al día.</p>
+            <h2 className="text-lg font-bold text-titulo">¿Es graduado de la Carrera?</h2>
+            <p className="text-sm text-texto-suave">Solicite su cuenta para aparecer en el directorio y mantener sus datos al día.</p>
           </div>
         </div>
         <Link

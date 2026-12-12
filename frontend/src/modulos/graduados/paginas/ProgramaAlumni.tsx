@@ -105,13 +105,13 @@ export function ProgramaAlumni() {
 
         <aside
           aria-labelledby="titulo-registro"
-          className={`self-start rounded-tema bg-marino-oscuro p-6 text-sobre-primario sm:p-7 ${data?.contenido ? '' : 'lg:col-span-2'}`}
+          className={`self-start rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave sm:p-7 ${data?.contenido ? '' : 'lg:col-span-2'}`}
         >
-          <IconoGraduacion className="h-10 w-10" aria-hidden="true" />
-          <h2 id="titulo-registro" className="mt-4 text-xl font-bold">
+          <IconoGraduacion className="h-9 w-9 text-acento" aria-hidden="true" />
+          <h2 id="titulo-registro" className="mt-3 text-xl font-bold text-titulo">
             Registro de graduados
           </h2>
-          <p className="mt-2 text-sobre-primario/85">
+          <p className="mt-2 text-texto">
             Con su cuenta de graduado aparece en el directorio y mantiene al día su situación laboral y profesional. La Carrera usa
             esa información solo en totales, para mejorar la formación.
           </p>
@@ -122,7 +122,7 @@ export function ProgramaAlumni() {
             >
               Solicitar mi cuenta
             </Link>
-            <Link to="/mi-cuenta/graduado" className="font-semibold underline underline-offset-4 hover:no-underline">
+            <Link to="/mi-cuenta/graduado" className="font-semibold text-titulo underline underline-offset-4 hover:text-acento">
               Ya tengo cuenta: actualizar mis datos
             </Link>
           </div>

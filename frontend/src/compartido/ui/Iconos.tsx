@@ -63,6 +63,7 @@ import {
   UserCog,
   Users,
   UserX,
+  Workflow,
   X,
 } from 'lucide-react'
 import { Building2, ClipboardCheck, ClipboardList, Coins, Cpu, Factory, HeartHandshake, Pause, Play } from 'lucide-react'
@@ -137,6 +138,8 @@ export const IconoObjetivo = icono(Target)
 export const IconoVision = icono(Eye)
 export const IconoCita = icono(Quote)
 export const IconoVerificado = icono(BadgeCheck)
+/** Procesos enlazados: la sección del sistema de gestión (SGOE), cuyo centro es el mapa de procesos */
+export const IconoProcesos = icono(Workflow)
 export const IconoResolucion = icono(ScrollText)
 export const IconoConstruccion = icono(Construction)
 export const IconoCorrecto = icono(CircleCheck)
