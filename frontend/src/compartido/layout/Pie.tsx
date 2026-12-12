@@ -4,7 +4,7 @@ import { NOMBRE_RED } from '@/compartido/configuracion/tipos'
 import { IconoRed } from '@/compartido/ui/IconoRed'
 import { enlaceTelefono, enlaceWhatsapp, formatoWhatsapp, useConfiguracion } from '@/compartido/configuracion/useConfiguracion'
 import { MarcaCarrera } from '@/compartido/marca/LogoCarrera'
-import { IconoCorreo, IconoHorario, IconoMensaje, IconoSiguiente, IconoTelefono, IconoUbicacion, IconoVer } from '@/compartido/ui/Iconos'
+import { IconoCorreo, IconoHorario, IconoMensaje, IconoSiguiente, IconoTelefono, IconoUbicacion } from '@/compartido/ui/Iconos'
 import { useContadorVisitas } from '@/compartido/visitas/useContadorVisitas'
 
 const ANIO = new Date().getFullYear()
@@ -23,21 +23,17 @@ function Dato({ icono, children }: { icono: ReactNode; children: ReactNode }) {
   )
 }
 
-/** Contador de visitas de la página actual (req. 7): va en el pie de todas las plantillas. */
-export function ContadorVisitas() {
-  const visitas = useContadorVisitas()
-
-  return (
-    <p aria-live="polite" className="inline-flex items-center gap-1.5">
-      <IconoVer width={14} height={14} aria-hidden="true" />
-      Visitas a esta página:{' '}
-      <strong className="text-sm text-titulo">{visitas === null ? '—' : visitas.toLocaleString('es-BO')}</strong>
-    </p>
-  )
+/**
+ * Registra la visita de cada página (req. 7) sin mostrar el número: el contador ya no se ve en el pie, pero las
+ * visitas siguen alimentando los gráficos de Estadísticas. Va en el pie de todas las plantillas.
+ */
+function RegistroVisitas() {
+  useContadorVisitas()
+  return null
 }
 
 /**
- * Pie del portal con el logo, el contacto, los enlaces y el contador de visitas.
+ * Pie del portal con el logo, el contacto y los enlaces.
  * Usa el mismo fondo que la página (claro u oscuro según el modo), sin líneas divisorias.
  * Los datos de contacto, las redes y los enlaces se editan en el panel (CU-28).
  */
@@ -130,14 +126,14 @@ export function Pie() {
 
       <div className="contenedor flex flex-col gap-2 pb-8 text-xs text-texto-suave sm:flex-row sm:items-center sm:justify-between">
         <p>© {ANIO} Carrera de Administración de Empresas · FCEE · UAGRM</p>
-        <ContadorVisitas />
+        <RegistroVisitas />
       </div>
     </footer>
   )
 }
 
 /**
- * Pie corto del panel y de la pantalla de ingreso: derechos y contador de visitas.
+ * Pie corto del panel y de la pantalla de ingreso: los derechos.
  * enContenedor: alinea el texto con la cabecera de ancho centrado (pantalla de ingreso).
  */
 export function PieSimple({ enContenedor = false }: { enContenedor?: boolean }) {
@@ -147,7 +143,7 @@ export function PieSimple({ enContenedor = false }: { enContenedor?: boolean }) 
         className={`flex flex-col gap-2 py-4 text-xs text-texto-suave sm:flex-row sm:items-center sm:justify-between ${enContenedor ? 'contenedor' : 'px-4 lg:px-8'}`}
       >
         <p>© {ANIO} Carrera de Administración de Empresas · FCEE · UAGRM</p>
-        <ContadorVisitas />
+        <RegistroVisitas />
       </div>
     </footer>
   )
