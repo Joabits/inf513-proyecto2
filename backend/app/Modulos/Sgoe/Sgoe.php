@@ -7,6 +7,7 @@ use App\Modulos\Documentos\Categoria;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 /** Textos de la página del SGOE: una sola fila. */
 class Sgoe extends Model
@@ -29,6 +30,12 @@ class Sgoe extends Model
     public function categoriaDocumentos(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'categoria_documentos_id');
+    }
+
+    /** Dirección de la foto del encabezado que subió la Carrera, o null (se muestra la predeterminada). */
+    public function urlFoto(): ?string
+    {
+        return $this->foto ? Storage::disk('public')->url($this->foto) : null;
     }
 
     /** Quién la editó por última vez. */

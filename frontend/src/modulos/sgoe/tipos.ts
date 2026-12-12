@@ -5,6 +5,10 @@ export interface ContenidoSgoe {
   politica: string
   acreditacion: string | null
   estructura_documental: string | null
+  /** Foto del encabezado que subió la Carrera, o null: se muestra la predeterminada */
+  foto: string | null
+  /** Qué se ve en esa foto (texto alternativo) */
+  foto_descripcion: string | null
   categoria_documentos: { id: number; nombre: string } | null
 }
 

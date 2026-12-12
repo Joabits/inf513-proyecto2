@@ -67,6 +67,8 @@ export const FOTOS_ENCABEZADO: Record<string, FotoEncabezado> = {
   '/eventos': { src: eventos, alt: 'Semana Facultativa por el 87.º aniversario de la FCEE' },
   '/galeria': { src: galeria, alt: 'Equipo de la Carrera de Administración de Empresas' },
   '/documentos': { src: documentos, alt: 'Entrega del certificado ISO 9001:2015 a la FCEE' },
+  // Predeterminada: la Carrera puede subir otra en Panel › Sistema de gestión (SGOE) › Foto
+  '/sgoe': { src: documentos, alt: 'Entrega del certificado ISO 9001:2015 a la FCEE' },
   '/contacto': {
     src: contacto,
     alt: 'Autoridades de la Facultad de Ciencias Económicas y Empresariales',

@@ -86,9 +86,16 @@ export function SistemaGestion() {
     },
   ].filter((e): e is { id: string; texto: string; detalle: string } => Boolean(e))
 
+  // La foto que subió la Carrera; sin ella (o si la página no cargó), la predeterminada de FOTOS_ENCABEZADO
+  const fotoEncabezado = isPending
+    ? { alt: '' }
+    : data?.contenido?.foto
+      ? { src: data.contenido.foto, alt: data.contenido.foto_descripcion ?? '' }
+      : undefined
+
   return (
     <div className="mx-auto max-w-6xl">
-      <TituloPagina titulo="Sistema de Gestión para Organizaciones Educativas" subtitulo="SGOE de la Carrera, basado en la norma NB/ISO 21001:2025." />
+      <TituloPagina titulo="Sistema de Gestión para Organizaciones Educativas" subtitulo="SGOE de la Carrera, basado en la norma NB/ISO 21001:2025." foto={fotoEncabezado} />
 
       {isPending && <EstadoCarga />}
 

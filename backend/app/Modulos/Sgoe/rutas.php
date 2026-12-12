@@ -11,4 +11,7 @@ Route::middleware(['auth:sanctum', 'permiso:institucional.editar'])->prefix('ges
     Route::put('/contenido', [SgoeController::class, 'actualizarContenido']);
     Route::put('/compromisos', [SgoeController::class, 'guardarCompromisos']);
     Route::put('/procesos', [SgoeController::class, 'guardarProcesos']);
+    // Foto del encabezado de la página: subirla o volver a la predeterminada
+    Route::post('/foto', [SgoeController::class, 'subirFoto']);
+    Route::delete('/foto', [SgoeController::class, 'quitarFoto']);
 });

@@ -11,6 +11,16 @@ export const guardarCompromisos = (datos: DatosCompromisos) => cliente.put<Infor
 
 export const guardarProcesos = (datos: DatosProcesos) => cliente.put<InformacionSgoe>('/gestion/sgoe/procesos', datos).then((r) => r.data)
 
+/** Foto del encabezado de la página: reemplaza la anterior. Quitarla vuelve a la predeterminada. */
+export const subirFotoSgoe = ({ archivo, descripcion }: { archivo: File; descripcion: string }) => {
+  const datos = new FormData()
+  datos.append('foto', archivo)
+  datos.append('foto_descripcion', descripcion)
+  return cliente.post<InformacionSgoe>('/gestion/sgoe/foto', datos).then((r) => r.data)
+}
+
+export const quitarFotoSgoe = () => cliente.delete<InformacionSgoe>('/gestion/sgoe/foto').then((r) => r.data)
+
 export const obtenerCategoriasDocumentos = () =>
   cliente.get<{ data: CategoriaDocumentos[] }>('/gestion/sgoe/categorias').then((r) => r.data.data)
 

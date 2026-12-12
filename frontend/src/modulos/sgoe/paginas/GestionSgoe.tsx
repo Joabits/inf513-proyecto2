@@ -6,6 +6,7 @@ import { IconoExterno } from '@/compartido/ui/Iconos'
 import { Pestanas } from '@/compartido/ui/Pestanas'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormCompromisos } from '../componentes/FormCompromisos'
+import { FormFotoSgoe } from '../componentes/FormFotoSgoe'
 import { FormProcesos } from '../componentes/FormProcesos'
 import { FormTextosSgoe } from '../componentes/FormTextosSgoe'
 import { useSgoe } from '../useSgoe'
@@ -14,6 +15,7 @@ const SECCIONES = [
   { id: 'textos', titulo: 'Textos' },
   { id: 'politica', titulo: 'Compromisos' },
   { id: 'mapa', titulo: 'Mapa de procesos' },
+  { id: 'foto', titulo: 'Foto' },
 ]
 
 /** Panel › Sistema de gestión (SGOE): lo edita quien edita la información institucional. */
@@ -29,7 +31,7 @@ export function GestionSgoe() {
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina
           titulo="Sistema de gestión (SGOE)"
-          subtitulo="Página del Sistema de Gestión para Organizaciones Educativas: política, compromisos y mapa de procesos."
+          subtitulo="Página del Sistema de Gestión para Organizaciones Educativas: política, compromisos, mapa de procesos y foto del encabezado."
         />
         <Link
           to="/sgoe"
@@ -88,6 +90,13 @@ export function GestionSgoe() {
               </fieldset>
             ) : (
               <p className="text-texto-suave">Primero guarde los textos de la página; después, el mapa de procesos.</p>
+            )}
+          </div>
+          <div role="tabpanel" id="panel-foto" aria-labelledby="pestana-foto" hidden={activa !== 'foto'} className="pt-6">
+            {data.contenido ? (
+              <FormFotoSgoe contenido={data.contenido} editable={editable} />
+            ) : (
+              <p className="text-texto-suave">Primero guarde los textos de la página; después, la foto.</p>
             )}
           </div>
         </>

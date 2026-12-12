@@ -13,6 +13,8 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
 use Database\Seeders\SgoeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Sistema de Gestión para Organizaciones Educativas (SGOE): la página pública y su edición. */
@@ -182,5 +184,60 @@ class SgoeTest extends TestCase
         $this->actingAs($this->cuenta(Rol::EDITOR_INSTITUCIONAL))->getJson('/api/gestion/sgoe/categorias')
             ->assertOk()
             ->assertJsonFragment(['nombre' => SgoeSeeder::CATEGORIA]);
+    }
+
+    private function subirFoto(User $quien, UploadedFile $foto, string $descripcion = 'Docentes de la Carrera en la auditoría interna')
+    {
+        return $this->actingAs($quien)->post('/api/gestion/sgoe/foto', ['foto' => $foto, 'foto_descripcion' => $descripcion], ['Accept' => 'application/json']);
+    }
+
+    public function test_la_carrera_pone_la_foto_del_encabezado_y_puede_volver_a_la_predeterminada(): void
+    {
+        Storage::fake('public');
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+        $this->getJson('/api/sgoe')->assertJsonPath('contenido.foto', null);
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('auditoria.jpg', 1200, 750))->assertOk()
+            ->assertJsonPath('contenido.foto_descripcion', 'Docentes de la Carrera en la auditoría interna');
+        $primera = Sgoe::first()->foto;
+        Storage::disk('public')->assertExists($primera);
+        $this->getJson('/api/sgoe')->assertJsonPath('contenido.foto', Storage::disk('public')->url($primera));
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('otra.png', 1000, 600))->assertOk();
+        Storage::disk('public')->assertMissing($primera);
+        $segunda = Sgoe::first()->foto;
+
+        $this->actingAs($editor)->deleteJson('/api/gestion/sgoe/foto')->assertOk()->assertJsonPath('contenido.foto', null)->assertJsonPath('contenido.foto_descripcion', null);
+        Storage::disk('public')->assertMissing($segunda);
+        $this->assertDatabaseHas('bitacora', ['recurso' => 'SGOE: foto del encabezado', 'detalle' => 'Vuelve a la foto predeterminada']);
+    }
+
+    public function test_la_foto_del_encabezado_es_grande_y_lleva_descripcion(): void
+    {
+        Storage::fake('public');
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('chica.jpg', 800, 500))->assertJsonValidationErrors(['foto' => '960 × 600']);
+        $this->subirFoto($editor, UploadedFile::fake()->create('plan.pdf', 50, 'application/pdf'))->assertJsonValidationErrors('foto');
+        $this->subirFoto($editor, UploadedFile::fake()->image('ok.jpg', 1200, 750), '  ')->assertJsonValidationErrors('foto_descripcion');
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_solo_quien_edita_lo_institucional_cambia_la_foto(): void
+    {
+        Storage::fake('public');
+
+        $this->subirFoto($this->cuenta(Rol::EDITOR_COMUNICACION), UploadedFile::fake()->image('a.jpg', 1200, 750))->assertForbidden();
+        $this->actingAs($this->cuenta(Rol::EDITOR_COMUNICACION))->deleteJson('/api/gestion/sgoe/foto')->assertForbidden();
+    }
+
+    public function test_sin_los_textos_guardados_no_se_sube_la_foto(): void
+    {
+        Storage::fake('public');
+        Sgoe::query()->delete();
+
+        $this->subirFoto($this->cuenta(Rol::EDITOR_INSTITUCIONAL), UploadedFile::fake()->image('a.jpg', 1200, 750))
+            ->assertJsonValidationErrors(['foto' => 'Primero guarde los textos']);
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }
