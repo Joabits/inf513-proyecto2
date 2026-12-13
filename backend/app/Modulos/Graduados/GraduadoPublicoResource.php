@@ -23,7 +23,7 @@ class GraduadoPublicoResource extends JsonResource
             'gestion_egreso' => $this->gestion_egreso,
             'modalidad' => $this->modalidad,
             'titulo_tema' => $this->titulo_tema,
-            // Solo si el graduado la subió: publicarla es decisión suya
+            // Si tiene: la sube el propio graduado desde Mis datos o la Carrera desde el panel
             'foto' => $this->urlFoto(),
         ];
     }

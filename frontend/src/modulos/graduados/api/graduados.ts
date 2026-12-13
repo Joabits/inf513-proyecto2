@@ -1,6 +1,6 @@
-import { cliente, RUTA_BASE } from '@/compartido/api/cliente'
+import { cliente } from '@/compartido/api/cliente'
 import type { Graduado, GraduadoPublico, IndicadoresSeguimiento, ProgramaAlumni } from '../tipos'
-import type { GraduadoFormValores, MisDatosValores } from '../esquema/graduadoSchema'
+import type { GraduadoPanelValores, MisDatosValores } from '../esquema/graduadoSchema'
 import type { DatosPrograma, DatosServiciosAlumni } from '../esquema/programaSchema'
 import type { SolicitudCuentaValores } from '../esquema/solicitudCuentaSchema'
 
@@ -9,13 +9,24 @@ export async function getGraduadosPublicos(): Promise<GraduadoPublico[]> {
   return data.data
 }
 
-/** Exporta lo mismo que se ve en el panel: con la búsqueda escrita, solo esos graduados. */
-export function exportarGraduados(buscar = ''): string {
-  const consulta = buscar.trim() ? `?buscar=${encodeURIComponent(buscar.trim())}` : ''
-  return `${RUTA_BASE}/api/gestion/graduados/exportar${consulta}`
+/**
+ * Exporta lo mismo que se ve en el panel con la búsqueda escrita: solo esos graduados, o todos sin búsqueda.
+ * Se descarga con la sesión del usuario y se guarda con el nombre que propone el servidor.
+ */
+export async function exportarGraduados(buscar = '') {
+  const params = buscar.trim() ? { buscar: buscar.trim() } : undefined
+  const respuesta = await cliente.get<Blob>('/gestion/graduados/exportar', { params, responseType: 'blob' })
+  const nombre = /filename="?([^";]+)"?/.exec(respuesta.headers['content-disposition'] ?? '')?.[1] ?? 'graduados.csv'
+
+  const url = URL.createObjectURL(respuesta.data)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = nombre
+  enlace.click()
+  URL.revokeObjectURL(url)
 }
 
-/** CU-10: los datos del propio graduado (rol Usuario); null si todavía no los registró. */
+/** CU-10: los datos del propio graduado (rol Graduado); null si todavía no los registró. */
 export async function getMiGraduado(): Promise<Graduado | null> {
   const { data } = await cliente.get<{ data: Graduado | null }>('/mi-cuenta/graduado')
   return data.data
@@ -41,7 +52,7 @@ export async function guardarMiGraduado({ participa, ...datos }: MisDatosValores
   return data.data
 }
 
-/** Foto para el Directorio de Graduados: la sube el propio graduado (reemplaza la anterior). */
+/** Foto para el Directorio de Graduados: la sube el propio graduado desde Mis datos (reemplaza la anterior). */
 export async function subirMiFoto(archivo: File): Promise<Graduado> {
   const datos = new FormData()
   datos.append('foto', archivo)
@@ -54,20 +65,7 @@ export async function quitarMiFoto(): Promise<Graduado> {
   return data.data
 }
 
-/** CU-18: la Carrera sube o cambia la foto de un graduado. */
-export async function subirFotoGraduado(id: number, archivo: File): Promise<Graduado> {
-  const datos = new FormData()
-  datos.append('foto', archivo)
-  const { data } = await cliente.post<{ data: Graduado }>(`/gestion/graduados/${id}/foto`, datos)
-  return data.data
-}
-
-/** CU-18: si el graduado olvidó su contraseña, la Carrera le asigna una nueva (sus sesiones abiertas se cierran). */
-export async function cambiarClaveGraduado(id: number, datos: { password: string; password_confirmation: string }): Promise<void> {
-  await cliente.put(`/gestion/graduados/${id}/clave`, datos)
-}
-
-/** CU-18: la Carrera quita del directorio una foto que no corresponde. */
+/** CU-18: la Carrera quita del directorio una foto que no corresponde, desde la lista. */
 export async function quitarFotoGraduado(id: number): Promise<Graduado> {
   const { data } = await cliente.delete<{ data: Graduado }>(`/gestion/graduados/${id}/foto`)
   return data.data
@@ -78,16 +76,49 @@ export async function getGraduados(): Promise<Graduado[]> {
   return data.data
 }
 
-export async function crearGraduado(datos: GraduadoFormValores): Promise<Graduado> {
+const CAMPOS_ACADEMICOS = ['nombre_completo', 'ci', 'correo', 'telefono', 'gestion_ingreso', 'gestion_egreso', 'modalidad', 'titulo_tema'] as const
+
+const siNo = (valor: boolean) => (valor ? '1' : '0')
+
+/**
+ * CU-18: lo que envía el formulario del panel, como multipart (va con la foto). Los datos como texto ('' es vacío),
+ * los interruptores como '1'/'0', la contraseña solo si se crea la cuenta o se cambia la contraseña, y la foto solo
+ * si se eligió una. «quitar_foto» y «cambiar_clave» existen solo al editar. Nunca se envía null.
+ */
+export function aFormData(valores: GraduadoPanelValores, opciones: { foto: File | null; quitarFoto: boolean; esEdicion: boolean }) {
+  const { foto, quitarFoto, esEdicion } = opciones
+  const datos = new FormData()
+  for (const campo of CAMPOS_ACADEMICOS) datos.append(campo, valores[campo] ?? '')
+
+  const crearCuenta = valores.crear_cuenta
+  const cambiarClave = esEdicion && valores.cambiar_clave
+  datos.append('crear_cuenta', siNo(crearCuenta))
+  if (esEdicion) {
+    datos.append('cambiar_clave', siNo(cambiarClave))
+    datos.append('quitar_foto', siNo(quitarFoto && !foto))
+  }
+  if (crearCuenta || cambiarClave) {
+    datos.append('password', valores.password)
+    datos.append('password_confirmation', valores.password_confirmation)
+  }
+  if (foto) datos.append('foto', foto)
+  return datos
+}
+
+/** CU-18: registra un graduado; la foto y la cuenta para ingresar son opcionales (todo en un solo envío). */
+export async function crearGraduado(datos: FormData): Promise<Graduado> {
   const { data } = await cliente.post<{ data: Graduado }>('/gestion/graduados', datos)
   return data.data
 }
 
-export async function actualizarGraduado(id: number, datos: GraduadoFormValores): Promise<Graduado> {
-  const { data } = await cliente.put<{ data: Graduado }>(`/gestion/graduados/${id}`, datos)
+/** Va por POST con _method=PUT porque PHP no lee archivos enviados en un PUT. */
+export async function actualizarGraduado(id: number, datos: FormData): Promise<Graduado> {
+  datos.append('_method', 'PUT')
+  const { data } = await cliente.post<{ data: Graduado }>(`/gestion/graduados/${id}`, datos)
   return data.data
 }
 
+/** Elimina al graduado y, si tiene, su cuenta de graduado para ingresar al portal. */
 export async function eliminarGraduado(id: number): Promise<void> {
   await cliente.delete(`/gestion/graduados/${id}`)
 }

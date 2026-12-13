@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  *   php artisan usuarios:crear-director
  *
  * Con las demás cuentas el Director sigue desde el panel (Usuarios, CU-26).
- * Si el correo ya existe, pregunta antes de convertir esa cuenta en Director.
+ * Si el correo ya existe, pregunta antes de convertir esa cuenta en Director (nunca la de un graduado).
  */
 class CrearDirectorCommand extends Command
 {
@@ -46,7 +46,7 @@ class CrearDirectorCommand extends Command
         $validacion = Validator::make(
             $datos,
             [
-                'nombre' => ['required', 'string', 'min:3', 'max:120'],
+                'nombre' => ['required', 'string', 'min:3', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255'],
                 'password' => ['required', 'string', 'max:255', 'confirmed', ...CambiarClaveRequest::reglasClave()],
             ],
@@ -64,6 +64,14 @@ class CrearDirectorCommand extends Command
 
         $cuenta = ['name' => $datos['nombre'], 'password' => $datos['password'], 'rol_id' => $rolDirector, 'activo' => true];
         $existente = User::where('email', $datos['email'])->first();
+
+        if ($existente?->rol?->slug === Rol::USUARIO) {
+            // Como en Usuarios (GuardarUsuarioRequest): una cuenta de graduado no pasa al personal; seguiría enlazada a
+            // su registro de graduado
+            $this->error('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Use otro correo.');
+
+            return self::FAILURE;
+        }
 
         if ($existente === null) {
             // Los triggers de PostgreSQL registran la cuenta nueva en la bitácora

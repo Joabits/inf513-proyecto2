@@ -3,11 +3,11 @@ import { useForm } from 'react-hook-form'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { Campo } from '@/compartido/ui/Campo'
+import { EntradaClave } from '@/compartido/ui/EntradaClave'
 import { IconoListo } from '@/compartido/ui/Iconos'
 import type { Usuario } from '../tipos'
 import { useCambiarClave } from '../useUsuarios'
 import { esquemaClave, MINIMO_CLAVE, type DatosClave } from '../usuarios.esquema'
-import { EntradaClave } from './EntradaClave'
 
 /** El Director asigna una contraseña nueva. Si es otra persona, sus sesiones abiertas se cierran. */
 export function FormClave({ usuario, alTerminar }: { usuario: Usuario; alTerminar: () => void }) {

@@ -3,6 +3,7 @@
 namespace App\Modulos\Bitacora;
 
 use App\Compartido\Servicios\Bitacora;
+use App\Compartido\Servicios\Csv;
 use App\Http\Controllers\Controller;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -44,7 +45,8 @@ class BitacoraController extends Controller
             fputcsv($salida, self::COLUMNAS_CSV);
 
             foreach ($registros as $r) {
-                fputcsv($salida, array_map([self::class, 'celda'], [
+                // Usuario, detalle o navegador pueden venir de afuera (un ingreso fallido, una solicitud): sin fórmulas
+                fputcsv($salida, Csv::fila([
                     (string) $r->id,
                     $r->created_at?->format('Y-m-d'),
                     $r->created_at?->format('H:i:s'),
@@ -62,19 +64,6 @@ class BitacoraController extends Controller
 
             fclose($salida);
         }, 'bitacora_'.now()->format('Y-m-d_His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    /**
-     * Una celda que empieza con = + - @ la ejecutaría Excel como fórmula (inyección CSV):
-     * se antepone un apóstrofo para que quede como texto.
-     */
-    private static function celda(?string $valor): ?string
-    {
-        if ($valor !== null && $valor !== '' && in_array($valor[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'".$valor;
-        }
-
-        return $valor;
     }
 
     private function describir(array $filtros): string

@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { IconoImagen } from '@/compartido/ui/Iconos'
 import { Interruptor } from '@/compartido/ui/Interruptor'
@@ -33,7 +34,7 @@ export function FormPersona(props: { persona?: Persona; grupoInicial?: Grupo; al
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosPersona>({
     resolver: zodResolver(esquemaPersona),
     defaultValues: {
@@ -46,6 +47,8 @@ export function FormPersona(props: { persona?: Persona; grupoInicial?: Grupo; al
   })
 
   const nombre = useWatch({ control, name: 'nombre' })
+  // La foto elegida o quitada vive fuera de react-hook-form: también cuenta como cambio
+  useCambiosSinGuardar(isDirty || !!foto || quitarFoto)
 
   // La vista previa es un recurso del navegador: se libera al cambiarla o al salir
   useEffect(() => () => {

@@ -5,7 +5,7 @@ import { useMiGraduado } from '../hooks/useGraduados'
 import { pendienteDe } from '../seguimiento'
 
 /**
- * Aviso en la portada del panel para el graduado (rol Usuario): sus datos faltan o su seguimiento tiene más de un año.
+ * Aviso en la portada del panel para el graduado (rol Graduado): sus datos faltan o su seguimiento tiene más de un año.
  * Para el personal no aparece ni consulta nada.
  */
 export function AvisoSeguimiento() {

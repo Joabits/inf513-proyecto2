@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { actualizarEvento, crearEvento, eliminarEvento, getEvento, getEventos } from '../api/eventos'
+import { actualizarEvento, cambiarPublicacionEvento, crearEvento, eliminarEvento, getEvento, getEventos } from '../api/eventos'
 import type { EventoEntrada } from '../tipos'
 
 export function useEventos(soloPublicados?: boolean) {
@@ -58,5 +58,15 @@ export function useEliminarEvento() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['eventos'] })
     },
+  })
+}
+
+/** Publica u oculta desde la lista. Termina cuando la lista ya se actualizó, para que el interruptor no parpadee. */
+export function useCambiarPublicacionEvento() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, publicado }: { id: number; publicado: boolean }) => cambiarPublicacionEvento(id, publicado),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['eventos'] }),
   })
 }

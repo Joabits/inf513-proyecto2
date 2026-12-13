@@ -140,7 +140,7 @@ class UsuariosTest extends TestCase
         $this->director(); // hay otro Director: el bloqueo es por ser su propia cuenta
 
         $this->actingAs($director)
-            ->putJson(self::URL."/{$director->id}", ['nombre' => $director->name, 'email' => $director->email, 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->putJson(self::URL."/{$director->id}", ['nombre' => $director->name, 'email' => $director->email, 'rol_id' => $this->rol(Rol::EDITOR_COMUNICACION)])
             ->assertUnprocessable()
             ->assertJsonPath('errors.rol_id.0', 'No puede cambiar su propio rol.');
 
@@ -171,7 +171,7 @@ class UsuariosTest extends TestCase
             ->assertJsonPath('errors.activo.0', 'Es el único Director de Carrera activo: no se puede desactivar.');
 
         $this->actingAs($otro)
-            ->putJson(self::URL."/{$unico->id}", ['nombre' => $unico->name, 'email' => $unico->email, 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->putJson(self::URL."/{$unico->id}", ['nombre' => $unico->name, 'email' => $unico->email, 'rol_id' => $this->rol(Rol::EDITOR_COMUNICACION)])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('rol_id');
 
@@ -225,5 +225,52 @@ class UsuariosTest extends TestCase
 
         $this->assertModelMissing($editor);
         $this->assertDatabaseHas('bitacora', ['tipo' => 'auditoria', 'accion' => 'eliminar_usuario', 'recurso' => "Usuario #{$editor->id}"]);
+    }
+
+    public function test_las_cuentas_de_graduados_no_se_crean_ni_se_cambian_aqui(): void
+    {
+        $director = $this->director();
+        $graduado = $this->cuenta(Rol::USUARIO, ['email' => 'egresada@gmail.com']);
+        $editor = $this->cuenta(Rol::EDITOR_COMUNICACION);
+
+        // Crear una cuenta de graduado: se hace desde Graduados
+        $this->actingAs($director)->postJson(self::URL, [
+            'nombre' => 'Lucía Rojas Arteaga',
+            'email' => 'lucia.rojas@gmail.com',
+            'rol_id' => $this->rol(Rol::USUARIO),
+            'password' => 'Graduada2026',
+            'password_confirmation' => 'Graduada2026',
+        ])->assertUnprocessable()->assertJsonPath('errors.rol_id.0', 'Las cuentas de graduados se crean desde Graduados, junto con sus datos.');
+        $this->assertDatabaseMissing('users', ['email' => 'lucia.rojas@gmail.com']);
+
+        // Una cuenta del personal no pasa a graduado, ni una de graduado al personal
+        $this->actingAs($director)
+            ->putJson(self::URL."/{$editor->id}", ['nombre' => $editor->name, 'email' => $editor->email, 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->assertUnprocessable()->assertJsonValidationErrors('rol_id');
+        $this->actingAs($director)
+            ->putJson(self::URL."/{$graduado->id}", ['nombre' => $graduado->name, 'email' => $graduado->email, 'rol_id' => $this->rol(Rol::DIRECTOR)])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.rol_id.0', 'Es la cuenta de un graduado: no puede pasar al personal. Cree una cuenta nueva para esa persona.');
+        $this->assertSame(Rol::USUARIO, $graduado->fresh()->rol->slug);
+
+        // Sí se corrige el nombre o el correo de un graduado, sin cambiarle el rol
+        $this->actingAs($director)
+            ->putJson(self::URL."/{$graduado->id}", ['nombre' => 'Egresada Corregida', 'email' => $graduado->email, 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->assertOk();
+    }
+
+    public function test_el_nombre_admite_el_largo_del_nombre_de_un_graduado(): void
+    {
+        // La cuenta de un graduado lleva su nombre completo (hasta 255): el Director tiene que poder guardarla
+        $director = $this->director();
+        $largo = str_repeat('Nombre Largo ', 15).'Final'; // 200 caracteres
+        $graduado = $this->cuenta(Rol::USUARIO, ['name' => $largo]);
+
+        $this->actingAs($director)
+            ->putJson(self::URL."/{$graduado->id}", ['nombre' => $largo, 'email' => 'otra@gmail.com', 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->assertOk();
+        $this->actingAs($director)
+            ->putJson(self::URL."/{$graduado->id}", ['nombre' => str_repeat('a', 256), 'email' => 'otra@gmail.com', 'rol_id' => $this->rol(Rol::USUARIO)])
+            ->assertUnprocessable()->assertJsonValidationErrors('nombre');
     }
 }

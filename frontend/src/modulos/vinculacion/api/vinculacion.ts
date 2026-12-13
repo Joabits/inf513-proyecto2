@@ -38,3 +38,9 @@ export async function actualizarContenido(datos: { presentacion: string }): Prom
   const { data } = await cliente.put<ContenidoVinculacion>('/vinculacion/contenido', datos)
   return data
 }
+
+/** Publica u oculta la vinculación sin abrir el formulario. */
+export async function cambiarPublicacionVinculacion(id: number, publicado: boolean): Promise<Vinculacion> {
+  const { data } = await cliente.patch<{ data: Vinculacion }>(`/vinculaciones/${id}/publicacion`, { publicado })
+  return data.data
+}

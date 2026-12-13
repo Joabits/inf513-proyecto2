@@ -5,8 +5,8 @@ namespace App\Modulos\Graduados;
 use Illuminate\Validation\Rule;
 
 /**
- * CU-10: los mismos datos y mensajes que carga el personal. El CI no puede repetir el de otro graduado,
- * pero sí el propio al actualizar.
+ * CU-10: los mismos datos, reglas y mensajes que carga el personal (sin la foto ni la cuenta, que aquí no se tocan).
+ * El CI no puede repetir el de otro graduado, pero sí el propio al actualizar.
  *
  * Además, el seguimiento a titulados (Programa ALUMNI CAE): solo si marca que participa se validan y guardan sus
  * respuestas; si no, Seguimiento::preparar las borra. Sin la casilla (clientes anteriores) no se toca el seguimiento.
@@ -17,6 +17,9 @@ class MiGraduadoRequest extends Request
 
     protected function prepareForValidation(): void
     {
+        // Correo en minúsculas, nombre sin espacios de más y gestiones con formato, igual que en el panel
+        parent::prepareForValidation();
+
         $limpio = [];
         foreach (['empresa', 'cargo', 'ciudad', 'formacion_continua'] as $campo) {
             if (is_string($this->input($campo))) {

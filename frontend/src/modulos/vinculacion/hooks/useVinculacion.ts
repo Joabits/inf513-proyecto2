@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   actualizarContenido,
   actualizarVinculacion,
+  cambiarPublicacionVinculacion,
   crearVinculacion,
   eliminarVinculacion,
   getContenido,
@@ -65,5 +66,15 @@ export function useActualizarContenido() {
   return useMutation({
     mutationFn: actualizarContenido,
     onSuccess: (contenido) => queryClient.setQueryData(CLAVE_CONTENIDO, contenido),
+  })
+}
+
+/** Publica u oculta desde la lista. Termina cuando la lista ya se actualizó, para que el interruptor no parpadee. */
+export function useCambiarPublicacionVinculacion() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, publicado }: { id: number; publicado: boolean }) => cambiarPublicacionVinculacion(id, publicado),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE_VINCULACIONES }),
   })
 }

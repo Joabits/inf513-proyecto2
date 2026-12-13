@@ -20,3 +20,7 @@ export const eliminarPersona = (id: number) => cliente.delete(`${GESTION}/${id}`
 
 export const ordenarPersonas = (grupo: Grupo, ids: number[]) =>
   cliente.put<{ data: Persona[] }>(`${GESTION}/orden`, { grupo, ids }).then((r) => r.data.data)
+
+/** Muestra u oculta a la persona en el portal sin abrir el formulario. */
+export const cambiarVisibilidad = (id: number, visible: boolean) =>
+  cliente.patch<{ data: Persona }>(`${GESTION}/${id}/visibilidad`, { visible }).then((r) => r.data.data)

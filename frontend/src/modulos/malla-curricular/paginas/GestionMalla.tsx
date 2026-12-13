@@ -6,6 +6,7 @@ import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoEditar, IconoEliminar, IconoExterno } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { cambiarEstadoPlan, eliminarPlan } from '../api'
 import { EstadoPlan } from '../componentes/EstadoPlan'
@@ -101,8 +102,8 @@ export function GestionMalla() {
           >
             Ver la página <IconoExterno width={16} height={16} />
           </Link>
-          {editable && planes && !creando && (
-            <Boton type="button" onClick={() => setCreando(true)} className="flex items-center gap-2 text-sm">
+          {editable && planes && (
+            <Boton type="button" aria-haspopup="dialog" onClick={() => setCreando(true)} className="flex items-center gap-2 text-sm">
               <IconoAgregar width={16} height={16} /> Nuevo plan
             </Boton>
           )}
@@ -122,8 +123,17 @@ export function GestionMalla() {
 
       {planes && (
         <>
-          {creando && <NuevoPlan planes={planes} alCancelar={() => setCreando(false)} />}
-          {planes.length === 0 && !creando && <p className="py-10 text-center text-texto-suave">Todavía no hay planes de estudio.</p>}
+          {creando && (
+            <Modal
+              titulo="Nuevo plan de estudios"
+              descripcion="Se crea como borrador: no se ve en la página hasta que lo publique."
+              ancho="md"
+              alCerrar={() => setCreando(false)}
+            >
+              <NuevoPlan planes={planes} alCancelar={() => setCreando(false)} />
+            </Modal>
+          )}
+          {planes.length === 0 && <p className="py-10 text-center text-texto-suave">Todavía no hay planes de estudio.</p>}
           <ul className="space-y-4">
             {planes.map((plan) => (
               <FilaPlan key={plan.id} plan={plan} editable={editable} />

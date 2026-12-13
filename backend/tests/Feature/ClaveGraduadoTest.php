@@ -29,13 +29,13 @@ class ClaveGraduadoTest extends TestCase
         return User::factory()->create(['rol_id' => Rol::where('slug', $rol)->value('id')]);
     }
 
-    private function graduado(?User $cuenta): Graduado
+    private function graduado(?User $cuenta, bool $pendiente = false): Graduado
     {
         $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
 
         return Graduado::create([
             'nombre_completo' => 'Rosa Vaca', 'ci' => (string) fake()->unique()->numberBetween(1000000, 9999999), 'gestion_ingreso' => 'I-2017', 'gestion_egreso' => 'II-2022',
-            'modalidad' => 'Proyecto de Grado', 'cuenta_id' => $cuenta?->id, 'user_id' => $editor->id,
+            'modalidad' => 'Proyecto de Grado', 'cuenta_id' => $cuenta?->id, 'user_id' => $editor->id, 'solicitud_pendiente' => $pendiente,
         ]);
     }
 
@@ -72,7 +72,7 @@ class ClaveGraduadoTest extends TestCase
         $claveDirector = $director->password;
 
         $this->cambiar($editor, $this->graduado($director))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'no tiene una cuenta de graduado']);
-        $this->cambiar($editor, $this->graduado(null))->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->cambiar($editor, $this->graduado(null))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Créela desde Editar']);
 
         $this->assertSame($claveDirector, $director->fresh()->password);
     }
@@ -84,5 +84,17 @@ class ClaveGraduadoTest extends TestCase
 
         $this->cambiar($editor, $graduado, ['password' => 'corta1', 'password_confirmation' => 'corta1'])->assertJsonValidationErrors('password');
         $this->cambiar($editor, $graduado, ['password' => 'Nueva2026x', 'password_confirmation' => 'Otra2026x'])->assertJsonValidationErrors('password');
+    }
+
+    public function test_no_asigna_contrasena_a_una_solicitud_pendiente(): void
+    {
+        $cuenta = $this->cuenta(Rol::USUARIO);
+        $cuenta->update(['activo' => false]);
+        $clave = $cuenta->password;
+
+        $this->cambiar($this->cuenta(Rol::EDITOR_INSTITUCIONAL), $this->graduado($cuenta, pendiente: true))
+            ->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Apruebe primero su solicitud de cuenta.']);
+
+        $this->assertSame($clave, $cuenta->fresh()->password);
     }
 }

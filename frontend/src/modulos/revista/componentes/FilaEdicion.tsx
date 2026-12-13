@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoDocumento, IconoEditar, IconoEliminar, IconoExterno, IconoRevista } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { urlEdicionPanel } from '../api'
 import { formatoTamano } from '../formato'
 import type { Edicion } from '../tipos'
@@ -13,16 +14,14 @@ import { ListaArticulos } from './ListaArticulos'
 const ACCION =
   'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie aria-expanded:bg-superficie'
 
-type Panel = 'editar' | 'articulos' | null
-
-/** Una edición con sus acciones. Editar y los artículos se abren dentro de la misma tarjeta. */
+/** Una edición con sus acciones. Editar se abre en una ventana; los artículos, dentro de la misma tarjeta. */
 export function FilaEdicion({ edicion }: { edicion: Edicion }) {
-  const [panel, setPanel] = useState<Panel>(null)
+  const [verArticulos, setVerArticulos] = useState(false)
+  const [editando, setEditando] = useState(false)
   const eliminar = useEliminarEdicion()
   const puedeEditar = usePermiso('revista.editar')
   const puedeEliminar = usePermiso('revista.eliminar')
   const idPanel = `panel-edicion-${edicion.id}`
-  const alternar = (nuevo: Panel) => setPanel((actual) => (actual === nuevo ? null : nuevo))
 
   return (
     <li className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave">
@@ -47,11 +46,11 @@ export function FilaEdicion({ edicion }: { edicion: Edicion }) {
           </p>
 
           <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
-            <button type="button" className={ACCION} aria-expanded={panel === 'articulos'} aria-controls={idPanel} onClick={() => alternar('articulos')}>
+            <button type="button" className={ACCION} aria-expanded={verArticulos} aria-controls={idPanel} onClick={() => setVerArticulos(!verArticulos)}>
               <IconoDocumento width={16} height={16} /> Artículos ({edicion.articulos.length})
             </button>
             {puedeEditar && (
-              <button type="button" className={ACCION} aria-expanded={panel === 'editar'} aria-controls={idPanel} onClick={() => alternar('editar')}>
+              <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setEditando(true)}>
                 <IconoEditar width={16} height={16} /> Editar
               </button>
             )}
@@ -82,9 +81,15 @@ export function FilaEdicion({ edicion }: { edicion: Edicion }) {
         </div>
       </div>
 
-      {panel && (
+      {editando && (
+        <Modal titulo="Editar edición" descripcion={edicion.nombre} alCerrar={() => setEditando(false)}>
+          <FormEdicion edicion={edicion} alTerminar={() => setEditando(false)} />
+        </Modal>
+      )}
+
+      {verArticulos && (
         <div id={idPanel} className="mt-5 border-t border-borde pt-5">
-          {panel === 'editar' ? <FormEdicion edicion={edicion} alTerminar={() => setPanel(null)} /> : <ListaArticulos edicion={edicion} />}
+          <ListaArticulos edicion={edicion} />
         </div>
       )}
     </li>

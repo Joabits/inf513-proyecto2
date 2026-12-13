@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { Interruptor } from '@/compartido/ui/Interruptor'
 import { opcionesDe } from '@/compartido/ui/opciones'
@@ -32,9 +33,10 @@ export function FormProyecto({ proyecto, lineas, alTerminar }: { proyecto?: Proy
     handleSubmit,
     setError,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosProyecto>({ resolver: zodResolver(esquemaProyecto), defaultValues: valoresDe(proyecto) })
   const resumen = useWatch({ control, name: 'resumen' })
+  useCambiosSinGuardar(isDirty)
 
   const enviar = (datos: DatosProyecto) => guardar.mutate(datos, { onSuccess: alTerminar, onError: (e) => aplicarErrores(e, setError) })
 

@@ -25,3 +25,9 @@ export async function actualizarEvento(id: number, datos: Partial<EventoEntrada>
 export async function eliminarEvento(id: number): Promise<void> {
   await cliente.delete(`/eventos/${id}`)
 }
+
+/** Publica u oculta el evento sin abrir el formulario. */
+export async function cambiarPublicacionEvento(id: number, publicado: boolean): Promise<Evento> {
+  const res = await cliente.patch<{ data: Evento }>(`/eventos/${id}/publicacion`, { publicado })
+  return res.data.data
+}

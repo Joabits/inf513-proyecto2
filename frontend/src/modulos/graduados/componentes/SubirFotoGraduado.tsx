@@ -3,22 +3,20 @@ import { mensajeDeError } from '@/compartido/api/errores'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoEliminar, IconoImagen } from '@/compartido/ui/Iconos'
 import { AYUDA_FOTO, problemaDeFoto } from '../foto'
-import { useFotoGraduado } from '../hooks/useGraduados'
+import { useMiFotoGraduado } from '../hooks/useGraduados'
 import type { Graduado } from '../tipos'
 import { FotoGraduado } from './FotoGraduado'
 
 /**
- * La foto para el Directorio de Graduados: se guarda apenas se elige, aparte del formulario.
- * El graduado sube la suya en Mis datos (antes de guardar sus datos por primera vez no hay registro al que ponérsela);
- * con «deLaCarrera», quien gestiona los graduados la cambia desde el panel.
+ * «Mis datos de graduado»: la foto para el Directorio de Graduados, que se guarda apenas se elige, aparte del formulario.
+ * Antes de guardar sus datos por primera vez no hay registro al que ponérsela. (En el panel, la Carrera la elige dentro
+ * del formulario del graduado y se sube al guardar.)
  */
-export function SubirFotoGraduado({ graduado, deLaCarrera = false }: { graduado: Graduado | null; deLaCarrera?: boolean }) {
-  const foto = useFotoGraduado(deLaCarrera ? graduado?.id : undefined)
+export function SubirFotoGraduado({ graduado }: { graduado: Graduado | null }) {
+  const foto = useMiFotoGraduado()
   const [problema, setProblema] = useState<string | null>(null)
   const id = useId()
-  // En el panel, el graduado que se está editando es una copia: la foto al día es la que devolvió el servidor
-  const fotoActual = foto.data ? foto.data.foto : graduado?.foto
-  const suya = deLaCarrera ? 'la' : 'su'
+  const fotoActual = graduado?.foto
 
   const elegir = async (evento: ChangeEvent<HTMLInputElement>) => {
     const archivo = evento.target.files?.[0]
@@ -37,14 +35,14 @@ export function SubirFotoGraduado({ graduado, deLaCarrera = false }: { graduado:
 
       <div className="min-w-0">
         <h2 id={`${id}-titulo`} className="text-lg font-bold text-titulo">
-          {deLaCarrera ? 'Foto en el directorio' : 'Su foto en el directorio'}
+          Su foto en el directorio
         </h2>
         {graduado ? (
           <>
             <p className="mt-1 text-sm text-texto-suave">
               {fotoActual
-                ? 'Se muestra junto a su nombre en el Directorio de Graduados.'
-                : `Opcional: si ${deLaCarrera ? 'se sube' : 'la sube'}, se muestra junto a su nombre en el Directorio de Graduados.`}{' '}
+                ? 'Se muestra junto a su nombre en el Directorio de Graduados. Puede cambiarla o quitarla.'
+                : 'Opcional: si la sube, se muestra junto a su nombre en el Directorio de Graduados.'}{' '}
               {AYUDA_FOTO}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -65,7 +63,13 @@ export function SubirFotoGraduado({ graduado, deLaCarrera = false }: { graduado:
                 />
               </label>
               {fotoActual && (
-                <BotonConfirmar pregunta={`¿Quitar ${suya} foto del directorio?`} confirmar="Sí, quitar" ocupado={foto.isPending} alConfirmar={() => foto.mutate(null)}>
+                <BotonConfirmar
+                  pregunta="¿Quitar su foto del directorio?"
+                  confirmar="Sí, quitar"
+                  textoOcupado="Quitando..."
+                  ocupado={foto.isPending}
+                  alConfirmar={() => foto.mutate(null)}
+                >
                   <IconoEliminar width={16} height={16} /> Quitar foto
                 </BotonConfirmar>
               )}

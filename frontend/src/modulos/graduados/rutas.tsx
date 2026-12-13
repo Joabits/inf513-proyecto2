@@ -32,7 +32,7 @@ export const rutasGestionGraduados: RouteObject[] = [
       </RutaProtegida>
     ),
   },
-  // CU-10: el propio graduado, dentro del panel con su cuenta de rol Usuario
+  // CU-10: el propio graduado, dentro del panel con su cuenta de rol Graduado
   {
     path: 'mi-cuenta/graduado',
     element: (

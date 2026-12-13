@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { RUTA_BASE, type ErroresValidacion } from '@/compartido/api/cliente'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import {
   galeriaSchema,
@@ -45,7 +46,7 @@ export function FormularioGaleria({
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<GaleriaFormulario>({
     resolver: zodResolver(galeriaSchema),
     defaultValues: {
@@ -54,6 +55,8 @@ export function FormularioGaleria({
       publicado: galeria?.publicado ?? true,
     },
   })
+  // La imagen elegida no pasa por react-hook-form: también cuenta como cambio
+  useCambiosSinGuardar(isDirty || !!archivo)
 
   const manejarCambioArchivo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const seleccionado = e.target.files?.[0] ?? null
@@ -197,16 +200,22 @@ export function FormularioGaleria({
       </Campo>
 
       {/* Checkbox Publicado */}
-      <div className="flex items-center gap-2 pt-2">
+      <div className="flex items-start gap-2.5 pt-1">
         <input
-          type="checkbox"
           id="publicado"
-          className="h-4 w-4 rounded-tema border-borde text-primario focus:ring-primario"
+          type="checkbox"
+          aria-describedby="publicado-ayuda"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded-tema border-borde text-primario focus:ring-primario"
           {...register('publicado')}
         />
-        <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
-          Publicar de inmediato (visible en la galería del portal)
-        </label>
+        <div>
+          <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
+            Publicar en la galería del portal
+          </label>
+          <p id="publicado-ayuda" className="text-xs text-texto-suave">
+            Si lo desmarca, la foto se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+          </p>
+        </div>
       </div>
 
       {/* Botones */}

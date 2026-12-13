@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { eventoSchema, type EventoFormulario } from '../esquema/eventoSchema'
 import type { Evento } from '../tipos'
 
@@ -30,7 +31,7 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<EventoFormulario>({
     resolver: zodResolver(eventoSchema),
     defaultValues: {
@@ -40,9 +41,10 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
       fecha_fin: convertirFechaAInput(evento?.fecha_fin, evento?.fecha_fin_iso),
       lugar: evento?.lugar ?? '',
       enlace: evento?.enlace ?? '',
-      publicado: evento?.publicado ?? false,
+      publicado: evento?.publicado ?? true,
     },
   })
+  useCambiosSinGuardar(isDirty)
 
   return (
     <form onSubmit={handleSubmit(alGuardar)} className="space-y-4">
@@ -112,16 +114,22 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
         {errors.enlace && <p className="mt-1 text-xs font-semibold text-acento">{errors.enlace.message}</p>}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-2.5 pt-1">
         <input
-          type="checkbox"
           id="publicado"
+          type="checkbox"
+          aria-describedby="publicado-ayuda"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-borde text-primario focus:ring-acento"
           {...register('publicado')}
-          className="h-4 w-4 rounded border-borde text-primario focus:ring-acento"
         />
-        <label htmlFor="publicado" className="text-sm font-semibold text-titulo cursor-pointer">
-          Publicar evento inmediatamente
-        </label>
+        <div>
+          <label htmlFor="publicado" className="cursor-pointer text-sm font-semibold text-titulo">
+            Publicar en el portal
+          </label>
+          <p id="publicado-ayuda" className="text-xs text-texto-suave">
+            Si lo desmarca, el evento se guarda oculto. Puede publicarlo u ocultarlo cuando quiera con el interruptor de la lista.
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t border-borde">

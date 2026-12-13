@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
-import { useActualizarEvento, useCrearEvento, useEliminarEvento, useEventos } from '../hooks/useEventos'
+import { useActualizarEvento, useCambiarPublicacionEvento, useCrearEvento, useEliminarEvento, useEventos } from '../hooks/useEventos'
 import { FormularioEvento } from '../componentes/FormularioEvento'
 import type { Evento } from '../tipos'
 import type { EventoFormulario } from '../esquema/eventoSchema'
@@ -18,6 +20,7 @@ export function GestionEventos() {
   const puedeEditar = usePermiso('eventos.editar')
   const puedeEliminar = usePermiso('eventos.eliminar')
   const conAcciones = puedeEditar || puedeEliminar
+  const publicar = useCambiarPublicacionEvento()
 
   const [eventoSeleccionado, setEventoSeleccionado] = useState<Evento | null>(null)
   const [modalAbierto, setModalAbierto] = useState(false)
@@ -48,6 +51,7 @@ export function GestionEventos() {
     } else {
       await crearMutation.mutateAsync(payload)
     }
+    // La ventana no se puede cerrar mientras guarda (Modal), así que sigue siendo la misma
     cerrarModal()
   }
 
@@ -58,25 +62,24 @@ export function GestionEventos() {
         <TituloPagina titulo="Gestión de Eventos Académicos" subtitulo="Cree, edite y administre los eventos que se muestran en el portal." />
         {puedeCrear && (
           <Boton onClick={abrirNuevo} className="mb-6">
-            Nuevo Evento
+            Nuevo evento
           </Boton>
         )}
       </div>
 
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-marino-oscuro/70 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-tema border border-borde bg-fondo p-6 sombra-elevada">
-            <h2 className="mb-4 text-xl font-bold text-titulo">
-              {eventoSeleccionado ? 'Editar Evento Académico' : 'Nuevo Evento Académico'}
-            </h2>
-            <FormularioEvento
-              evento={eventoSeleccionado}
-              alGuardar={handleGuardar}
-              alCancelar={cerrarModal}
-              estaCargando={crearMutation.isPending || actualizarMutation.isPending}
-            />
-          </div>
-        </div>
+        <Modal
+          titulo={eventoSeleccionado ? 'Editar evento académico' : 'Nuevo evento académico'}
+          descripcion={eventoSeleccionado?.titulo}
+          alCerrar={cerrarModal}
+        >
+          <FormularioEvento
+            evento={eventoSeleccionado}
+            alGuardar={handleGuardar}
+            alCancelar={cerrarModal}
+            estaCargando={crearMutation.isPending || actualizarMutation.isPending}
+          />
+        </Modal>
       )}
 
       {isLoading ? (
@@ -87,7 +90,7 @@ export function GestionEventos() {
         </div>
       ) : !eventos || eventos.length === 0 ? (
         <div className="rounded-tema border border-borde bg-fondo p-12 text-center text-texto">
-          No hay eventos registrados.{puedeCrear && ' Presiona "Nuevo Evento" para crear el primero.'}
+          No hay eventos registrados.{puedeCrear && ' Presione «Nuevo evento» para crear el primero.'}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-tema border border-borde bg-fondo">
@@ -111,19 +114,18 @@ export function GestionEventos() {
                     <div className="text-texto/70">{evento.fecha_fin}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        evento.publicado ? 'bg-chip text-sobre-chip' : 'border border-borde text-texto-suave'
-                      }`}
-                    >
-                      {evento.publicado ? 'Publicado' : 'Borrador'}
-                    </span>
+                    <InterruptorPublicacion
+                      publicado={!!evento.publicado}
+                      etiqueta={`Publicar «${evento.titulo}» en el portal`}
+                      editable={puedeEditar}
+                      alCambiar={(publicado) => publicar.mutateAsync({ id: evento.id, publicado })}
+                    />
                   </td>
                   {conAcciones && (
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-2">
                         {puedeEditar && (
-                          <Boton variante="borde" className="text-sm" onClick={() => abrirEditar(evento)}>
+                          <Boton variante="borde" className="text-sm" aria-haspopup="dialog" onClick={() => abrirEditar(evento)}>
                             Editar
                           </Boton>
                         )}

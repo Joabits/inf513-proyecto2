@@ -64,8 +64,9 @@ class AutenticacionService
     }
 
     /**
-     * CU-10: una cuenta de graduado (rol Usuario) inactiva que nunca ingresó es una solicitud que espera aprobación.
-     * Una cuenta que ya ingresó alguna vez y está inactiva fue desactivada: recibe el mensaje de siempre.
+     * CU-10: la cuenta inactiva de un graduado cuya solicitud de cuenta la Carrera todavía no aprobó (marcada en su
+     * registro de graduado, graduados.solicitud_pendiente). Cualquier otra cuenta inactiva fue desactivada, también
+     * una que creó la Carrera: recibe el mensaje de siempre.
      */
     private function solicitudPendiente(string $correo, string $clave): bool
     {
@@ -73,7 +74,7 @@ class AutenticacionService
 
         return $cuenta && ! $cuenta->activo && $cuenta->rol?->slug === Rol::USUARIO
             && Hash::check($clave, $cuenta->password)
-            && ! DB::table('bitacora')->where('user_id', $cuenta->id)->where('tipo', 'ingreso_ok')->exists();
+            && DB::table('graduados')->where('cuenta_id', $cuenta->id)->where('solicitud_pendiente', true)->exists();
     }
 
     public function cerrarSesion(User $usuario): void

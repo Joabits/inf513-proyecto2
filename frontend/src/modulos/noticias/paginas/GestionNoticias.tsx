@@ -1,18 +1,21 @@
 import { useState } from 'react'
-import { Plus, Edit2, Trash2, X, Eye } from 'lucide-react'
+import { Plus, Edit2, Trash2, Eye } from 'lucide-react'
 import { Link } from 'react-router'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
-import { useNoticias, useEliminarNoticia } from '../hooks/useNoticias'
+import { useCambiarPublicacionNoticia, useNoticias, useEliminarNoticia } from '../hooks/useNoticias'
 import { FormularioNoticia } from '../componentes/FormularioNoticia'
 import type { Noticia } from '../tipos'
 
 export function GestionNoticias() {
   const { data: noticias, isLoading, isError } = useNoticias(true)
   const eliminarMutation = useEliminarNoticia()
+  const publicar = useCambiarPublicacionNoticia()
   const puedeCrear = usePermiso('noticias.crear')
   const puedeEditar = usePermiso('noticias.editar')
   const puedeEliminar = usePermiso('noticias.eliminar')
@@ -41,9 +44,9 @@ export function GestionNoticias() {
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina titulo="Gestión de Noticias" subtitulo="Administre las noticias, comunicados y publicaciones del portal." />
         {puedeCrear && (
-          <Boton type="button" onClick={abrirModalCrear} className="mb-6 inline-flex items-center gap-2">
+          <Boton type="button" onClick={abrirModalCrear} aria-haspopup="dialog" className="mb-6 inline-flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Nueva Noticia
+            Nueva noticia
           </Boton>
         )}
       </div>
@@ -64,7 +67,7 @@ export function GestionNoticias() {
         <div className="rounded-tema border border-borde bg-fondo p-12 text-center text-texto">
           <p className="text-base font-medium text-titulo">No hay noticias registradas</p>
           {puedeCrear && (
-            <p className="mt-1 text-xs opacity-75">Haga clic en &quot;Nueva Noticia&quot; para crear la primera.</p>
+            <p className="mt-1 text-xs opacity-75">Haga clic en &quot;Nueva noticia&quot; para crear la primera.</p>
           )}
         </div>
       )}
@@ -98,15 +101,13 @@ export function GestionNoticias() {
                   </td>
                   <td data-titulo="Autor" className="px-4 py-3 text-xs">{item.autor}</td>
                   <td data-titulo="Estado" className="px-4 py-3">
-                    {item.publicada ? (
-                      <span className="inline-flex rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-sobre-chip">
-                        Publicada
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-full border border-borde px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
-                        Borrador
-                      </span>
-                    )}
+                    <InterruptorPublicacion
+                      publicado={!!item.publicada}
+                      etiqueta={`Publicar «${item.titulo}» en el portal`}
+                      editable={puedeEditar}
+                      textos={{ si: 'Publicada', no: 'Oculta' }}
+                      alCambiar={(publicada) => publicar.mutateAsync({ id: item.id, publicada })}
+                    />
                   </td>
                   <td data-titulo="Fecha" className="px-4 py-3 text-xs opacity-75">
                     {item.publicada_en || item.creada_en}
@@ -126,6 +127,7 @@ export function GestionNoticias() {
                         <Boton
                           type="button"
                           variante="borde"
+                          aria-haspopup="dialog"
                           onClick={() => abrirModalEditar(item)}
                           className="flex items-center gap-2 text-sm"
                         >
@@ -151,31 +153,14 @@ export function GestionNoticias() {
         </div>
       )}
 
-      {/* Modal Crear / Editar */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-marino-oscuro/70 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-tema border border-borde bg-fondo p-6 sombra-elevada">
-            <div className="mb-4 flex items-center justify-between border-b border-borde pb-3">
-              <h2 className="text-xl font-bold text-titulo">
-                {noticiaEditando ? 'Editar Noticia' : 'Nueva Noticia'}
-              </h2>
-              <button
-                type="button"
-                onClick={cerrarModal}
-                aria-label="Cerrar"
-                className="rounded-tema p-1 text-texto hover:bg-marino/10 hover:text-acento"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <FormularioNoticia
-              noticia={noticiaEditando}
-              alGuardar={cerrarModal}
-              alCancelar={cerrarModal}
-            />
-          </div>
-        </div>
+        <Modal
+          titulo={noticiaEditando ? 'Editar noticia' : 'Nueva noticia'}
+          descripcion={noticiaEditando?.titulo}
+          alCerrar={cerrarModal}
+        >
+          <FormularioNoticia noticia={noticiaEditando} alGuardar={cerrarModal} alCancelar={cerrarModal} />
+        </Modal>
       )}
     </div>
   )

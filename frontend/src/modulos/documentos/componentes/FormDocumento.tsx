@@ -6,6 +6,7 @@ import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
+import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { Interruptor } from '@/compartido/ui/Interruptor'
 import { Selector } from '@/compartido/ui/Selector'
@@ -36,7 +37,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
     setError,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DatosDocumento>({
     resolver: zodResolver(esquemaDocumento),
     defaultValues: {
@@ -51,6 +52,8 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
   const {
     field: { ref: refCategoria, value: categoriaElegida, onChange: cambiarCategoria, onBlur: salirCategoria },
   } = useController({ control, name: 'categoria_id' })
+  // El archivo elegido y la categoría que se está creando viven fuera de react-hook-form: también cuentan como cambios sin guardar
+  useCambiosSinGuardar(isDirty || !!archivo || creandoCategoria)
 
   function elegir(nuevo: File | undefined) {
     if (!nuevo) return
@@ -122,7 +125,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
           alCambiar={(valor) => {
             if (valor === OPCION_NUEVA) {
               setCreandoCategoria(true)
-              setValue('categoria_id', '')
+              setValue('categoria_id', '', { shouldDirty: true })
               return
             }
             cambiarCategoria(valor)
@@ -133,7 +136,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
             id={`${prefijo}-categoria-nueva`}
             alCrear={(nueva) => {
               setCreandoCategoria(false)
-              setValue('categoria_id', String(nueva.id), { shouldValidate: true })
+              setValue('categoria_id', String(nueva.id), { shouldValidate: true, shouldDirty: true })
             }}
             alCancelar={() => setCreandoCategoria(false)}
           />

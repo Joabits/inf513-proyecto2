@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { RUTA_BASE } from '@/compartido/api/cliente'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
+import { InterruptorPublicacion } from '@/compartido/ui/InterruptorPublicacion'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoEditar, IconoEliminar } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { CABECERA_TABLA } from '@/compartido/ui/tabla'
 import { FormularioGaleria } from '../componentes/FormularioGaleria'
-import { useEliminarGaleria, useGaleria } from '../hooks/useGaleria'
+import { useCambiarPublicacionGaleria, useEliminarGaleria, useGaleria } from '../hooks/useGaleria'
 import type { Galeria } from '../tipos'
 
 export function GestionGaleria() {
@@ -18,6 +20,7 @@ export function GestionGaleria() {
   const puedeCrear = usePermiso('galeria.crear')
   const puedeEditar = usePermiso('galeria.editar')
   const puedeEliminar = usePermiso('galeria.eliminar')
+  const publicar = useCambiarPublicacionGaleria()
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [itemEnEdicion, setItemEnEdicion] = useState<Galeria | null>(null)
@@ -132,15 +135,12 @@ export function GestionGaleria() {
 
                     {/* Estado */}
                     <td data-titulo="Estado" className="px-4 py-3 text-center">
-                      {item.publicado ? (
-                        <span className="inline-block rounded-tema bg-primario/10 px-2.5 py-1 text-xs font-semibold text-primario">
-                          Publicado
-                        </span>
-                      ) : (
-                        <span className="inline-block rounded-tema bg-marino/10 px-2.5 py-1 text-xs font-semibold text-marino">
-                          Borrador
-                        </span>
-                      )}
+                      <InterruptorPublicacion
+                        publicado={!!item.publicado}
+                        etiqueta={`Publicar «${item.titulo || 'foto sin título'}» en la galería del portal`}
+                        editable={puedeEditar}
+                        alCambiar={(publicado) => publicar.mutateAsync({ id: item.id, publicado })}
+                      />
                     </td>
 
                     {/* Fecha */}
@@ -155,6 +155,7 @@ export function GestionGaleria() {
                           <Boton
                             type="button"
                             variante="borde"
+                            aria-haspopup="dialog"
                             onClick={() => abrirEdicion(item)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                             title="Editar imagen"
@@ -183,40 +184,15 @@ export function GestionGaleria() {
         </div>
       )}
 
-      {/* Modal con FormularioGaleria */}
       {modalAbierto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-form-titulo"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-marino-oscuro/80 p-4 backdrop-blur-sm"
-          onClick={cerrarModal}
+        <Modal
+          titulo={itemEnEdicion ? 'Editar imagen' : 'Subir nueva imagen a la galería'}
+          descripcion={itemEnEdicion ? itemEnEdicion.titulo || 'Foto sin título' : undefined}
+          ancho="md"
+          alCerrar={cerrarModal}
         >
-          <div
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-tema border border-borde bg-fondo p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between border-b border-borde pb-3">
-              <h2 id="modal-form-titulo" className="text-xl font-bold text-titulo">
-                {itemEnEdicion ? 'Editar imagen' : 'Subir nueva imagen a la galería'}
-              </h2>
-              <button
-                type="button"
-                onClick={cerrarModal}
-                className="grid h-8 w-8 place-items-center rounded-tema border border-borde bg-fondo text-texto hover:border-acento hover:text-acento"
-                aria-label="Cerrar modal"
-              >
-                ✕
-              </button>
-            </div>
-
-            <FormularioGaleria
-              galeria={itemEnEdicion}
-              alGuardar={cerrarModal}
-              alCancelar={cerrarModal}
-            />
-          </div>
-        </div>
+          <FormularioGaleria galeria={itemEnEdicion} alGuardar={cerrarModal} alCancelar={cerrarModal} />
+        </Modal>
       )}
     </div>
   )

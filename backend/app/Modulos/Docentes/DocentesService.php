@@ -69,6 +69,16 @@ class DocentesService
         return $persona;
     }
 
+    public function cambiarVisibilidad(Persona $persona, bool $visible, User $usuario): Persona
+    {
+        if ($persona->visible !== $visible) {
+            $persona->update(['visible' => $visible, 'user_id' => $usuario->id]);
+            $this->bitacora->accion($usuario, $visible ? 'publicar' : 'ocultar', $persona, $persona->nombre);
+        }
+
+        return $persona;
+    }
+
     public function eliminar(Persona $persona, User $usuario): void
     {
         $this->borrarFoto($persona);

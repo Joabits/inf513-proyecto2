@@ -198,4 +198,42 @@ class NoticiasTest extends TestCase
             ->assertJsonPath('errors.resumen.0', 'El resumen es obligatorio.')
             ->assertJsonPath('errors.contenido.0', 'El contenido es obligatorio.');
     }
+
+    // ---------- Publicar u ocultar con un clic desde la lista ----------
+
+    public function test_un_borrador_se_publica_despues_y_se_vuelve_a_ocultar(): void
+    {
+        $editor = $this->editor();
+        $noticia = $this->crearNoticia(['titulo' => 'Borrador de la semana', 'publicada' => false, 'publicada_en' => null]);
+
+        $this->actingAs($editor)
+            ->patchJson("/api/noticias/{$noticia->id}/publicacion", ['publicada' => true])
+            ->assertOk()
+            ->assertJsonPath('data.publicada', true);
+
+        $publicadaEn = $noticia->fresh()->publicada_en;
+        $this->assertNotNull($publicadaEn);
+        $this->getJson('/api/noticias')->assertJsonFragment(['titulo' => 'Borrador de la semana']);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'publicar', 'recurso' => "Noticia #{$noticia->id}"]);
+
+        // Ocultarla la saca del portal, pero conserva la fecha en que se publicó
+        $this->patchJson("/api/noticias/{$noticia->id}/publicacion", ['publicada' => false])
+            ->assertOk()
+            ->assertJsonPath('data.publicada', false);
+
+        $this->assertEquals($publicadaEn, $noticia->fresh()->publicada_en);
+        $this->getJson('/api/noticias')->assertJsonMissing(['titulo' => 'Borrador de la semana']);
+        $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'ocultar', 'recurso' => "Noticia #{$noticia->id}"]);
+    }
+
+    public function test_publicar_una_noticia_exige_permiso_y_un_valor(): void
+    {
+        $noticia = $this->crearNoticia(['publicada' => false, 'publicada_en' => null]);
+        $ruta = "/api/noticias/{$noticia->id}/publicacion";
+
+        $this->patchJson($ruta, ['publicada' => true])->assertUnauthorized();
+        $this->actingAs($this->editor(Rol::EDITOR_INSTITUCIONAL))->patchJson($ruta, ['publicada' => true])->assertForbidden();
+        $this->actingAs($this->editor())->patchJson($ruta, [])->assertUnprocessable()->assertJsonValidationErrors('publicada');
+        $this->assertFalse($noticia->fresh()->publicada);
+    }
 }

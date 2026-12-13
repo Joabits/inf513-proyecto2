@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
+import { Modal } from '@/compartido/ui/Modal'
 import { CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoBuscar } from '@/compartido/ui/Iconos'
@@ -36,7 +37,7 @@ export function GestionUsuarios() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina titulo="Usuarios" subtitulo="Cuentas que ingresan al panel de gestión. El rol define lo que puede hacer cada una." />
-        {puedeCrear && !creando && (
+        {puedeCrear && (
           <Boton type="button" onClick={() => setCreando(true)} className="mb-6 inline-flex items-center gap-2">
             <IconoAgregar width={18} height={18} /> Nueva cuenta
           </Boton>
@@ -44,13 +45,13 @@ export function GestionUsuarios() {
       </div>
 
       {creando && (
-        <section aria-labelledby="titulo-nueva-cuenta" className="mb-10 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave md:p-6">
-          <h2 id="titulo-nueva-cuenta" className="text-xl text-titulo">
-            Nueva cuenta
-          </h2>
-          <p className="mb-6 mt-1 text-sm text-texto-suave">Comunique la contraseña a la persona en forma personal: el portal no la envía por correo.</p>
+        <Modal
+          titulo="Nueva cuenta"
+          descripcion="Comunique la contraseña a la persona en forma personal: el portal no la envía por correo."
+          alCerrar={() => setCreando(false)}
+        >
           <FormNuevoUsuario alTerminar={() => setCreando(false)} />
-        </section>
+        </Modal>
       )}
 
       {roles.length > 0 && (

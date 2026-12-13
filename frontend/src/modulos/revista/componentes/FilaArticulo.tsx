@@ -2,18 +2,18 @@ import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoBajar, IconoDocumento, IconoEditar, IconoEliminar, IconoExterno, IconoSubir } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { urlArticuloPanel } from '../api'
 import { formatoTamano } from '../formato'
 import type { Articulo } from '../tipos'
 import { useEliminarArticulo } from '../useRevista'
 import { FormArticulo } from './FormArticulo'
 
-const ACCION =
-  'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie aria-expanded:bg-superficie'
+const ACCION = 'inline-flex items-center gap-2 rounded-tema px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:bg-superficie'
 const MOVER =
   'grid h-9 w-9 place-items-center rounded-tema text-texto-suave transition-colors hover:bg-superficie hover:text-titulo disabled:pointer-events-none disabled:opacity-30'
 
-/** Un artículo con sus acciones. Editar se abre dentro de la misma fila; subir y bajar guardan el orden al instante. */
+/** Un artículo con sus acciones. Editar se abre en una ventana; subir y bajar guardan el orden al instante. */
 export function FilaArticulo(props: {
   articulo: Articulo
   edicion: number
@@ -62,7 +62,7 @@ export function FilaArticulo(props: {
       {(puedeEditar || puedeEliminar) && (
         <div className="-ml-3 mt-1 flex flex-wrap items-center gap-1">
           {puedeEditar && (
-            <button type="button" className={ACCION} aria-expanded={editando} onClick={() => setEditando(!editando)}>
+            <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setEditando(true)}>
               <IconoEditar width={16} height={16} /> Editar
             </button>
           )}
@@ -87,9 +87,9 @@ export function FilaArticulo(props: {
       )}
 
       {editando && (
-        <div className="mt-4 border-t border-borde pt-5">
+        <Modal titulo="Editar artículo" descripcion={articulo.titulo} alCerrar={() => setEditando(false)}>
           <FormArticulo edicion={edicion} articulo={articulo} alTerminar={() => setEditando(false)} />
-        </div>
+        </Modal>
       )}
     </li>
   )

@@ -58,6 +58,16 @@ class Controller extends BaseController
         return new Resource($galeria);
     }
 
+    /** Publica u oculta la foto con un clic desde la lista del panel, sin abrir el formulario. */
+    public function cambiarPublicacion(int $id, HttpRequest $request): Resource
+    {
+        $publicado = $request->validate(['publicado' => ['required', 'boolean']], [], ['publicado' => 'estado de publicación'])['publicado'];
+        $registro = $this->servicio->cambiarPublicacion($id, (bool) $publicado);
+        $this->bitacora->accion($request->user(), $publicado ? 'publicar' : 'ocultar', "Galería #{$id}", $registro->titulo);
+
+        return new Resource($registro);
+    }
+
     public function destroy(int $id, HttpRequest $request): JsonResponse
     {
         $titulo = Model::findOrFail($id)->titulo;

@@ -15,3 +15,7 @@ export const actualizarGaleria = (id: number, datos: FormData) =>
 
 export const eliminarGaleria = (id: number) =>
   cliente.delete(`/galeria/${id}`).then((r) => r.data)
+
+/** Publica u oculta la foto sin abrir el formulario. */
+export const cambiarPublicacionGaleria = (id: number, publicado: boolean) =>
+  cliente.patch<{ data: Galeria }>(`/galeria/${id}/publicacion`, { publicado }).then((r) => r.data.data)

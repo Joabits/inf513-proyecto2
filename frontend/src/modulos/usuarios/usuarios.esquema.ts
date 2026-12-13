@@ -1,14 +1,8 @@
 import { z } from 'zod'
+import { clave } from '@/compartido/validacion/clave'
 
-/** Igual que CambiarClaveRequest::reglasClave(): al menos 8 caracteres, una letra y un número. */
-export const MINIMO_CLAVE = 8
-
-const clave = z
-  .string()
-  .min(MINIMO_CLAVE, `La contraseña debe tener al menos ${MINIMO_CLAVE} caracteres.`)
-  .max(255, 'Use como máximo 255 caracteres.')
-  .regex(/\p{L}/u, 'La contraseña debe contener al menos una letra.')
-  .regex(/\p{N}/u, 'La contraseña debe contener al menos un número.')
+/** Las reglas de la contraseña son las mismas en todo el portal (compartido/validacion/clave.ts). */
+export { MINIMO_CLAVE } from '@/compartido/validacion/clave'
 
 const confirmar = <T extends { password: string; password_confirmation: string }>(datos: T) =>
   datos.password === datos.password_confirmation
@@ -20,7 +14,8 @@ const datosCuenta = {
     .string()
     .trim()
     .min(3, 'Escriba el nombre completo (al menos 3 caracteres).')
-    .max(120, 'Use como máximo 120 caracteres.'),
+    // Igual que GuardarUsuarioRequest y ActualizarPerfilRequest: users.name admite 255 (los nombres de los graduados también)
+    .max(255, 'Use como máximo 255 caracteres.'),
   email: z
     .string()
     .trim()

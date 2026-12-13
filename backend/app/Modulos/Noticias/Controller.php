@@ -62,6 +62,16 @@ class Controller extends BaseController
         return new Resource($noticia);
     }
 
+    /** Publica u oculta la noticia con un clic desde la lista del panel, sin abrir el formulario. */
+    public function cambiarPublicacion(int $id, HttpRequest $request): Resource
+    {
+        $publicado = $request->validate(['publicada' => ['required', 'boolean']], [], ['publicada' => 'estado de publicación'])['publicada'];
+        $registro = $this->service->cambiarPublicacion($id, (bool) $publicado);
+        $this->bitacora->accion($request->user(), $publicado ? 'publicar' : 'ocultar', "Noticia #{$id}", $registro->titulo);
+
+        return new Resource($registro);
+    }
+
     private function gestiona(HttpRequest $request): bool
     {
         return (bool) $request->user('sanctum')?->tienePermiso('noticias.ver');

@@ -8,12 +8,17 @@ export interface Graduado {
   gestion_egreso: string
   modalidad: string
   titulo_tema: string | null
-  /** Dirección de la foto que subió el propio graduado para el directorio, o null */
+  /** Dirección de la foto del directorio (la sube el propio graduado o la Carrera), o null */
   foto: string | null
-  user_id: number
-  /** CU-10: la cuenta propia del graduado, si tiene */
-  cuenta?: { correo: string; activa: boolean } | null
-  /** Solicitó su cuenta desde el portal y falta aprobarla */
+  /** Quién lo registró. Mis datos no lo recibe; null si esa cuenta ya no existe */
+  user_id?: number | null
+  /**
+   * CU-10: la cuenta con la que ingresa al portal, si tiene. Su correo puede ser distinto del de contacto.
+   * «de_graduado» es false en un registro antiguo enlazado a una cuenta del personal: esa no se borra con el registro
+   * ni recibe una contraseña nueva desde aquí (se gestiona en Usuarios)
+   */
+  cuenta?: { correo: string; activa: boolean; de_graduado: boolean } | null
+  /** Solicitó su cuenta desde el portal y falta aprobarla. Una cuenta desactivada no es una solicitud */
   cuenta_pendiente?: boolean
   /** Programa ALUMNI: lo ve el propio graduado y el personal; el directorio público no */
   seguimiento?: SeguimientoGraduado
@@ -24,8 +29,6 @@ export interface Graduado {
   } | null
   creado?: string
   actualizado?: string
-  created_at?: string
-  updated_at?: string
 }
 
 /** Lo que publica el Directorio de Graduados (/alumni): sin carnet, correo ni teléfono. */
@@ -33,17 +36,6 @@ export type GraduadoPublico = Pick<
   Graduado,
   'id' | 'nombre_completo' | 'gestion_ingreso' | 'gestion_egreso' | 'modalidad' | 'titulo_tema' | 'foto'
 >
-
-export type GraduadoFormEntrada = {
-  nombre_completo: string
-  ci: string
-  correo?: string | null
-  telefono?: string | null
-  gestion_ingreso: string
-  gestion_egreso: string
-  modalidad: string
-  titulo_tema?: string | null
-}
 
 /** Respuestas del graduado al seguimiento a titulados (Programa ALUMNI CAE). */
 export interface SeguimientoGraduado {

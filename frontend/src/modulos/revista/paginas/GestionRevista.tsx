@@ -4,6 +4,7 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoAgregar, IconoExterno } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { Pestanas } from '@/compartido/ui/Pestanas'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FilaEdicion } from '../componentes/FilaEdicion'
@@ -61,7 +62,7 @@ export function GestionRevista() {
 
           {/* Los paneles ocultos siguen montados: cambiar de pestaña no pierde lo escrito */}
           <div role="tabpanel" id="panel-ediciones" aria-labelledby="pestana-ediciones" hidden={activa !== 'ediciones'} className="pt-6">
-            {puedeCrear && !creando && (
+            {puedeCrear && (
               <div className="mb-6 flex justify-end">
                 <Boton type="button" onClick={() => setCreando(true)} className="inline-flex items-center gap-2">
                   <IconoAgregar width={18} height={18} /> Nueva edición
@@ -70,13 +71,13 @@ export function GestionRevista() {
             )}
 
             {creando && (
-              <section aria-labelledby="titulo-nueva-edicion" className="mb-8 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave md:p-6">
-                <h2 id="titulo-nueva-edicion" className="text-xl text-titulo">
-                  Nueva edición
-                </h2>
-                <p className="mb-6 mt-1 text-sm text-texto-suave">Quedará como borrador hasta que la publique. Los artículos se agregan después de crearla.</p>
+              <Modal
+                titulo="Nueva edición"
+                descripcion="Quedará como borrador hasta que la publique. Los artículos se agregan después de crearla."
+                alCerrar={() => setCreando(false)}
+              >
                 <FormEdicion alTerminar={() => setCreando(false)} />
-              </section>
+              </Modal>
             )}
 
             {data.ediciones.length > 0 ? (
@@ -86,12 +87,10 @@ export function GestionRevista() {
                 ))}
               </ul>
             ) : (
-              !creando && (
-                <div className="rounded-tema border border-dashed border-borde px-6 py-12 text-center">
-                  <p className="font-semibold text-titulo">Todavía no hay ediciones.</p>
-                  <p className="mt-1 text-texto-suave">Cree la primera con «Nueva edición». Mientras tanto, el portal avisa que se publicarán pronto.</p>
-                </div>
-              )
+              <div className="rounded-tema border border-dashed border-borde px-6 py-12 text-center">
+                <p className="font-semibold text-titulo">Todavía no hay ediciones.</p>
+                <p className="mt-1 text-texto-suave">Cree la primera con «Nueva edición». Mientras tanto, el portal avisa que se publicarán pronto.</p>
+              </div>
             )}
           </div>
 

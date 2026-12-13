@@ -46,3 +46,9 @@ export async function actualizarNoticia(id: number, formData: FormData): Promise
 export async function eliminarNoticia(id: number): Promise<void> {
   await cliente.delete(`/noticias/${id}`)
 }
+
+/** Publica u oculta la noticia sin abrir el formulario. */
+export async function cambiarPublicacionNoticia(id: number, publicada: boolean): Promise<Noticia> {
+  const respuesta = await cliente.patch<{ data: Noticia }>(`/noticias/${id}/publicacion`, { publicada })
+  return respuesta.data.data
+}

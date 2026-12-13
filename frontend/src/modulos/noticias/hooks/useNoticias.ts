@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   actualizarNoticia,
+  cambiarPublicacionNoticia,
   crearNoticia,
   eliminarNoticia,
   getNoticia,
@@ -53,5 +54,15 @@ export function useEliminarNoticia() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['noticias'] })
     },
+  })
+}
+
+/** Publica u oculta desde la lista. Termina cuando la lista ya se actualizó, para que el interruptor no parpadee. */
+export function useCambiarPublicacionNoticia() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, publicada }: { id: number; publicada: boolean }) => cambiarPublicacionNoticia(id, publicada),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['noticias'] }),
   })
 }

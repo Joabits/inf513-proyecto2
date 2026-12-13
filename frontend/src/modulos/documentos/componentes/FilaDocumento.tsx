@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { IconoEditar, IconoEliminar, IconoExterno, IconoHistorial } from '@/compartido/ui/Iconos'
+import { Modal } from '@/compartido/ui/Modal'
 import { urlDocumento } from '../api'
 import { formatoFecha, formatoTamano } from '../formato'
 import type { Documento } from '../tipos'
@@ -16,7 +17,7 @@ const ACCION =
 
 type Panel = 'editar' | 'historial' | null
 
-/** Un documento con sus acciones. Editar y el historial se abren dentro de la misma fila, sin perder el contexto. */
+/** Un documento con sus acciones. Editar se abre en una ventana; el historial, dentro de la misma fila. */
 export function FilaDocumento({ documento }: { documento: Documento }) {
   const [panel, setPanel] = useState<Panel>(null)
   const eliminar = useEliminarDocumento()
@@ -47,7 +48,7 @@ export function FilaDocumento({ documento }: { documento: Documento }) {
               <IconoExterno width={16} height={16} /> Abrir
             </a>
             {puedeEditar && (
-              <button type="button" className={ACCION} aria-expanded={panel === 'editar'} aria-controls={idPanel} onClick={() => alternar('editar')}>
+              <button type="button" className={ACCION} aria-haspopup="dialog" onClick={() => setPanel('editar')}>
                 <IconoEditar width={16} height={16} /> Editar
               </button>
             )}
@@ -75,13 +76,15 @@ export function FilaDocumento({ documento }: { documento: Documento }) {
             </p>
           )}
 
-          {panel && (
+          {panel === 'editar' && (
+            <Modal titulo="Editar documento" descripcion={documento.titulo} alCerrar={() => setPanel(null)}>
+              <FormDocumento documento={documento} alTerminar={() => setPanel(null)} />
+            </Modal>
+          )}
+
+          {panel === 'historial' && (
             <div id={idPanel} className="mt-5">
-              {panel === 'editar' ? (
-                <FormDocumento documento={documento} alTerminar={() => setPanel(null)} />
-              ) : (
-                <HistorialVersiones id={documento.id} />
-              )}
+              <HistorialVersiones id={documento.id} />
             </div>
           )}
         </div>
