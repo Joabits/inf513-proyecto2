@@ -6,6 +6,7 @@ use App\Models\Rol;
 use App\Models\User;
 use App\Modulos\Documentos\Categoria;
 use App\Modulos\Documentos\Documento;
+use App\Modulos\Vinculacion\ModalidadPractica;
 use App\Modulos\Vinculacion\Practicas;
 use App\Modulos\Vinculacion\RequisitoPractica;
 use Database\Seeders\DocumentoCategoriaSeeder;
@@ -13,6 +14,7 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\PracticasSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** Pasantías y prácticas empresariales: la página pública y su edición en el panel. */
@@ -111,6 +113,38 @@ class PracticasTest extends TestCase
 
         $this->assertDatabaseHas('practicas', ['user_id' => $editor->id]);
         $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'accion' => 'editar', 'recurso' => 'Prácticas empresariales']);
+        // La bitácora dice qué cambió, incluidas las listas
+        $cambios = json_decode(DB::table('bitacora')->where('recurso', 'Prácticas empresariales')->value('cambios'), true);
+        $this->assertNull($cambios['proceso']['despues']);
+        $this->assertStringStartsWith('Asistidas', $cambios['modalidades']['despues']);
+        $this->assertArrayHasKey('requisitos', $cambios);
+        $this->assertArrayNotHasKey('user_id', $cambios);
+    }
+
+    public function test_el_seeder_no_vuelve_a_cargar_una_lista_que_el_personal_vacio(): void
+    {
+        ModalidadPractica::query()->delete();
+        RequisitoPractica::query()->delete();
+
+        $this->seed(PracticasSeeder::class);
+
+        $this->assertSame(0, ModalidadPractica::count());
+        $this->assertSame(0, RequisitoPractica::count());
+    }
+
+    public function test_el_seeder_usa_la_categoria_que_ya_existe_aunque_no_tenga_tilde(): void
+    {
+        // Instalación en la que el personal ya había creado la categoría a mano, sin tilde
+        Practicas::query()->delete();
+        ModalidadPractica::query()->delete();
+        RequisitoPractica::query()->delete();
+        Categoria::where('nombre', PracticasSeeder::CATEGORIA)->delete();
+        $propia = Categoria::create(['nombre' => 'Practicas empresariales']);
+
+        $this->seed(PracticasSeeder::class);
+
+        $this->assertSame($propia->id, Practicas::sole()->categoria_documentos_id);
+        $this->assertSame(1, Categoria::where('clave', Categoria::clave(PracticasSeeder::CATEGORIA))->count());
     }
 
     public function test_se_validan_los_datos_de_la_pagina(): void

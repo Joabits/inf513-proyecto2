@@ -24,7 +24,7 @@ class Bitacora
 
     /**
      * @param  array<string, array{antes: mixed, despues: mixed}>|null  $cambios  si es null y $recurso es un modelo
-     *                                                                       recién editado, se calculan solos
+     *                                                                            recién editado, se calculan solos
      */
     public function accion(User $usuario, string $accion, Model|string $recurso, ?string $detalle = null, ?array $cambios = null): void
     {
@@ -84,6 +84,23 @@ class Bitacora
         }
 
         return $cambios;
+    }
+
+    /**
+     * Cambio de una lista que se guarda completa (servicios, etapas, requisitos...): sus elementos antes y después, en
+     * orden. Devuelve [] si no cambió, para sumarlo a lo que dan diferencias() o comparar().
+     *
+     * @param  list<string>  $antes
+     * @param  list<string>  $despues
+     * @return array<string, array{antes: mixed, despues: mixed}>
+     */
+    public static function compararLista(string $campo, array $antes, array $despues): array
+    {
+        if ($antes === $despues) {
+            return [];
+        }
+
+        return [$campo => ['antes' => self::valor(implode(' · ', $antes)), 'despues' => self::valor(implode(' · ', $despues))]];
     }
 
     /**

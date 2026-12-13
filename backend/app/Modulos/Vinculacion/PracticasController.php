@@ -6,6 +6,7 @@ use App\Compartido\Servicios\Bitacora;
 use App\Http\Controllers\Controller as BaseController;
 use App\Modulos\Documentos\Categoria;
 use App\Modulos\Documentos\Documento;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /** Pasantías y prácticas empresariales: la página pública y su edición en el panel. */
@@ -42,8 +43,10 @@ class PracticasController extends BaseController
     public function actualizar(PracticasRequest $request): array
     {
         $datos = $request->validated();
+        $modalidadesAntes = ModalidadPractica::orderBy('orden')->pluck('nombre')->all();
+        $requisitosAntes = RequisitoPractica::orderBy('orden')->pluck('nombre')->all();
 
-        DB::transaction(function () use ($datos, $request) {
+        $practicas = DB::transaction(function () use ($datos, $request) {
             $practicas = Practicas::first() ?? new Practicas;
             $practicas->fill([
                 'presentacion' => $datos['presentacion'],
@@ -62,9 +65,16 @@ class PracticasController extends BaseController
             foreach (array_values($datos['requisitos']) as $orden => $requisito) {
                 RequisitoPractica::create([...$requisito, 'orden' => $orden]);
             }
+
+            return $practicas;
         });
 
-        $this->bitacora->accion($request->user(), 'editar', 'Prácticas empresariales');
+        $cambios = [
+            ...Arr::except(Bitacora::diferencias($practicas) ?? [], ['user_id']),
+            ...Bitacora::compararLista('modalidades', $modalidadesAntes, array_column($datos['modalidades'], 'nombre')),
+            ...Bitacora::compararLista('requisitos', $requisitosAntes, array_column($datos['requisitos'], 'nombre')),
+        ];
+        $this->bitacora->accion($request->user(), 'editar', 'Prácticas empresariales', null, $cambios ?: null);
 
         return $this->mostrar();
     }

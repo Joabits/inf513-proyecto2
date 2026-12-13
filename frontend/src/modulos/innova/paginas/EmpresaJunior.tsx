@@ -178,9 +178,15 @@ export function EmpresaJunior() {
           <h2 id="titulo-solicitud" className="mt-2 text-3xl text-titulo">
             {etapas.length > 0 ? 'Cómo contratar' : 'Solicite un servicio'}
           </h2>
-          <p className="mt-3 text-texto-suave">
-            {etapas.length > 0 ? (contenido?.contratacion ?? 'El proceso de contratación contempla las siguientes etapas:') : 'Cuéntenos qué necesita y su organización. Así funciona:'}
-          </p>
+          {/* El texto del personal se muestra siempre; sin él, uno que corresponde a lo que sigue (etapas o pasos del formulario) */}
+          <div className="mt-3 space-y-3 text-texto-suave">
+            {parrafos(
+              contenido?.contratacion ||
+                (etapas.length > 0 ? 'El proceso de contratación contempla las siguientes etapas:' : 'Cuéntanos qué necesitas y tu organización. Así funciona:'),
+            ).map((parrafo, i) => (
+              <p key={i}>{parrafo}</p>
+            ))}
+          </div>
           <ol className="mt-6 space-y-4">
             {pasos.map(({ icono, texto }, i) => (
               <li key={texto} className="flex items-center gap-4">
@@ -260,7 +266,7 @@ export function EmpresaJunior() {
         <section aria-labelledby="titulo-postulacion" className="mt-12 rounded-tema bg-superficie p-6 sm:p-10 md:mt-20">
           <p className={ANTETITULO}>Para estudiantes</p>
           <h2 id="titulo-postulacion" className="mt-2 text-3xl text-titulo">
-            Postulá a INNOVA
+            Postúlate a INNOVA
           </h2>
           {contenido?.postulacion && (
             <div className="mt-3 max-w-3xl space-y-3 text-texto">

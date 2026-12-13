@@ -187,8 +187,13 @@ class VinculacionTest extends TestCase
         $this->seed(VinculacionSeeder::class);
         $this->getJson('/api/vinculacion/contenido')->assertJsonPath('presentacion', 'Nuevo texto de introducción.');
 
+        // La introducción es opcional: vacía, la página no la muestra, y el seeder no la vuelve a cargar
+        $this->actingAs($editor)->putJson('/api/vinculacion/contenido', ['presentacion' => ''])->assertOk()->assertJsonPath('presentacion', '');
+        $this->seed(VinculacionSeeder::class);
+        $this->getJson('/api/vinculacion/contenido')->assertJsonPath('presentacion', '');
+
         $this->actingAs($editor)
-            ->putJson('/api/vinculacion/contenido', ['presentacion' => ''])
+            ->putJson('/api/vinculacion/contenido', ['presentacion' => str_repeat('a', 1501)])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('presentacion');
     }

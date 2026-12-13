@@ -91,7 +91,7 @@ const sinRepetidos =
   }
 
 /**
- * «Cómo contratar» y «Postulá a INNOVA» tienen la misma forma: un texto y una lista de nombres en orden.
+ * «Cómo contratar» y «Postúlate a INNOVA» tienen la misma forma: un texto y una lista de nombres en orden.
  * En el formulario se llaman texto y elementos; la API los envía con los nombres de cada Request.
  */
 const esquemaTextoYLista = (maximoNombre: number, maximoElementos: number, repetido: string) =>

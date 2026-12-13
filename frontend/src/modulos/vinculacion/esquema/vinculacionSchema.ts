@@ -29,8 +29,7 @@ export const introduccionSchema = z.object({
   presentacion: z
     .string()
     .trim()
-    .min(1, 'Escriba el texto de introducción.')
-    .max(LIMITE_INTRODUCCION, `Use como máximo ${LIMITE_INTRODUCCION} caracteres.`),
+    .max(LIMITE_INTRODUCCION, `Usa como máximo ${LIMITE_INTRODUCCION} caracteres.`),
 })
 
 export type DatosIntroduccion = z.infer<typeof introduccionSchema>

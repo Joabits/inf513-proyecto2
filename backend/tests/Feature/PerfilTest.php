@@ -188,8 +188,12 @@ class PerfilTest extends TestCase
         $this->subirFoto($cuenta, UploadedFile::fake()->image('yo.jpg', 400, 400))->assertOk();
         $ruta = $cuenta->fresh()->foto;
 
-        $cuenta->fresh()->delete();
+        // Como en el panel: la elimina un Director (nadie puede eliminar su propia cuenta). Borrarla con la misma
+        // sesión que subió la foto fallaba en PostgreSQL: la bitácora quedaba a nombre de la cuenta que se borraba.
+        $director = $this->cuenta(Rol::DIRECTOR, ['email' => 'director@uagrm.edu.bo']);
+        $this->actingAs($director)->deleteJson("/api/gestion/usuarios/{$cuenta->id}")->assertSuccessful();
 
+        $this->assertNull($cuenta->fresh());
         Storage::disk('public')->assertMissing($ruta);
     }
 }

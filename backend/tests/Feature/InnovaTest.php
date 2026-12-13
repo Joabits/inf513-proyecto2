@@ -14,6 +14,7 @@ use Database\Seeders\InnovaSeeder;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InnovaTest extends TestCase
@@ -79,7 +80,8 @@ class InnovaTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('contenido.recibe_solicitudes', false)
-            ->assertJsonPath('contenido.mision', null);
+            // Vaciado a propósito: se guarda '' (null es «nunca se guardó», y el seeder lo volvería a cargar)
+            ->assertJsonPath('contenido.mision', '');
 
         $this->assertDatabaseHas('innova', ['user_id' => $editor->id]);
         $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: presentación', 'detalle' => 'Cerró la recepción de solicitudes']);
@@ -156,7 +158,7 @@ class InnovaTest extends TestCase
             'recibe_solicitudes' => true,
             'whatsapp' => '',
             'tiktok' => '   ',
-        ])->assertOk()->assertJsonPath('contenido.whatsapp', null)->assertJsonPath('contenido.tiktok', null);
+        ])->assertOk()->assertJsonPath('contenido.whatsapp', '')->assertJsonPath('contenido.tiktok', '');
     }
 
     // ---------- Contenido de la Carrera (apartado 7) ----------
@@ -203,6 +205,24 @@ class InnovaTest extends TestCase
         $this->assertSame(3, ServicioInnova::count());
     }
 
+    public function test_el_seeder_no_vuelve_a_cargar_una_seccion_que_el_personal_vacio(): void
+    {
+        $this->seed(InnovaSeeder::class);
+        $editor = $this->cuenta();
+
+        // El personal oculta «Cómo contratar» y la postulación: sin texto ni lista
+        $this->actingAs($editor)->putJson('/api/innova/contratacion', ['contratacion' => '', 'etapas' => []])->assertOk();
+        $this->actingAs($editor)->putJson('/api/innova/postulacion', ['postulacion' => '', 'areas' => []])->assertOk();
+
+        $this->seed(InnovaSeeder::class);
+
+        $innova = Innova::sole();
+        $this->assertSame('', $innova->contratacion);
+        $this->assertSame('', $innova->postulacion);
+        $this->assertSame(0, EtapaInnova::count());
+        $this->assertSame(0, AreaInnova::count());
+    }
+
     public function test_el_editor_guarda_como_contratar_y_las_areas_en_orden(): void
     {
         $editor = $this->cuenta();
@@ -220,10 +240,15 @@ class InnovaTest extends TestCase
         $this->actingAs($editor)
             ->putJson('/api/innova/postulacion', ['postulacion' => '', 'areas' => [['nombre' => 'Finanzas'], ['nombre' => 'Marketing']]])
             ->assertOk()
-            ->assertJsonPath('contenido.postulacion', null)
+            ->assertJsonPath('contenido.postulacion', '')
             ->assertJsonPath('areas.0.nombre', 'Finanzas');
 
         $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: cómo contratar']);
+        // La bitácora dice qué cambió: el texto y las etapas, en orden (sin la cuenta que editó)
+        $cambios = json_decode(DB::table('bitacora')->where('recurso', 'Empresa Junior INNOVA: cómo contratar')->value('cambios'), true);
+        $this->assertSame('Escríbanos por WhatsApp o por correo.', $cambios['contratacion']['despues']);
+        $this->assertSame('Reunión inicial. · Propuesta. · Ejecución.', $cambios['etapas']['despues']);
+        $this->assertArrayNotHasKey('user_id', $cambios);
         $this->assertDatabaseHas('bitacora', ['user_id' => $editor->id, 'recurso' => 'Empresa Junior INNOVA: postulación de estudiantes']);
 
         $this->actingAs($editor)

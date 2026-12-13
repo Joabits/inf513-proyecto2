@@ -15,7 +15,7 @@ export function GestionPracticas() {
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
-        <TituloPagina titulo="Prácticas empresariales" subtitulo="Modalidades, requisitos y documentos que muestra la página de pasantías y prácticas." />
+        <TituloPagina titulo="Pasantías y prácticas empresariales" subtitulo="Modalidades, requisitos y documentos que muestra la página de pasantías y prácticas." />
         <Link
           to="/practicas"
           target="_blank"

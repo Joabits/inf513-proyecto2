@@ -30,7 +30,8 @@ export function FormIntroduccion({ presentacion }: { presentacion: string | null
       <Campo
         id="vinculacion-presentacion"
         etiqueta="Texto de introducción"
-        ayuda="Se muestra arriba de la lista, en la página pública. Deje una línea en blanco para separar párrafos."
+        ayuda="Se muestra arriba de la lista, en la página pública. Deja una línea en blanco para separar párrafos. Si lo dejas vacío, la página no muestra introducción."
+        opcional
         error={errors.presentacion?.message}
         usados={texto?.length}
         limite={LIMITE_INTRODUCCION}

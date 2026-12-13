@@ -5,21 +5,26 @@ namespace Database\Seeders;
 use App\Modulos\Innova\AreaInnova;
 use App\Modulos\Innova\EtapaInnova;
 use App\Modulos\Innova\Innova;
-use App\Modulos\Innova\ProyectoInnova;
 use App\Modulos\Innova\ServicioInnova;
 use Illuminate\Database\Seeder;
 
 /**
  * Empresa Junior INNOVA: los textos que entregó la Carrera (apartado 7 «Vinculación y Extensión», diciembre de 2026).
  *
- * Solo se carga lo que falta, para no borrar lo que edite el personal desde el panel. La excepción es el contenido de
- * ejemplo que se cargó antes de recibir la información: si la presentación o los servicios siguen siendo
- * exactamente ese ejemplo, se reemplazan por los de la Carrera. Los proyectos no se cargan: la Carrera no los envió.
+ * Solo se carga lo que nunca se guardó desde el panel, para no pisar lo que edite el personal:
+ * - un texto en null nunca se guardó; si el personal lo vacía, el panel guarda '' y aquí se respeta;
+ * - las etapas y las áreas se cargan junto con el texto de su sección, la primera vez;
+ * - los servicios, solo al crear INNOVA o si siguen siendo exactamente los de ejemplo.
+ * El contenido de ejemplo que se cargó antes de recibir la información (presentación, misión y servicios) se reemplaza
+ * por el de la Carrera mientras siga intacto, cada campo por separado. Los proyectos no se cargan: la Carrera no los
+ * envió.
  */
 class InnovaSeeder extends Seeder
 {
-    /** Presentación de ejemplo de la primera versión: si sigue intacta, nadie la editó. */
+    /** Textos de ejemplo de la primera versión: si siguen intactos, nadie los editó. */
     private const PRESENTACION_EJEMPLO = 'INNOVA es la Empresa Junior de la Carrera de Administración de Empresas: un equipo de estudiantes que, con la guía de docentes de la Carrera, brinda asesoría a emprendedores, pequeñas empresas y organizaciones de Santa Cruz.';
+
+    private const MISION_EJEMPLO = 'Acompañar a emprendedores y organizaciones con soluciones de gestión empresarial, mientras los estudiantes ponen en práctica lo aprendido en la Carrera.';
 
     private const SERVICIOS_EJEMPLO = ['Plan de negocios', 'Estudio de mercado', 'Diagnóstico organizacional', 'Capacitación empresarial'];
 
@@ -64,42 +69,46 @@ class InnovaSeeder extends Seeder
     public function run(): void
     {
         $innova = Innova::first() ?? new Innova(['recibe_solicitudes' => true]);
+        $nueva = ! $innova->exists;
+        $ejemplos = ['presentacion' => self::PRESENTACION_EJEMPLO, 'mision' => self::MISION_EJEMPLO];
 
-        if (! $innova->exists || $innova->presentacion === self::PRESENTACION_EJEMPLO) {
-            $innova->fill(self::TEXTOS);
+        foreach (self::TEXTOS as $campo => $texto) {
+            $actual = $innova->{$campo};
+            if ($nueva || $actual === null || $actual === ($ejemplos[$campo] ?? null)) {
+                $innova->{$campo} = $texto;
+            }
         }
-        // Un campo vacío puede ser a propósito: el contacto se carga solo si nunca se llenó ninguno de sus datos,
-        // y el texto de cada sección, solo si su lista también está vacía (la sección nunca se editó).
-        if (collect(self::CONTACTO)->keys()->every(fn ($campo) => blank($innova->{$campo}))) {
+
+        // El contacto va junto: se carga si nunca se guardó ninguno de sus datos
+        if (collect(self::CONTACTO)->keys()->every(fn ($campo) => $innova->{$campo} === null)) {
             $innova->fill(self::CONTACTO);
         }
-        $listaVacia = [
-            'contratacion' => ! EtapaInnova::exists(),
-            'postulacion' => ! AreaInnova::exists(),
-            'interaccion_social' => ! ProyectoInnova::exists(),
-        ];
+
+        // Cada sección (texto + lista) se carga la primera vez; después es del personal, aunque la deje vacía
+        $cargarEtapas = $innova->contratacion === null && ! EtapaInnova::exists();
+        $cargarAreas = $innova->postulacion === null && ! AreaInnova::exists();
         foreach (self::SECCIONES as $campo => $texto) {
-            if ($listaVacia[$campo] && blank($innova->{$campo})) {
+            if ($innova->{$campo} === null) {
                 $innova->{$campo} = $texto;
             }
         }
         $innova->save();
 
         $actuales = ServicioInnova::orderBy('orden')->pluck('nombre')->all();
-        if ($actuales === [] || $actuales === self::SERVICIOS_EJEMPLO) {
+        if ($nueva || $actuales === self::SERVICIOS_EJEMPLO) {
             ServicioInnova::query()->delete();
             foreach (self::SERVICIOS as $orden => [$nombre, $descripcion]) {
                 ServicioInnova::create(compact('nombre', 'descripcion', 'orden'));
             }
         }
 
-        if (! EtapaInnova::exists()) {
+        if ($cargarEtapas) {
             foreach (self::ETAPAS as $orden => $nombre) {
                 EtapaInnova::create(compact('nombre', 'orden'));
             }
         }
 
-        if (! AreaInnova::exists()) {
+        if ($cargarAreas) {
             foreach (self::AREAS as $orden => $nombre) {
                 AreaInnova::create(compact('nombre', 'orden'));
             }

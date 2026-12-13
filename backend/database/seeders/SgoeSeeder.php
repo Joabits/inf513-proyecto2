@@ -47,7 +47,7 @@ class SgoeSeeder extends Seeder
 
     public function run(): void
     {
-        $categoria = Categoria::firstOrCreate(['nombre' => self::CATEGORIA]);
+        $categoria = Categoria::buscarOCrear(self::CATEGORIA);
 
         if (! Sgoe::exists()) {
             Sgoe::create([

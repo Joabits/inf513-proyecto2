@@ -8,7 +8,7 @@ class ContenidoRequest extends FormRequest
 {
     public function rules(): array
     {
-        return ['presentacion' => ['required', 'string', 'max:1500']];
+        return ['presentacion' => ['nullable', 'string', 'max:1500']];
     }
 
     public function attributes(): array

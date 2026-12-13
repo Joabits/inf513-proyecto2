@@ -4,7 +4,7 @@ namespace App\Modulos\Innova;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** «Postulá a INNOVA»: el texto para los estudiantes y las áreas a las que pueden postularse. */
+/** «Postúlate a INNOVA»: el texto para los estudiantes y las áreas a las que pueden postularse. */
 class PostulacionRequest extends FormRequest
 {
     public const MAXIMO = 10;

@@ -4,6 +4,7 @@ namespace App\Modulos\Vinculacion;
 
 use App\Compartido\Servicios\Bitacora;
 use App\Http\Controllers\Controller as BaseController;
+use Illuminate\Support\Arr;
 
 /** Texto de introducción de la página «Convenios y vinculación». */
 class ContenidoController extends BaseController
@@ -20,11 +21,12 @@ class ContenidoController extends BaseController
         $contenido = Contenido::first() ?? new Contenido;
         $antes = $contenido->getAttributes();
 
-        $contenido->fill($request->validated());
+        // La introducción es opcional: vacía, la página no la muestra (la columna no admite null)
+        $contenido->presentacion = $request->validated()['presentacion'] ?? '';
         $contenido->user_id = $request->user()->id;
         $contenido->save();
 
-        $cambios = $antes === [] ? null : Bitacora::comparar($antes, $contenido);
+        $cambios = $antes === [] ? null : (Arr::except(Bitacora::comparar($antes, $contenido) ?? [], ['user_id']) ?: null);
         $this->bitacora->accion($request->user(), 'editar', 'Convenios y vinculación: introducción', null, $cambios);
 
         return $this->mostrar();

@@ -5,6 +5,7 @@ namespace App\Modulos\Innova;
 use App\Compartido\Servicios\Bitacora;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,7 +30,9 @@ class InnovaService
         $innova = Innova::first() ?? new Innova;
         $antes = $innova->exists ? $innova->recibe_solicitudes : null;
 
-        $innova->fill($datos);
+        // Un campo que el personal deja vacío se guarda vacío (''), no null: así InnovaSeeder sabe que fue a propósito
+        // y no vuelve a cargar el texto de la Carrera (null = nunca se guardó desde el panel).
+        $innova->fill(array_map(fn ($valor) => $valor ?? '', $datos));
         $innova->user_id = $usuario->id;
         $innova->save();
 
@@ -37,12 +40,15 @@ class InnovaService
             ? ($innova->recibe_solicitudes ? 'Abrió la recepción de solicitudes' : 'Cerró la recepción de solicitudes')
             : null;
 
-        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: presentación', $detalle);
+        $cambios = Arr::except(Bitacora::diferencias($innova) ?? [], ['user_id']);
+        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: presentación', $detalle, $cambios ?: null);
     }
 
     /** La lista se edita completa: su posición es el orden en que se muestra. */
     public function guardarServicios(array $servicios, User $usuario): void
     {
+        $antes = ServicioInnova::orderBy('orden')->pluck('nombre')->all();
+
         DB::transaction(function () use ($servicios) {
             ServicioInnova::query()->delete();
 
@@ -51,43 +57,50 @@ class InnovaService
             }
         });
 
-        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: servicios');
+        $cambios = Bitacora::compararLista('servicios', $antes, array_column($servicios, 'nombre'));
+        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: servicios', null, $cambios ?: null);
     }
 
     /** «Cómo contratar»: el texto y las etapas se guardan juntos. */
     public function guardarContratacion(array $datos, User $usuario): void
     {
-        $this->guardarSeccion('contratacion', $datos['contratacion'] ?? null, EtapaInnova::class, $datos['etapas'], $usuario);
-        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: cómo contratar');
+        $cambios = $this->guardarSeccion('contratacion', $datos['contratacion'] ?? null, EtapaInnova::class, 'etapas', $datos['etapas'], $usuario);
+        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: cómo contratar', null, $cambios);
     }
 
-    /** «Postulá a INNOVA»: el texto y las áreas se guardan juntos. */
+    /** «Postúlate a INNOVA»: el texto y las áreas se guardan juntos. */
     public function guardarPostulacion(array $datos, User $usuario): void
     {
-        $this->guardarSeccion('postulacion', $datos['postulacion'] ?? null, AreaInnova::class, $datos['areas'], $usuario);
-        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: postulación de estudiantes');
+        $cambios = $this->guardarSeccion('postulacion', $datos['postulacion'] ?? null, AreaInnova::class, 'areas', $datos['areas'], $usuario);
+        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: postulación de estudiantes', null, $cambios);
     }
 
     public function guardarProyectos(array $datos, User $usuario): void
     {
-        $this->guardarSeccion('interaccion_social', $datos['interaccion_social'] ?? null, ProyectoInnova::class, $datos['proyectos'], $usuario);
-        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: proyectos', count($datos['proyectos']).' proyecto(s)');
+        $cambios = $this->guardarSeccion('interaccion_social', $datos['interaccion_social'] ?? null, ProyectoInnova::class, 'proyectos', $datos['proyectos'], $usuario);
+        $this->bitacora->accion($usuario, 'editar', 'Empresa Junior INNOVA: proyectos', count($datos['proyectos']).' proyecto(s)', $cambios);
     }
 
     /**
      * Guarda el texto de una sección y reemplaza su lista completa: la posición es el orden en que se muestra.
-     * Las listas cuelgan de la presentación, así que primero tiene que existir.
+     * Las listas cuelgan de la presentación, así que primero tiene que existir. Devuelve qué cambió, para la bitácora.
+     *
+     * Un texto vacío se guarda como '' (no null): así InnovaSeeder sabe que el personal vació la sección a propósito
+     * y no vuelve a cargarla.
      *
      * @param  class-string<Model>  $modelo
      */
-    private function guardarSeccion(string $columna, ?string $texto, string $modelo, array $lista, User $usuario): void
+    private function guardarSeccion(string $columna, ?string $texto, string $modelo, string $nombreLista, array $lista, User $usuario): ?array
     {
         $innova = Innova::first() ?? throw ValidationException::withMessages([
             $columna => 'Primero guarde la presentación de INNOVA y después esta sección.',
         ]);
 
+        $nombre = $modelo === ProyectoInnova::class ? 'titulo' : 'nombre';
+        $listaAntes = $modelo::orderBy('orden')->pluck($nombre)->all();
+
         DB::transaction(function () use ($innova, $columna, $texto, $modelo, $lista, $usuario) {
-            $innova->{$columna} = $texto;
+            $innova->{$columna} = $texto ?? '';
             $innova->user_id = $usuario->id;
             $innova->save();
 
@@ -96,5 +109,13 @@ class InnovaService
                 $modelo::create([...$fila, 'orden' => $orden]);
             }
         });
+
+        $cambios = [
+            ...(Bitacora::diferencias($innova) ?? []),
+            ...Bitacora::compararLista($nombreLista, $listaAntes, array_column($lista, $nombre)),
+        ];
+        unset($cambios['user_id']);
+
+        return $cambios ?: null;
     }
 }

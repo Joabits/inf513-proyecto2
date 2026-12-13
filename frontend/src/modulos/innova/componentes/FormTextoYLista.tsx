@@ -19,6 +19,8 @@ export interface SeccionTextoYLista {
   ayudaTexto: string
   /** Singular, para los botones y las etiquetas: «etapa», «área» */
   elemento: string
+  /** Para los botones de cada fila: «Subir la etapa 2», «Quitar el área 1» */
+  articulo: 'el' | 'la'
   /** «Agregar etapa», «Agregar área» */
   agregar: string
   vacia: string
@@ -31,7 +33,7 @@ export interface SeccionTextoYLista {
   leer: (info: InformacionInnova) => { texto: string | null; elementos: ElementoInnova[] }
 }
 
-/** «Cómo contratar» y «Postulá a INNOVA»: un texto y una lista de nombres que se guarda completa, en orden. */
+/** «Cómo contratar» y «Postúlate a INNOVA»: un texto y una lista de nombres que se guarda completa, en orden. */
 const valoresDe = ({ texto, elementos }: ReturnType<SeccionTextoYLista['leer']>): DatosTextoYLista => ({
   texto: texto ?? '',
   elementos: elementos.map(({ nombre }) => ({ nombre })),
@@ -88,7 +90,7 @@ export function FormTextoYLista({ seccion, info }: { seccion: SeccionTextoYLista
             key={campo.id}
             numero={i + 1}
             total={fields.length}
-            nombre={`${elemento} ${i + 1}`}
+            nombre={`${seccion.articulo} ${elemento} ${i + 1}`}
             alSubir={() => move(i, i - 1)}
             alBajar={() => move(i, i + 1)}
             alQuitar={() => remove(i)}
