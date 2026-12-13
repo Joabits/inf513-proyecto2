@@ -45,7 +45,7 @@ function PanelPrograma({ editable }: { editable: boolean }) {
     <fieldset disabled={!editable} className="min-w-0 space-y-6">
       {!editable && (
         <p className="rounded-tema border border-borde-tarjeta bg-tarjeta p-4 text-sm text-texto-suave sombra-suave">
-          Su rol puede ver esta información, pero no modificarla.
+          Tu rol puede ver esta información, pero no modificarla.
         </p>
       )}
       <FormProgramaAlumni contenido={data.contenido} />
@@ -164,14 +164,14 @@ export function GestionGraduados() {
 
       {activa === 'graduados' && exportar.isError && (
         <div className="mb-4">
-          <MensajeError texto="No se pudo exportar la lista de graduados. Intente nuevamente." />
+          <MensajeError texto="No se pudo exportar la lista de graduados. Intenta nuevamente." />
         </div>
       )}
 
       {creando && (
         <Modal
           titulo="Registrar graduado"
-          descripcion="Complete los datos del graduado. La foto y la cuenta para ingresar al portal son opcionales."
+          descripcion="Completa los datos del graduado. La foto y la cuenta para ingresar al portal son opcionales."
           alCerrar={() => setCreando(false)}
         >
           <FormularioGraduadoPanel
@@ -248,7 +248,7 @@ export function GestionGraduados() {
 
         {isError && (
           <div className="space-y-3">
-            <MensajeError texto="No se pudo cargar la lista de graduados. Intente nuevamente." />
+            <MensajeError texto="No se pudo cargar la lista de graduados. Intenta nuevamente." />
             <Boton type="button" variante="borde" onClick={() => refetch()} className="text-sm">
               Reintentar
             </Boton>
@@ -261,7 +261,7 @@ export function GestionGraduados() {
               <strong className="text-acento">
                 {pendientes === 1 ? '1 graduado solicitó su cuenta' : `${pendientes} graduados solicitaron su cuenta`}
               </strong>{' '}
-              desde el portal. Revise sus datos y apruebe la cuenta para que puedan ingresar, o rechace la solicitud si no es
+              desde el portal. Revisa sus datos y aprueba la cuenta para que puedan ingresar, o rechaza la solicitud si no es
               graduado de la Carrera.
             </p>
             {/* Sigue en su lugar al pulsarlo (el foco no se pierde) y sirve para volver a ver a todos */}

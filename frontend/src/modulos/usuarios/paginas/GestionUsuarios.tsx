@@ -47,7 +47,7 @@ export function GestionUsuarios() {
       {creando && (
         <Modal
           titulo="Nueva cuenta"
-          descripcion="Comunique la contraseña a la persona en forma personal: el portal no la envía por correo."
+          descripcion="Comunica la contraseña a la persona en forma personal: el portal no la envía por correo."
           alCerrar={() => setCreando(false)}
         >
           <FormNuevoUsuario alTerminar={() => setCreando(false)} />

@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const esquemaContenido = z.object({
-  presentacion: z.string().trim().min(20, 'Escriba al menos 20 caracteres.').max(2000, 'Use como máximo 2000 caracteres.'),
+  presentacion: z.string().trim().min(20, 'Escribe al menos 20 caracteres.').max(2000, 'Usa como máximo 2000 caracteres.'),
   colaboradores: opcional(4000),
 })
 
@@ -14,13 +14,13 @@ export type DatosContenido = z.infer<typeof esquemaContenido>
 
 /** Los números llegan como texto del formulario y se envían tal cual; el servidor los vuelve a revisar. */
 export const esquemaEdicion = z.object({
-  volumen: z.string().trim().regex(/^([1-9]\d?)?$/, 'Use un número de 1 a 99 o déjelo vacío.'),
-  numero: z.string().trim().regex(/^[1-9]\d{0,2}$/, 'Escriba el número de la edición (de 1 a 999).'),
+  volumen: z.string().trim().regex(/^([1-9]\d?)?$/, 'Usa un número de 1 a 99 o déjalo vacío.'),
+  numero: z.string().trim().regex(/^[1-9]\d{0,2}$/, 'Escribe el número de la edición (de 1 a 999).'),
   anio: z
     .string()
     .trim()
-    .regex(/^\d{4}$/, 'Escriba el año con cuatro cifras.')
-    .refine((anio) => Number(anio) >= 1990 && Number(anio) <= new Date().getFullYear() + 1, 'Escriba un año entre 1990 y el próximo.'),
+    .regex(/^\d{4}$/, 'Escribe el año con cuatro cifras.')
+    .refine((anio) => Number(anio) >= 1990 && Number(anio) <= new Date().getFullYear() + 1, 'Escribe un año entre 1990 y el próximo.'),
   titulo: opcional(160),
   descripcion: opcional(1000),
   publicada: z.boolean(),
@@ -49,7 +49,7 @@ export function problemaDePdf(archivo: File) {
 
 /** Revisa la portada al elegirla, para no esperar a la respuesta del servidor. */
 export async function problemaDePortada(archivo: File, url: string) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) return 'Use una imagen JPG, PNG o WebP.'
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) return 'Usa una imagen JPG, PNG o WebP.'
   if (archivo.size > MAXIMO_PORTADA_MB * 1024 * 1024) return `La portada no debe pesar más de ${MAXIMO_PORTADA_MB} MB.`
 
   const imagen = new Image()

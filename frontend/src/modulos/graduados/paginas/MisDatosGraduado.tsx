@@ -22,14 +22,14 @@ export function MisDatosGraduado() {
     <div>
       <TituloPagina
         titulo="Mis datos de graduado"
-        subtitulo="Registre y mantenga al día sus datos para que la Carrera pueda acompañar a sus titulados."
+        subtitulo="Registra y mantén al día tus datos para que la Carrera pueda acompañar a sus titulados."
       />
 
       {isPending && <EstadoCarga />}
 
       {isError && (
         <div className="space-y-4 py-8 text-center">
-          <MensajeError texto="No se pudieron cargar sus datos. Revise su conexión e intente de nuevo." />
+          <MensajeError texto="No se pudieron cargar tus datos. Revisa tu conexión e intenta de nuevo." />
           <Boton type="button" variante="borde" onClick={() => refetch()} className="text-sm">
             Reintentar
           </Boton>
@@ -42,10 +42,10 @@ export function MisDatosGraduado() {
 
           <p className="mb-5 text-sm leading-relaxed text-texto-suave">
             {graduado
-              ? 'Estos son los datos que tiene registrados. Corrija lo que haya cambiado y guarde.'
-              : 'Todavía no registró sus datos. Complete el formulario para aparecer en el directorio de graduados.'}{' '}
-            En el directorio público solo se muestran su nombre, su foto (si la hay), sus gestiones, la modalidad y el tema de
-            graduación; su situación laboral nunca se publica.
+              ? 'Estos son los datos que tienes registrados. Corrige lo que haya cambiado y guarda.'
+              : 'Todavía no registraste tus datos. Completa el formulario para aparecer en el directorio de graduados.'}{' '}
+            En el directorio público solo se muestran tu nombre, tu foto (si la hay), tus gestiones, la modalidad y el tema de
+            graduación; tu situación laboral nunca se publica.
           </p>
 
           {!guardado && pendienteDe(graduado ?? null) && (
@@ -56,7 +56,7 @@ export function MisDatosGraduado() {
 
           {guardado && (
             <p role="status" className="mb-5 rounded-tema bg-chip px-4 py-3 text-sm font-semibold text-sobre-chip">
-              Sus datos se guardaron.
+              Tus datos se guardaron.
             </p>
           )}
 

@@ -40,7 +40,7 @@ export function GestionDocentes() {
 
       {ordenar.isError && (
         <p role="alert" className="mb-6 text-sm font-semibold text-acento">
-          No se pudo guardar el nuevo orden. Recargue la página e intente de nuevo.
+          No se pudo guardar el nuevo orden. Recarga la página e intenta de nuevo.
         </p>
       )}
 

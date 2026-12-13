@@ -44,7 +44,7 @@ export function FormLineas({ lineas }: { lineas: Linea[] }) {
       <div>
         <h2 className="text-lg font-bold text-titulo">Líneas de investigación</h2>
         <p className="text-sm text-texto-suave">
-          Orientan los proyectos, los trabajos de grado y la producción científica. Una línea con proyectos no se puede quitar: primero cambie
+          Orientan los proyectos, los trabajos de grado y la producción científica. Una línea con proyectos no se puede quitar: primero cambia
           esos proyectos de línea.
         </p>
       </div>

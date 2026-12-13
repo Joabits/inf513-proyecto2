@@ -28,6 +28,6 @@ class GuardarHitosRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['hitos.*.anio.between' => 'Escriba un año entre '.self::PRIMER_ANIO.' y '.now()->year.'.'];
+        return ['hitos.*.anio.between' => 'Escribe un año entre '.self::PRIMER_ANIO.' y '.now()->year.'.'];
     }
 }

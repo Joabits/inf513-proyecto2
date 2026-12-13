@@ -57,7 +57,7 @@ export function GestionSgoe() {
         <>
           {!editable && (
             <p className="mb-6 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 text-sm text-texto-suave sombra-suave">
-              Su rol puede ver esta información, pero no modificarla.
+              Tu rol puede ver esta información, pero no modificarla.
             </p>
           )}
 
@@ -80,7 +80,7 @@ export function GestionSgoe() {
                 <FormCompromisos compromisos={data.compromisos} />
               </fieldset>
             ) : (
-              <p className="text-texto-suave">Primero guarde los textos de la página; después, los compromisos.</p>
+              <p className="text-texto-suave">Primero guarda los textos de la página; después, los compromisos.</p>
             )}
           </div>
           <div role="tabpanel" id="panel-mapa" aria-labelledby="pestana-mapa" hidden={activa !== 'mapa'} className="pt-6">
@@ -89,14 +89,14 @@ export function GestionSgoe() {
                 <FormProcesos procesos={data.procesos} />
               </fieldset>
             ) : (
-              <p className="text-texto-suave">Primero guarde los textos de la página; después, el mapa de procesos.</p>
+              <p className="text-texto-suave">Primero guarda los textos de la página; después, el mapa de procesos.</p>
             )}
           </div>
           <div role="tabpanel" id="panel-foto" aria-labelledby="pestana-foto" hidden={activa !== 'foto'} className="pt-6">
             {data.contenido ? (
               <FormFotoSgoe contenido={data.contenido} editable={editable} />
             ) : (
-              <p className="text-texto-suave">Primero guarde los textos de la página; después, la foto.</p>
+              <p className="text-texto-suave">Primero guarda los textos de la página; después, la foto.</p>
             )}
           </div>
         </>

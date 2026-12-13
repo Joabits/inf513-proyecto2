@@ -182,10 +182,10 @@ class MallaService
             return;
         }
         if ($plan->estado === PlanEstudios::VIGENTE) {
-            throw ValidationException::withMessages(['estado' => 'El plan vigente no se puede ocultar ni pasar a anterior: primero publique otro plan como vigente.']);
+            throw ValidationException::withMessages(['estado' => 'El plan vigente no se puede ocultar ni pasar a anterior: primero publica otro plan como vigente.']);
         }
         if ($estado === PlanEstudios::VIGENTE && ! $plan->materias()->exists()) {
-            throw ValidationException::withMessages(['estado' => 'Agregue las materias del plan antes de publicarlo como vigente.']);
+            throw ValidationException::withMessages(['estado' => 'Agrega las materias del plan antes de publicarlo como vigente.']);
         }
 
         DB::transaction(function () use ($plan, $estado) {
@@ -202,7 +202,7 @@ class MallaService
     public function eliminarPlan(PlanEstudios $plan, User $usuario): void
     {
         if ($plan->estado === PlanEstudios::VIGENTE) {
-            throw ValidationException::withMessages(['estado' => 'El plan vigente no se puede eliminar: primero publique otro plan como vigente.']);
+            throw ValidationException::withMessages(['estado' => 'El plan vigente no se puede eliminar: primero publica otro plan como vigente.']);
         }
 
         $plan->delete();

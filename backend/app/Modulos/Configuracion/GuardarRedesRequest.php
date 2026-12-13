@@ -34,7 +34,7 @@ class GuardarRedesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'redes.*.red.in' => 'Elija una red de la lista.',
+            'redes.*.red.in' => 'Elige una red de la lista.',
             'redes.*.red.distinct' => 'Esa red ya está en la lista.',
             'redes.*.url.url' => 'El enlace debe ser una dirección web que empiece con https://.',
         ];

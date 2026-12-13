@@ -89,7 +89,7 @@ class ActualizarInnovaRequest extends FormRequest
 
     public function messages(): array
     {
-        $mensajes = ['whatsapp.regex' => 'Escriba el número de WhatsApp, por ejemplo 75518122 o, si no es de Bolivia, con el código de país.'];
+        $mensajes = ['whatsapp.regex' => 'Escribe el número de WhatsApp, por ejemplo 75518122 o, si no es de Bolivia, con el código de país.'];
 
         foreach (array_keys(self::REDES) as $red) {
             $mensajes["$red.url"] = 'El enlace debe ser una dirección web que empiece con https://.';

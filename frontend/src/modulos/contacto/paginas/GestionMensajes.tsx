@@ -61,7 +61,7 @@ export function GestionMensajes() {
       {/* Mismo encabezado que las demás secciones del panel */}
       <TituloPagina
         titulo="Atención de Mensajes de Contacto"
-        subtitulo="Revise y responda las consultas y mensajes enviados por los visitantes del portal."
+        subtitulo="Revisa y responde las consultas y mensajes enviados por los visitantes del portal."
       />
 
       {/* Filtros */}
@@ -122,7 +122,7 @@ export function GestionMensajes() {
 
       {isError && (
         <div className="rounded-tema border border-primario/30 bg-primario/10 p-4 text-center font-semibold text-acento">
-          Ocurrió un error al cargar los mensajes de contacto. Por favor intente nuevamente.
+          Ocurrió un error al cargar los mensajes de contacto. Por favor intenta nuevamente.
         </div>
       )}
 
@@ -296,7 +296,7 @@ function DetalleMensaje({ mensaje, alTerminar }: { mensaje: MensajeContacto; alT
             rows={4}
             value={respuesta}
             onChange={(e) => setRespuesta(e.target.value)}
-            placeholder="Escriba la respuesta enviada al usuario o una nota interna sobre la atención..."
+            placeholder="Escribe la respuesta enviada al usuario o una nota interna sobre la atención..."
             className="w-full rounded-tema border border-borde bg-fondo p-3 text-sm text-texto placeholder:text-texto/50 focus:border-acento focus:outline-none"
           />
         </div>
@@ -311,7 +311,7 @@ function DetalleMensaje({ mensaje, alTerminar }: { mensaje: MensajeContacto; alT
 
       {(atenderMutation.isError || eliminarMutation.isError) && (
         <p role="alert" className="text-sm font-semibold text-acento">
-          No se pudo guardar el cambio. Revise su conexión e intente de nuevo.
+          No se pudo guardar el cambio. Revisa tu conexión e intenta de nuevo.
         </p>
       )}
 

@@ -59,7 +59,7 @@ export function GestionEventos() {
     <div className="space-y-6">
       {/* Mismo encabezado que las demás secciones del panel. mb-0: el título ya trae su margen (anula el space-y) */}
       <div className="mb-0 flex flex-wrap items-start justify-between gap-x-6">
-        <TituloPagina titulo="Gestión de Eventos Académicos" subtitulo="Cree, edite y administre los eventos que se muestran en el portal." />
+        <TituloPagina titulo="Gestión de Eventos Académicos" subtitulo="Crea, edita y administra los eventos que se muestran en el portal." />
         {puedeCrear && (
           <Boton onClick={abrirNuevo} className="mb-6">
             Nuevo evento
@@ -90,7 +90,7 @@ export function GestionEventos() {
         </div>
       ) : !eventos || eventos.length === 0 ? (
         <div className="rounded-tema border border-borde bg-fondo p-12 text-center text-texto">
-          No hay eventos registrados.{puedeCrear && ' Presione «Nuevo evento» para crear el primero.'}
+          No hay eventos registrados.{puedeCrear && ' Presiona «Nuevo evento» para crear el primero.'}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-tema border border-borde bg-fondo">

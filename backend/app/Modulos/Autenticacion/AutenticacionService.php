@@ -52,7 +52,7 @@ class AutenticacionService
             $this->bitacora->ingresoFallido($correo);
 
             if ($this->solicitudPendiente($correo, $clave)) {
-                throw ValidationException::withMessages(['email' => 'Su solicitud de cuenta todavía no fue aprobada. La Carrera revisará sus datos y activará su cuenta; si ya pasó un tiempo, consulte en la Dirección de Carrera.']);
+                throw ValidationException::withMessages(['email' => 'Tu solicitud de cuenta todavía no fue aprobada. La Carrera revisará tus datos y activará tu cuenta; si ya pasó un tiempo, consulta en la Dirección de Carrera.']);
             }
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);

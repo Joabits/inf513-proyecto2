@@ -18,7 +18,7 @@ export const gestion = (
   cual: 'ingreso' | 'egreso',
   mensajes = {
     obligatoria: `La gestión de ${cual} es obligatoria.`,
-    formato: `Escriba la gestión de ${cual} como I-2019 o II-2024: el semestre (I o II), un guion y el año.`,
+    formato: `Escribe la gestión de ${cual} como I-2019 o II-2024: el semestre (I o II), un guion y el año.`,
   },
 ) =>
   z
@@ -81,9 +81,9 @@ export const graduadoSchema = z.object({
   gestion_egreso: gestion('egreso'),
   modalidad: z
     .string()
-    .min(1, 'Elija la modalidad de graduación.')
+    .min(1, 'Elige la modalidad de graduación.')
     // «: boolean» para que el tipo siga siendo string: el formulario empieza vacío
-    .refine((valor): boolean => valor === '' || esModalidad(valor), { message: 'Elija una modalidad de la lista.' }),
+    .refine((valor): boolean => valor === '' || esModalidad(valor), { message: 'Elige una modalidad de la lista.' }),
   titulo_tema: z
     .string()
     .trim()
@@ -112,22 +112,22 @@ export const graduadoPanelSchema = graduadoSchema
     const falta = (campo: 'correo' | 'password' | 'password_confirmation', mensaje: string) =>
       contexto.addIssue({ code: 'custom', path: [campo], message: mensaje })
 
-    if (datos.crear_cuenta && !datos.correo) falta('correo', 'Escriba el correo del graduado: con él ingresará al portal.')
+    if (datos.crear_cuenta && !datos.correo) falta('correo', 'Escribe el correo del graduado: con él ingresará al portal.')
     if (!datos.crear_cuenta && !datos.cambiar_clave) return
 
     if (!datos.password) {
-      falta('password', 'Escriba una contraseña para la cuenta del graduado.')
+      falta('password', 'Escribe una contraseña para la cuenta del graduado.')
     } else {
       const revision = clave.safeParse(datos.password)
       if (!revision.success) falta('password', revision.error.issues[0].message)
     }
-    if (!datos.password_confirmation) falta('password_confirmation', 'Repita la contraseña.')
+    if (!datos.password_confirmation) falta('password_confirmation', 'Repite la contraseña.')
     else if (datos.password !== datos.password_confirmation) falta('password_confirmation', 'Las contraseñas no coinciden.')
   })
 
 export type GraduadoPanelValores = z.infer<typeof graduadoPanelSchema>
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 /**
  * CU-10 «Mis datos de graduado»: los datos académicos y el seguimiento a titulados (Programa ALUMNI CAE).
@@ -152,13 +152,13 @@ export const misDatosSchema = graduadoSchema
     if (datos.participa !== 'si') return
 
     const falta = (campo: keyof typeof datos, mensaje: string) => contexto.addIssue({ code: 'custom', path: [campo], message: mensaje })
-    if (!datos.situacion_laboral) falta('situacion_laboral', 'Elija a qué se dedica actualmente.')
+    if (!datos.situacion_laboral) falta('situacion_laboral', 'Elige a qué te dedicas actualmente.')
     if (datos.situacion_laboral === 'dependiente') {
-      if (!datos.empresa) falta('empresa', 'Escriba la empresa o institución donde trabaja.')
-      if (!datos.sector) falta('sector', 'Elija el sector de la empresa o institución.')
+      if (!datos.empresa) falta('empresa', 'Escribe la empresa o institución donde trabajas.')
+      if (!datos.sector) falta('sector', 'Elige el sector de la empresa o institución.')
     }
     if ((datos.situacion_laboral === 'dependiente' || datos.situacion_laboral === 'independiente') && !datos.area_desempeno) {
-      falta('area_desempeno', 'Elija el área en la que trabaja.')
+      falta('area_desempeno', 'Elige el área en la que trabajas.')
     }
   })
 

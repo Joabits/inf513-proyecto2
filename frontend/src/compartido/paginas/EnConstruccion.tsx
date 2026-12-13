@@ -20,7 +20,7 @@ export function EnConstruccion() {
       <section className="mx-auto flex max-w-xl flex-col items-center py-6 text-center">
         <ChipIcono icono={IconoConstruccion} tamano="lg" />
         <h2 className="mt-5 text-2xl text-titulo">Sección en construcción</h2>
-        <p className="mt-2 text-texto-suave">Estamos preparando esta sección. Vuelva a visitarla pronto.</p>
+        <p className="mt-2 text-texto-suave">Estamos preparando esta sección. Vuelve a visitarla pronto.</p>
         <Link
           to={enPanel ? '/gestion' : '/'}
           className="mt-7 inline-flex items-center gap-2 rounded-tema bg-primario px-5 py-2.5 font-semibold text-sobre-primario transition-colors hover:bg-marino"

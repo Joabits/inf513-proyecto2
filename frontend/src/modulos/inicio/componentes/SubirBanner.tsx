@@ -16,7 +16,7 @@ const MAXIMO_MB = 4
 
 /** Revisa la imagen al elegirla, para no esperar a la respuesta del servidor. */
 async function problemaDeImagen(archivo: File, url: string) {
-  if (!TIPOS.includes(archivo.type)) return 'Use una imagen JPG, PNG o WebP.'
+  if (!TIPOS.includes(archivo.type)) return 'Usa una imagen JPG, PNG o WebP.'
   if (archivo.size > MAXIMO_MB * 1024 * 1024) return `La imagen no debe pesar más de ${MAXIMO_MB} MB.`
 
   const imagen = new Image()
@@ -58,7 +58,7 @@ export function SubirBanner({ deshabilitado }: { deshabilitado: boolean }) {
 
   function enviar(datos: DatosBanner) {
     if (!archivo) {
-      setErrorArchivo('Elija una imagen.')
+      setErrorArchivo('Elige una imagen.')
       return
     }
     const formulario = new FormData()
@@ -96,7 +96,7 @@ export function SubirBanner({ deshabilitado }: { deshabilitado: boolean }) {
           <span className="flex flex-col items-center gap-2 p-4 text-sm text-texto-suave">
             <IconoImagen width={28} height={28} />
             <span className="font-semibold text-titulo">Elegir imagen</span>
-            JPG, PNG o WebP · mínimo 1200 × 400 px · hasta {MAXIMO_MB} MB. Se muestra en proporción 8:3 (ideal: 1920 × 720 px); en computadora, un poco más baja. Deje lo importante al centro de la foto: los bordes pueden recortarse.
+            JPG, PNG o WebP · mínimo 1200 × 400 px · hasta {MAXIMO_MB} MB. Se muestra en proporción 8:3 (ideal: 1920 × 720 px); en computadora, un poco más baja. Deja lo importante al centro de la foto: los bordes pueden recortarse.
           </span>
         )}
         <input

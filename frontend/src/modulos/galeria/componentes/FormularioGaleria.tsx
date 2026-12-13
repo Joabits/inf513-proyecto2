@@ -115,7 +115,7 @@ export function FormularioGaleria({
           }
         }
       } else {
-        setErrorServidor('Ocurrió un error al guardar la imagen. Inténtelo nuevamente.')
+        setErrorServidor('Ocurrió un error al guardar la imagen. Inténtalo nuevamente.')
       }
     }
   }
@@ -213,7 +213,7 @@ export function FormularioGaleria({
             Publicar en la galería del portal
           </label>
           <p id="publicado-ayuda" className="text-xs text-texto-suave">
-            Si lo desmarca, la foto se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+            Si lo desmarcas, la foto se guarda oculta. Puedes publicarla u ocultarla cuando quieras con el interruptor de la lista.
           </p>
         </div>
       </div>

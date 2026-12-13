@@ -173,13 +173,13 @@ export function FormPersona(props: { persona?: Persona; grupoInicial?: Grupo; al
         <Interruptor
           id={`${prefijo}-visible`}
           etiqueta="Mostrar en el portal"
-          ayuda="Si lo desactiva, la persona queda guardada pero los visitantes no la ven."
+          ayuda="Si lo desactivas, la persona queda guardada pero los visitantes no la ven."
           {...register('visible')}
         />
         <Interruptor
           id={`${prefijo}-destacado`}
           etiqueta="Destacar al inicio de la página"
-          ayuda="Aparece en grande antes que los demás grupos. Úselo solo para quien encabeza la Carrera."
+          ayuda="Aparece en grande antes que los demás grupos. Úsalo solo para quien encabeza la Carrera."
           {...register('destacado')}
         />
       </div>

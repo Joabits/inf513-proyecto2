@@ -25,7 +25,7 @@ class SolicitudesInnovaService
     {
         if (! Innova::recibeSolicitudes()) {
             throw ValidationException::withMessages([
-                'descripcion' => 'INNOVA no está recibiendo solicitudes por ahora. Vuelva a intentarlo más adelante.',
+                'descripcion' => 'INNOVA no está recibiendo solicitudes por ahora. Vuelve a intentarlo más adelante.',
             ]);
         }
 
@@ -35,7 +35,7 @@ class SolicitudesInnovaService
             $minutos = (int) ceil(RateLimiter::availableIn($llave) / 60);
 
             throw ValidationException::withMessages([
-                'descripcion' => "Ya envió varias solicitudes seguidas. Espere {$minutos} ".($minutos === 1 ? 'minuto' : 'minutos').' antes de enviar otra.',
+                'descripcion' => "Ya enviaste varias solicitudes seguidas. Espera {$minutos} ".($minutos === 1 ? 'minuto' : 'minutos').' antes de enviar otra.',
             ])->status(429);
         }
 

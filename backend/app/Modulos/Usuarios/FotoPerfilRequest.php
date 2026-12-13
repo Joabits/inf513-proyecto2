@@ -17,8 +17,8 @@ class FotoPerfilRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'foto.required' => 'Elija una fotografía.',
-            'foto.uploaded' => 'No se pudo subir la fotografía. Pruebe con una imagen de menos de 4 MB.',
+            'foto.required' => 'Elige una fotografía.',
+            'foto.uploaded' => 'No se pudo subir la fotografía. Prueba con una imagen de menos de 4 MB.',
             'foto.image' => 'La fotografía debe ser una imagen JPG, PNG o WebP.',
             'foto.mimes' => 'La fotografía debe ser una imagen JPG, PNG o WebP.',
             'foto.max' => 'La fotografía no debe pesar más de 4 MB.',

@@ -144,7 +144,7 @@ export function FormularioVinculacion({
             Publicar en el portal
           </label>
           <p id="publicado-ayuda" className="text-xs text-texto-suave">
-            Si lo desmarca, se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+            Si lo desmarcas, se guarda oculta. Puedes publicarla u ocultarla cuando quieras con el interruptor de la lista.
           </p>
         </div>
       </div>

@@ -137,7 +137,7 @@ export function FormEdicion({ edicion, alTerminar }: { edicion?: Edicion; alTerm
         </Campo>
       </div>
 
-      <Campo id={`${prefijo}-titulo`} etiqueta="Título de la edición" opcional ayuda="Si el número tiene un tema, escríbalo aquí." error={errors.titulo?.message}>
+      <Campo id={`${prefijo}-titulo`} etiqueta="Título de la edición" opcional ayuda="Si el número tiene un tema, escríbelo aquí." error={errors.titulo?.message}>
         <input placeholder="Ej. Innovación y gestión empresarial" {...entrada('titulo')} />
       </Campo>
 

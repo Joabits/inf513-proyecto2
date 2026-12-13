@@ -63,7 +63,7 @@ export function FormPresentacionInnova({ contenido }: { contenido: ContenidoInno
         <Interruptor
           id="innova-recibe_solicitudes"
           etiqueta="Recibir solicitudes de servicio"
-          ayuda="Si lo desactiva, la página de INNOVA avisa que por ahora no recibe solicitudes y oculta el formulario."
+          ayuda="Si lo desactivas, la página de INNOVA avisa que por ahora no recibe solicitudes y oculta el formulario."
           {...register('recibe_solicitudes')}
         />
       </fieldset>
@@ -73,7 +73,7 @@ export function FormPresentacionInnova({ contenido }: { contenido: ContenidoInno
         <Campo
           id="innova-presentacion"
           etiqueta="¿Qué es INNOVA?"
-          ayuda="Deje una línea en blanco para separar párrafos."
+          ayuda="Deja una línea en blanco para separar párrafos."
           error={errors.presentacion?.message}
           usados={valores.presentacion?.length}
           limite={2000}
@@ -93,8 +93,8 @@ export function FormPresentacionInnova({ contenido }: { contenido: ContenidoInno
       <fieldset className={SECCION}>
         <legend className={LEYENDA}>Contacto</legend>
         <p className="text-sm text-texto-suave">
-          Se muestra en la página de INNOVA, junto al formulario de solicitud. Son los datos de INNOVA, no los de la Carrera; deje
-          vacío lo que no use.
+          Se muestra en la página de INNOVA, junto al formulario de solicitud. Son los datos de INNOVA, no los de la Carrera; deja
+          vacío lo que no uses.
         </p>
         <Campo id="innova-ubicacion" etiqueta="Ubicación" opcional error={errors.ubicacion?.message} usados={valores.ubicacion?.length} limite={160}>
           <input type="text" placeholder="Módulo, planta y edificio" {...entrada('ubicacion')} />

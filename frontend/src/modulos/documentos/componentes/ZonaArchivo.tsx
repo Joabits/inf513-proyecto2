@@ -61,7 +61,7 @@ export function ZonaArchivo(props: {
           <IconoSubirArchivo />
         </span>
         <span className="mt-3 font-semibold text-titulo">
-          {reemplazando ? 'Arrastre aquí el archivo nuevo o selecciónelo' : 'Arrastre el documento aquí o selecciónelo'}
+          {reemplazando ? 'Arrastra aquí el archivo nuevo o selecciónalo' : 'Arrastra el documento aquí o selecciónalo'}
         </span>
         <span className="mt-1 text-sm text-texto-suave">PDF, Word (.docx) o Excel (.xlsx) · hasta {MAXIMO_MB} MB</span>
         {reemplazando && <span className="mt-2 text-sm text-texto-suave">El actual, «{reemplazando}», se guardará en el historial.</span>}

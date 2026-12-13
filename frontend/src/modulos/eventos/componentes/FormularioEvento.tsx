@@ -127,7 +127,7 @@ export function FormularioEvento({ evento, alGuardar, alCancelar, estaCargando =
             Publicar en el portal
           </label>
           <p id="publicado-ayuda" className="text-xs text-texto-suave">
-            Si lo desmarca, el evento se guarda oculto. Puede publicarlo u ocultarlo cuando quiera con el interruptor de la lista.
+            Si lo desmarcas, el evento se guarda oculto. Puedes publicarlo u ocultarlo cuando quieras con el interruptor de la lista.
           </p>
         </div>
       </div>

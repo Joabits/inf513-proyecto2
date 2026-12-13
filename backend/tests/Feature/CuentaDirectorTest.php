@@ -29,7 +29,7 @@ class CuentaDirectorTest extends TestCase
             ->expectsQuestion('Nombre completo', '  Ana   Pérez ')
             ->expectsQuestion('Correo electrónico', $correo)
             ->expectsQuestion('Contraseña (no se muestra al escribir)', $clave)
-            ->expectsQuestion('Repita la contraseña', $repetida);
+            ->expectsQuestion('Repite la contraseña', $repetida);
     }
 
     public function test_en_el_servidor_el_seeder_no_crea_usuarios_de_prueba(): void
@@ -98,7 +98,7 @@ class CuentaDirectorTest extends TestCase
         $hash = $graduado->password;
 
         $this->crearDirector()
-            ->expectsOutput('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Use otro correo.')
+            ->expectsOutput('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Usa otro correo.')
             ->assertFailed();
 
         $graduado->refresh();

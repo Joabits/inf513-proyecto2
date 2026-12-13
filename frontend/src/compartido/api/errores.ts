@@ -2,10 +2,10 @@ import { isAxiosError } from 'axios'
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import type { ErroresValidacion } from './cliente'
 
-const MENSAJE_GENERAL = 'No se pudieron guardar los cambios. Intente de nuevo.'
+const MENSAJE_GENERAL = 'No se pudieron guardar los cambios. Intenta de nuevo.'
 
 /** El servidor limita los envíos repetidos (por ejemplo, las solicitudes de cuenta): responde 429. */
-const MENSAJE_DEMASIADOS = 'Hizo demasiados intentos. Espere unos minutos antes de volver a enviar.'
+const MENSAJE_DEMASIADOS = 'Hiciste demasiados intentos. Espera unos minutos antes de volver a enviar.'
 
 /** El mensaje para un fallo que no es de validación: demasiados intentos, o uno general. */
 const mensajeGeneral = (error: unknown) => (isAxiosError(error) && error.response?.status === 429 ? MENSAJE_DEMASIADOS : MENSAJE_GENERAL)

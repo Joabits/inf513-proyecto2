@@ -30,7 +30,7 @@ class CrearDirectorCommand extends Command
         $rolDirector = Rol::where('slug', Rol::DIRECTOR)->value('id');
 
         if ($rolDirector === null) {
-            $this->error('Todavía no existen los roles. Ejecute primero: php artisan db:seed');
+            $this->error('Todavía no existen los roles. Ejecuta primero: php artisan db:seed');
 
             return self::FAILURE;
         }
@@ -40,7 +40,7 @@ class CrearDirectorCommand extends Command
             'nombre' => preg_replace('/\s+/u', ' ', trim((string) $this->ask('Nombre completo', 'Director de Carrera'))),
             'email' => Str::lower(trim((string) $this->ask('Correo electrónico'))),
             'password' => (string) $this->secret('Contraseña (no se muestra al escribir)'),
-            'password_confirmation' => (string) $this->secret('Repita la contraseña'),
+            'password_confirmation' => (string) $this->secret('Repite la contraseña'),
         ];
 
         $validacion = Validator::make(
@@ -68,7 +68,7 @@ class CrearDirectorCommand extends Command
         if ($existente?->rol?->slug === Rol::USUARIO) {
             // Como en Usuarios (GuardarUsuarioRequest): una cuenta de graduado no pasa al personal; seguiría enlazada a
             // su registro de graduado
-            $this->error('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Use otro correo.');
+            $this->error('Ese correo es de la cuenta de un graduado: no puede pasar a Director. Usa otro correo.');
 
             return self::FAILURE;
         }

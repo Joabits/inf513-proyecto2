@@ -25,8 +25,8 @@ class FiltrarBitacoraRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'desde.date_format' => 'Elija una fecha válida.',
-            'hasta.date_format' => 'Elija una fecha válida.',
+            'desde.date_format' => 'Elige una fecha válida.',
+            'hasta.date_format' => 'Elige una fecha válida.',
             'hasta.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.',
         ];
     }

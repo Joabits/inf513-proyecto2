@@ -75,7 +75,7 @@ export function FilaEdicion({ edicion }: { edicion: Edicion }) {
           </div>
           {eliminar.isError && (
             <p role="alert" className="mt-2 text-sm font-semibold text-acento">
-              No se pudo eliminar. Intente de nuevo.
+              No se pudo eliminar. Intenta de nuevo.
             </p>
           )}
         </div>

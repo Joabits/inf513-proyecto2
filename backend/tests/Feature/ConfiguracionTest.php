@@ -92,8 +92,8 @@ class ConfiguracionTest extends TestCase
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['direccion', 'correo'])
-            ->assertJsonPath('errors.telefono.0', 'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.')
-            ->assertJsonPath('errors.whatsapp.0', 'Escriba el número de WhatsApp con el código de país, por ejemplo 591 70000000.')
+            ->assertJsonPath('errors.telefono.0', 'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.')
+            ->assertJsonPath('errors.whatsapp.0', 'Escribe el número de WhatsApp con el código de país, por ejemplo 591 70000000.')
             ->assertJsonPath('errors.mapa_url.0', 'El enlace del mapa debe ser una dirección web que empiece con https://.');
     }
 
@@ -121,7 +121,7 @@ class ConfiguracionTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('errors', fn ($errores) => $errores['redes.0.url'] === ['El enlace no es de Facebook.']
                 && $errores['redes.1.red'] === ['Esa red ya está en la lista.']
-                && $errores['redes.2.red'] === ['Elija una red de la lista.']);
+                && $errores['redes.2.red'] === ['Elige una red de la lista.']);
 
         // Sin cambios: siguen las dos redes guardadas antes
         $this->getJson('/api/configuracion')->assertJsonCount(2, 'redes');

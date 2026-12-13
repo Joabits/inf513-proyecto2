@@ -11,7 +11,7 @@ export function AvisoPanel() {
   return (
     <div className="bg-marino-oscuro text-sobre-primario">
       <div className="contenedor flex min-h-10 items-center justify-between gap-3 py-1.5 text-sm">
-        <span className="truncate">Está viendo el portal público</span>
+        <span className="truncate">Estás viendo el portal público</span>
         <Link to="/gestion" className="inline-flex shrink-0 items-center gap-1.5 font-semibold underline-offset-4 hover:underline">
           <IconoAnterior width={16} height={16} /> Volver al panel
         </Link>

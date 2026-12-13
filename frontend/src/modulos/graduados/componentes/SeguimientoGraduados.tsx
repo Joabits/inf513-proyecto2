@@ -46,7 +46,7 @@ export function SeguimientoGraduados() {
 
       {data.participan === 0 ? (
         <p className="rounded-tema border border-dashed border-borde p-8 text-center text-texto-suave">
-          Todavía ningún graduado respondió el seguimiento. Cuando lo hagan, aquí verá su situación laboral, el sector, el área
+          Todavía ningún graduado respondió el seguimiento. Cuando lo hagan, aquí verás su situación laboral, el sector, el área
           en la que trabajan y los temas en los que quieren actualizarse.
         </p>
       ) : (

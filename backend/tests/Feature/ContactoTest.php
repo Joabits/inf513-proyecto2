@@ -26,7 +26,7 @@ class ContactoTest extends TestCase
     {
         $this->postJson('/api/contacto', $this->mensaje(), ['User-Agent' => 'Navegador de prueba'])
             ->assertCreated()
-            ->assertJsonPath('mensaje', 'Gracias por escribirnos. Le responderemos a su correo lo antes posible.');
+            ->assertJsonPath('mensaje', 'Gracias por escribirnos. Te responderemos a tu correo lo antes posible.');
 
         $mensaje = MensajeContacto::sole();
         $this->assertSame('María Fernanda Rojas', $mensaje->nombre);
@@ -47,11 +47,11 @@ class ContactoTest extends TestCase
             'mensaje' => 'Hola',
         ]))
             ->assertUnprocessable()
-            ->assertJsonPath('errors.nombre.0', 'Escriba su nombre.')
-            ->assertJsonPath('errors.correo.0', 'Escriba un correo electrónico válido, por ejemplo nombre@gmail.com.')
-            ->assertJsonPath('errors.telefono.0', 'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.')
-            ->assertJsonPath('errors.asunto.0', 'Escriba el asunto de su mensaje.')
-            ->assertJsonPath('errors.mensaje.0', 'Cuéntenos un poco más: el mensaje debe tener al menos 10 caracteres.');
+            ->assertJsonPath('errors.nombre.0', 'Escribe tu nombre.')
+            ->assertJsonPath('errors.correo.0', 'Escribe un correo electrónico válido, por ejemplo nombre@gmail.com.')
+            ->assertJsonPath('errors.telefono.0', 'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.')
+            ->assertJsonPath('errors.asunto.0', 'Escribe el asunto de tu mensaje.')
+            ->assertJsonPath('errors.mensaje.0', 'Cuéntanos un poco más: el mensaje debe tener al menos 10 caracteres.');
 
         $this->assertDatabaseCount('mensajes_contacto', 0);
     }
@@ -71,7 +71,7 @@ class ContactoTest extends TestCase
 
         $this->postJson('/api/contacto', $this->mensaje())
             ->assertStatus(429)
-            ->assertJsonPath('errors.mensaje.0', 'Ya envió varios mensajes seguidos. Espere 10 minutos antes de enviar otro.');
+            ->assertJsonPath('errors.mensaje.0', 'Ya enviaste varios mensajes seguidos. Espera 10 minutos antes de enviar otro.');
 
         $this->assertDatabaseCount('mensajes_contacto', 5);
     }

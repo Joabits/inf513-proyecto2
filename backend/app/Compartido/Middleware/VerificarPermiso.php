@@ -15,7 +15,7 @@ class VerificarPermiso
 {
     public function handle(Request $request, Closure $next, string $permiso): Response
     {
-        abort_unless($request->user()?->tienePermiso($permiso), 403, 'No tiene permiso para realizar esta acción.');
+        abort_unless($request->user()?->tienePermiso($permiso), 403, 'No tienes permiso para realizar esta acción.');
 
         return $next($request);
     }

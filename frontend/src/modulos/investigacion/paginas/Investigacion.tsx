@@ -268,9 +268,9 @@ export function Investigacion() {
         <div className="flex max-w-2xl items-start gap-4">
           {contenido?.instituto && <ChipIcono icono={IconoInstitucion} className="hidden sm:grid" />}
           <div>
-            <h2 className="text-2xl text-titulo">¿Tiene consultas sobre investigación?</h2>
+            <h2 className="text-2xl text-titulo">¿Tienes consultas sobre investigación?</h2>
             <p className="mt-2 text-texto-suave">
-              {contenido?.instituto ? `${contenido.instituto} ` : ''}Para más información, escríbanos.
+              {contenido?.instituto ? `${contenido.instituto} ` : ''}Para más información, escríbenos.
             </p>
           </div>
         </div>

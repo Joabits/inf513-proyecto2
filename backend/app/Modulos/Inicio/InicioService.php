@@ -70,7 +70,7 @@ class InicioService
     {
         if (Banner::count() >= self::MAX_BANNERS) {
             throw ValidationException::withMessages([
-                'imagen' => 'Solo se permiten '.self::MAX_BANNERS.' imágenes. Elimine una antes de agregar otra.',
+                'imagen' => 'Solo se permiten '.self::MAX_BANNERS.' imágenes. Elimina una antes de agregar otra.',
             ]);
         }
 

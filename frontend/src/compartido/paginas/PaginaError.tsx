@@ -15,7 +15,7 @@ export function PaginaError() {
         <ChipIcono icono={IconoAlerta} tamano="lg" />
         <h1 className="mt-5 text-3xl text-titulo">{noExiste ? 'Página no encontrada' : 'Ocurrió un error'}</h1>
         <p className="mt-2 text-texto-suave">
-          {noExiste ? 'La dirección no existe o la página cambió de lugar.' : 'Algo salió mal al mostrar esta página. Intente de nuevo en unos minutos.'}
+          {noExiste ? 'La dirección no existe o la página cambió de lugar.' : 'Algo salió mal al mostrar esta página. Intenta de nuevo en unos minutos.'}
         </p>
         <Link
           to="/"

@@ -161,9 +161,9 @@ class AltaGraduadoTest extends TestCase
         $editor = $this->cuenta();
 
         $this->registrar($editor, $this->conCuenta(['correo' => '']))
-            ->assertUnprocessable()->assertJsonPath('errors.correo.0', 'Escriba el correo del graduado: con él ingresará al portal.');
+            ->assertUnprocessable()->assertJsonPath('errors.correo.0', 'Escribe el correo del graduado: con él ingresará al portal.');
         $this->registrar($editor, $this->conCuenta(['password' => '', 'password_confirmation' => '']))
-            ->assertUnprocessable()->assertJsonPath('errors.password.0', 'Escriba una contraseña para la cuenta del graduado.');
+            ->assertUnprocessable()->assertJsonPath('errors.password.0', 'Escribe una contraseña para la cuenta del graduado.');
         $this->registrar($editor, $this->conCuenta(['password_confirmation' => 'Otra2026x']))
             ->assertUnprocessable()->assertJsonPath('errors.password.0', 'Las contraseñas no coinciden.');
 
@@ -360,7 +360,7 @@ class AltaGraduadoTest extends TestCase
         $claveSolicitante = $solicitante->password;
         $solicitud = $this->graduado(['ci' => '7654321', 'cuenta_id' => $solicitante->id, 'solicitud_pendiente' => true]);
         $this->editar($editor, $solicitud, $this->datos(['ci' => '7654321', ...$nueva]))
-            ->assertUnprocessable()->assertJsonPath('errors.password.0', 'Apruebe primero su solicitud de cuenta.');
+            ->assertUnprocessable()->assertJsonPath('errors.password.0', 'Aprueba primero su solicitud de cuenta.');
         $this->assertSame($claveSolicitante, $solicitante->fresh()->password);
     }
 

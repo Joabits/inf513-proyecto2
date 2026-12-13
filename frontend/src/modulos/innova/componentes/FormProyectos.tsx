@@ -62,7 +62,7 @@ export function FormProyectos({ info }: { info: InformacionInnova }) {
         <p className="text-sm text-texto-suave">La página los muestra en dos grupos, en curso y culminados, en este orden.</p>
       </div>
 
-      <Campo id="innova-interaccion_social" etiqueta="Texto de la sección" opcional ayuda="Va antes de los proyectos. Deje una línea en blanco para separar párrafos." error={errors.interaccion_social?.message} usados={texto?.length} limite={1000}>
+      <Campo id="innova-interaccion_social" etiqueta="Texto de la sección" opcional ayuda="Va antes de los proyectos. Deja una línea en blanco para separar párrafos." error={errors.interaccion_social?.message} usados={texto?.length} limite={1000}>
         <textarea
           rows={4}
           id="innova-interaccion_social"

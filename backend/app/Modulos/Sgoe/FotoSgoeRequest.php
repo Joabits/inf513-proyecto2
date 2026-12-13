@@ -27,15 +27,15 @@ class FotoSgoeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'foto.required' => 'Elija una foto.',
-            'foto.uploaded' => 'No se pudo subir la foto. Revise que pese menos de 4 MB.',
+            'foto.required' => 'Elige una foto.',
+            'foto.uploaded' => 'No se pudo subir la foto. Revisa que pese menos de 4 MB.',
             'foto.image' => 'El archivo debe ser una imagen JPG, PNG o WebP.',
             'foto.mimes' => 'El archivo debe ser una imagen JPG, PNG o WebP.',
             'foto.max' => 'La foto no debe pesar más de 4 MB.',
             'foto.dimensions' => 'La foto debe medir al menos 960 × 600 píxeles.',
-            'foto_descripcion.required' => 'Describa en pocas palabras qué se ve en la foto.',
-            'foto_descripcion.min' => 'Describa en pocas palabras qué se ve en la foto (al menos 10 caracteres).',
-            'foto_descripcion.max' => 'Use como máximo 150 caracteres.',
+            'foto_descripcion.required' => 'Describe en pocas palabras qué se ve en la foto.',
+            'foto_descripcion.min' => 'Describe en pocas palabras qué se ve en la foto (al menos 10 caracteres).',
+            'foto_descripcion.max' => 'Usa como máximo 150 caracteres.',
         ];
     }
 }

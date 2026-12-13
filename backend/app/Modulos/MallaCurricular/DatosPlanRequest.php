@@ -52,7 +52,7 @@ class DatosPlanRequest extends FormRequest
             }
             $ultimo = (int) $this->route('plan')->materias()->max('semestre');
             if ($ultimo > (int) $this->input('semestres')) {
-                $validator->errors()->add('semestres', "Hay materias en el semestre {$ultimo}: muévalas o elimínelas antes de acortar el plan.");
+                $validator->errors()->add('semestres', "Hay materias en el semestre {$ultimo}: muévelas o elimínalas antes de acortar el plan.");
             }
         }];
     }

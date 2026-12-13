@@ -66,7 +66,7 @@ export function GestionDocumentos() {
       {documentos && documentos.length === 0 && (
         <div className="rounded-tema border border-borde-tarjeta bg-tarjeta px-6 py-12 text-center sombra-suave">
           <p className="font-semibold text-titulo">Todavía no hay documentos.</p>
-          <p className="mt-1 text-texto-suave">Los que suba aparecerán aquí y en la sección Documentos del portal.</p>
+          <p className="mt-1 text-texto-suave">Los que subas aparecerán aquí y en la sección Documentos del portal.</p>
         </div>
       )}
 

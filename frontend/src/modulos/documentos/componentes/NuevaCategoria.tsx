@@ -64,7 +64,7 @@ export function NuevaCategoria({ id, alCrear, alCancelar }: { id: string; alCrea
         </div>
       </div>
       <p id={`${id}-info`} className="mt-1 text-sm">
-        {error ? <span className="font-semibold text-acento">{error}</span> : <span className="text-texto-suave">Revise antes la lista: no se permiten categorías repetidas.</span>}
+        {error ? <span className="font-semibold text-acento">{error}</span> : <span className="text-texto-suave">Revisa antes la lista: no se permiten categorías repetidas.</span>}
       </p>
     </div>
   )

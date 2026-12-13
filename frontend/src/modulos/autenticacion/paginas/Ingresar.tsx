@@ -17,7 +17,7 @@ const ICONO_CAMPO = 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/
 function mensajeDeError(error: unknown) {
   const errores = isAxiosError<ErroresValidacion>(error) ? error.response?.data.errors : undefined
 
-  return (errores && Object.values(errores)[0]?.[0]) ?? 'No se pudo iniciar sesión. Intente de nuevo.'
+  return (errores && Object.values(errores)[0]?.[0]) ?? 'No se pudo iniciar sesión. Intenta de nuevo.'
 }
 
 export function Ingresar() {
@@ -99,12 +99,12 @@ export function Ingresar() {
 
       <div className="mt-5 space-y-2 text-center text-sm text-texto-suave">
         <p>
-          ¿Es graduado de la Carrera y aún no tiene cuenta?{' '}
+          ¿Eres graduado de la Carrera y aún no tienes cuenta?{' '}
           <Link to="/alumni/solicitar-cuenta" className="font-semibold text-titulo underline underline-offset-4 hover:text-acento">
             Solicitar mi cuenta
           </Link>
         </p>
-        <p>¿Olvidó su contraseña? Pida a la Carrera que le asigne una nueva.</p>
+        <p>¿Olvidaste tu contraseña? Pide a la Carrera que te asigne una nueva.</p>
       </div>
     </div>
   )

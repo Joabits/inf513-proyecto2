@@ -34,7 +34,7 @@ export function ListaVinculacion() {
 
       {isError && (
         <div role="alert" className="rounded-tema border border-primario/30 bg-primario/10 p-3 text-center text-sm font-semibold text-acento">
-          Ocurrió un error al cargar la información de convenios y vinculaciones. Intente nuevamente más tarde.
+          Ocurrió un error al cargar la información de convenios y vinculaciones. Intenta nuevamente más tarde.
         </div>
       )}
 

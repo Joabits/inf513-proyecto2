@@ -13,7 +13,7 @@ export function MiPerfil() {
 
   return (
     <div>
-      <TituloPagina titulo="Mi perfil" subtitulo={`Sus datos para ingresar al panel. Rol: ${usuario.rol?.nombre ?? 'sin rol'}.`} />
+      <TituloPagina titulo="Mi perfil" subtitulo={`Tus datos para ingresar al panel. Rol: ${usuario.rol?.nombre ?? 'sin rol'}.`} />
       <div className="space-y-6">
         <SubirFotoPerfil usuario={usuario} />
         <FormPerfil usuario={usuario} />

@@ -80,14 +80,14 @@ export function FormSolicitud({ servicios, servicioElegido }: { servicios: Servi
         </Campo>
       </div>
 
-      <Campo id="solicitud-servicio_id" etiqueta="Servicio que necesita" error={errors.servicio_id?.message}>
+      <Campo id="solicitud-servicio_id" etiqueta="Servicio que necesitas" error={errors.servicio_id?.message}>
         <SelectorCampo
           control={control}
           name="servicio_id"
           id="solicitud-servicio_id"
           aria-describedby="solicitud-servicio_id-info"
           aria-invalid={!!errors.servicio_id}
-          textoVacio="Seleccione un servicio"
+          textoVacio="Selecciona un servicio"
           opciones={[
             ...servicios.map((servicio) => ({ valor: String(servicio.id), etiqueta: servicio.nombre })),
             { valor: OTRO_SERVICIO, etiqueta: 'Otro / no estoy seguro' },
@@ -97,8 +97,8 @@ export function FormSolicitud({ servicios, servicioElegido }: { servicios: Servi
 
       <Campo
         id="solicitud-descripcion"
-        etiqueta="¿Qué necesita?"
-        ayuda="Cuéntenos sobre su emprendimiento u organización y qué espera del servicio."
+        etiqueta="¿Qué necesitas?"
+        ayuda="Cuéntanos sobre tu emprendimiento u organización y qué esperas del servicio."
         error={errors.descripcion?.message}
         usados={descripcion.length}
         limite={MAXIMO_DESCRIPCION}
@@ -108,7 +108,7 @@ export function FormSolicitud({ servicios, servicioElegido }: { servicios: Servi
 
       {/* Campo trampa: oculto para las personas y para los lectores de pantalla */}
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-        <label htmlFor="solicitud-sitio_web">No complete este campo</label>
+        <label htmlFor="solicitud-sitio_web">No completes este campo</label>
         <input id="solicitud-sitio_web" type="text" tabIndex={-1} autoComplete="off" {...register('sitio_web')} />
       </div>
 

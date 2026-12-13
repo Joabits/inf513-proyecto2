@@ -93,7 +93,7 @@ class InnovaService
     private function guardarSeccion(string $columna, ?string $texto, string $modelo, string $nombreLista, array $lista, User $usuario): ?array
     {
         $innova = Innova::first() ?? throw ValidationException::withMessages([
-            $columna => 'Primero guarde la presentación de INNOVA y después esta sección.',
+            $columna => 'Primero guarda la presentación de INNOVA y después esta sección.',
         ]);
 
         $nombre = $modelo === ProyectoInnova::class ? 'titulo' : 'nombre';

@@ -11,14 +11,14 @@ export const LIMITES = {
   campo_ocupacional: 3000,
 } as const
 
-/** nombre: «la misión» -> «Escriba la misión.» y «La misión debe tener al menos 20 caracteres.» */
+/** nombre: «la misión» -> «Escribe la misión.» y «La misión debe tener al menos 20 caracteres.» */
 const textoLargo = (nombre: string, maximo: number) =>
   z
     .string()
     .trim()
-    .min(1, `Escriba ${nombre}.`)
+    .min(1, `Escribe ${nombre}.`)
     .min(20, `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} debe tener al menos 20 caracteres.`)
-    .max(maximo, `Use como máximo ${maximo} caracteres.`)
+    .max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 const hoy = () => new Date().toISOString().slice(0, 10)
 
@@ -30,8 +30,8 @@ export const esquemaContenido = z.object({
   perfil_profesional: textoLargo('el perfil profesional', LIMITES.perfil_profesional),
   campo_ocupacional: textoLargo('el campo ocupacional', LIMITES.campo_ocupacional),
   fecha_creacion: z.string().refine((v) => v === '' || v <= hoy(), 'La fecha de creación no puede ser posterior a hoy.'),
-  resolucion: z.string().trim().max(120, 'Use como máximo 120 caracteres.'),
-  acreditacion: z.string().trim().max(160, 'Use como máximo 160 caracteres.'),
+  resolucion: z.string().trim().max(120, 'Usa como máximo 120 caracteres.'),
+  acreditacion: z.string().trim().max(160, 'Usa como máximo 160 caracteres.'),
 })
 
 export const PRIMER_ANIO = 1880
@@ -43,12 +43,12 @@ export const esquemaHitos = z.object({
     .array(
       z.object({
         anio: z
-          .number({ error: 'Escriba el año.' })
-          .int('Escriba un año sin decimales.')
-          .min(PRIMER_ANIO, `Escriba un año entre ${PRIMER_ANIO} y ${ANIO_ACTUAL}.`)
-          .max(ANIO_ACTUAL, `Escriba un año entre ${PRIMER_ANIO} y ${ANIO_ACTUAL}.`),
-        titulo: z.string().trim().min(1, 'Escriba el título.').max(120, 'Use como máximo 120 caracteres.'),
-        descripcion: z.string().trim().max(300, 'Use como máximo 300 caracteres.'),
+          .number({ error: 'Escribe el año.' })
+          .int('Escribe un año sin decimales.')
+          .min(PRIMER_ANIO, `Escribe un año entre ${PRIMER_ANIO} y ${ANIO_ACTUAL}.`)
+          .max(ANIO_ACTUAL, `Escribe un año entre ${PRIMER_ANIO} y ${ANIO_ACTUAL}.`),
+        titulo: z.string().trim().min(1, 'Escribe el título.').max(120, 'Usa como máximo 120 caracteres.'),
+        descripcion: z.string().trim().max(300, 'Usa como máximo 300 caracteres.'),
       }),
     )
     .max(MAXIMO_HITOS),

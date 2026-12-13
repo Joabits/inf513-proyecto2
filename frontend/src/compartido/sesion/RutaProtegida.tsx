@@ -18,7 +18,7 @@ export function RutaProtegida({ permiso, children }: { permiso: string; children
     return (
       <div className="mx-auto max-w-xl py-16 text-center">
         <h1 className="text-2xl font-bold">Acceso no permitido</h1>
-        <p className="mt-2 text-texto-suave">Su rol no tiene permiso para ver esta página.</p>
+        <p className="mt-2 text-texto-suave">Tu rol no tiene permiso para ver esta página.</p>
       </div>
     )
   }

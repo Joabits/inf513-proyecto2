@@ -59,10 +59,10 @@ class GuardarProyectoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tipo.in' => 'Elija un tipo de proyecto de la lista.',
-            'estado.in' => 'Elija un estado de la lista.',
-            'linea_id.exists' => 'Esa línea de investigación ya no existe. Elija otra.',
-            'gestion.between' => 'Escriba un año entre '.self::PRIMERA_GESTION.' y '.(now()->year + 1).'.',
+            'tipo.in' => 'Elige un tipo de proyecto de la lista.',
+            'estado.in' => 'Elige un estado de la lista.',
+            'linea_id.exists' => 'Esa línea de investigación ya no existe. Elige otra.',
+            'gestion.between' => 'Escribe un año entre '.self::PRIMERA_GESTION.' y '.(now()->year + 1).'.',
         ];
     }
 }

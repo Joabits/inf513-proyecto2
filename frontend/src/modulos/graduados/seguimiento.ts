@@ -13,6 +13,15 @@ export const SITUACIONES = {
 
 export type SituacionLaboral = keyof typeof SITUACIONES
 
+/** Las mismas opciones dichas por el graduado, para su formulario («¿A qué te dedicas actualmente?»). */
+export const SITUACIONES_PROPIAS: Record<SituacionLaboral, string> = {
+  dependiente: 'Trabajo en una empresa o institución',
+  independiente: 'Trabajo por cuenta propia o tengo mi emprendimiento',
+  busca_empleo: 'Busco empleo',
+  estudia: 'Me dedico a estudiar',
+  otra: 'Otra situación',
+}
+
 /** Situaciones en las que está trabajando: se pide el área y, en relación de dependencia, la empresa y el sector. */
 export const TRABAJA: SituacionLaboral[] = ['dependiente', 'independiente']
 
@@ -55,9 +64,9 @@ export const nombreDe = (catalogo: Record<string, string>, clave: string | null 
 
 /** Qué le falta al graduado, o null si sus datos y su seguimiento están al día. */
 export function pendienteDe(graduado: Graduado | null): string | null {
-  if (!graduado) return 'Todavía no registró sus datos de graduado. Regístrelos para aparecer en el directorio.'
+  if (!graduado) return 'Todavía no registraste tus datos de graduado. Regístralos para aparecer en el directorio.'
   if (!graduado.seguimiento?.pendiente) return null
   return graduado.seguimiento.actualizado
-    ? 'Hace más de un año que respondió el seguimiento a titulados. Revise su situación laboral y guarde para confirmarla.'
-    : 'Cuéntenos a qué se dedica ahora: responda el seguimiento a titulados del Programa ALUMNI CAE.'
+    ? 'Hace más de un año que respondiste el seguimiento a titulados. Revisa tu situación laboral y guarda para confirmarla.'
+    : 'Cuéntanos a qué te dedicas ahora: responde el seguimiento a titulados del Programa ALUMNI CAE.'
 }

@@ -91,7 +91,7 @@ class FotoGraduadoTest extends TestCase
     public function test_sin_datos_guardados_no_se_sube_la_foto(): void
     {
         $this->subir($this->cuenta(), UploadedFile::fake()->image('yo.jpg', 400, 400))
-            ->assertUnprocessable()->assertJsonValidationErrors(['foto' => 'Guarde primero sus datos']);
+            ->assertUnprocessable()->assertJsonValidationErrors(['foto' => 'Guarda primero tus datos']);
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 

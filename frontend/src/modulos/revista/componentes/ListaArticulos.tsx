@@ -35,7 +35,7 @@ export function ListaArticulos({ edicion }: { edicion: Edicion }) {
 
       {ordenar.isError && (
         <p role="alert" className="mt-3 text-sm font-semibold text-acento">
-          No se pudo guardar el nuevo orden. Recargue la página e intente de nuevo.
+          No se pudo guardar el nuevo orden. Recarga la página e intenta de nuevo.
         </p>
       )}
 
@@ -60,7 +60,7 @@ export function ListaArticulos({ edicion }: { edicion: Edicion }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-texto-suave">Esta edición todavía no tiene artículos. Si su PDF ya está completo, puede dejarla así.</p>
+        <p className="mt-3 text-sm text-texto-suave">Esta edición todavía no tiene artículos. Si su PDF ya está completo, puedes dejarla así.</p>
       )}
     </div>
   )

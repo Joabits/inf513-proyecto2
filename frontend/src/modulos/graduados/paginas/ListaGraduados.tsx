@@ -19,9 +19,9 @@ export function ListaGraduados() {
         <div className="flex items-center gap-4">
           <IconoGraduacion className="h-9 w-9 shrink-0 text-acento" aria-hidden="true" />
           <div>
-            <h2 className="text-lg font-bold text-titulo">¿Es graduado de la Carrera?</h2>
+            <h2 className="text-lg font-bold text-titulo">¿Eres graduado de la Carrera?</h2>
             <p className="text-sm text-texto-suave">
-              Solicite su cuenta para aparecer en el directorio y mantener sus datos al día. ¿Ya aparece en el directorio? Pida su
+              Solicita tu cuenta para aparecer en el directorio y mantener tus datos al día. ¿Ya apareces en el directorio? Pide tu
               cuenta en la Dirección de Carrera.
             </p>
           </div>

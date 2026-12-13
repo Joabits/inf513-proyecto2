@@ -4,16 +4,16 @@ import { ESTADOS, ESTADOS_PROYECTO, type EstadoProyecto, type EstadoSolicitud } 
 /* Igual que las reglas de los Request de app/Modulos/Innova: si cambian allá, cambian aquí. */
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 const correo = (obligatorio: boolean) =>
   z
     .string()
     .trim()
-    .max(120, 'Use como máximo 120 caracteres.')
-    .refine((v) => (!obligatorio && v === '') || z.email().safeParse(v).success, 'Escriba un correo electrónico válido, por ejemplo nombre@gmail.com.')
+    .max(120, 'Usa como máximo 120 caracteres.')
+    .refine((v) => (!obligatorio && v === '') || z.email().safeParse(v).success, 'Escribe un correo electrónico válido, por ejemplo nombre@gmail.com.')
 
 // ---------- CU-22 ----------
 
@@ -24,7 +24,7 @@ const whatsapp = z
   .refine((v) => {
     const numero = v.replace(/[\s+().-]/g, '')
     return v === '' || /^[67][0-9]{7}$/.test(numero) || /^[0-9]{10,15}$/.test(numero)
-  }, 'Escriba el número de WhatsApp, por ejemplo 75518122 o, si no es de Bolivia, con el código de país.')
+  }, 'Escribe el número de WhatsApp, por ejemplo 75518122 o, si no es de Bolivia, con el código de país.')
 
 /** Igual que ActualizarInnovaRequest::REDES */
 const DOMINIOS = {
@@ -37,7 +37,7 @@ const enlaceDeRed = (red: keyof typeof DOMINIOS) =>
   z
     .string()
     .trim()
-    .max(300, 'Use como máximo 300 caracteres.')
+    .max(300, 'Usa como máximo 300 caracteres.')
     .refine((v) => v === '' || /^https:\/\/\S+$/i.test(v), 'El enlace debe ser una dirección web que empiece con https://.')
     .refine((v) => {
       if (!/^https:\/\//i.test(v)) return true
@@ -124,12 +124,12 @@ export const esquemaProyectos = z.object({
         titulo: texto('el nombre del proyecto', 160),
         organizacion: opcional(160),
         descripcion: opcional(400),
-        estado: z.enum(Object.keys(ESTADOS_PROYECTO) as [EstadoProyecto, ...EstadoProyecto[]], 'Elija si el proyecto está en curso o culminado.'),
+        estado: z.enum(Object.keys(ESTADOS_PROYECTO) as [EstadoProyecto, ...EstadoProyecto[]], 'Elige si el proyecto está en curso o culminado.'),
         /** Texto en el formulario: vacío o un año */
         gestion: z
           .string()
           .trim()
-          .refine((v) => v === '' || (/^[0-9]{4}$/.test(v) && Number(v) >= 2000 && Number(v) <= ANIO_MAXIMO), `Escriba el año de la gestión, por ejemplo ${new Date().getFullYear()}.`),
+          .refine((v) => v === '' || (/^[0-9]{4}$/.test(v) && Number(v) >= 2000 && Number(v) <= ANIO_MAXIMO), `Escribe el año de la gestión, por ejemplo ${new Date().getFullYear()}.`),
       }),
     )
     .max(MAXIMO_PROYECTOS),
@@ -142,21 +142,21 @@ export const MAXIMO_DESCRIPCION = 2000
 export const OTRO_SERVICIO = 'otro'
 
 export const esquemaSolicitud = z.object({
-  nombre: z.string().trim().min(1, 'Escriba su nombre.').min(3, 'Escriba su nombre completo.').max(120, 'Use como máximo 120 caracteres.'),
+  nombre: z.string().trim().min(1, 'Escribe tu nombre.').min(3, 'Escribe tu nombre completo.').max(120, 'Usa como máximo 120 caracteres.'),
   organizacion: opcional(160),
-  correo: z.string().trim().min(1, 'Escriba su correo electrónico para poder responderle.').pipe(correo(true)),
+  correo: z.string().trim().min(1, 'Escribe tu correo electrónico para poder responderte.').pipe(correo(true)),
   telefono: opcional(40).refine(
     (v) => v === '' || /^\+?[0-9][0-9 ()-]{5,38}$/.test(v),
-    'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
+    'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
   ),
   /** id del servicio, u OTRO_SERVICIO para «Otro / no estoy seguro» */
-  servicio_id: z.string().min(1, 'Elija el servicio que necesita.'),
+  servicio_id: z.string().min(1, 'Elige el servicio que necesitas.'),
   descripcion: z
     .string()
     .trim()
-    .min(1, 'Cuéntenos qué necesita.')
-    .min(20, 'Describa un poco más lo que necesita (al menos 20 caracteres).')
-    .max(MAXIMO_DESCRIPCION, `Use como máximo ${MAXIMO_DESCRIPCION} caracteres.`),
+    .min(1, 'Cuéntanos qué necesitas.')
+    .min(20, 'Describe un poco más lo que necesitas (al menos 20 caracteres).')
+    .max(MAXIMO_DESCRIPCION, `Usa como máximo ${MAXIMO_DESCRIPCION} caracteres.`),
   sitio_web: z.string(),
 })
 
@@ -164,11 +164,11 @@ export const esquemaSolicitud = z.object({
 
 export const esquemaAtencion = z
   .object({
-    estado: z.enum(Object.keys(ESTADOS) as [EstadoSolicitud, ...EstadoSolicitud[]], 'Elija un estado de la lista.'),
+    estado: z.enum(Object.keys(ESTADOS) as [EstadoSolicitud, ...EstadoSolicitud[]], 'Elige un estado de la lista.'),
     respuesta: opcional(2000),
   })
   .refine((d) => d.estado !== 'rechazada' || d.respuesta !== '', {
-    message: 'Escriba el motivo del rechazo para poder comunicarlo.',
+    message: 'Escribe el motivo del rechazo para poder comunicarlo.',
     path: ['respuesta'],
   })
 

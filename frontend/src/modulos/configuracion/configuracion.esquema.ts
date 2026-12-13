@@ -4,9 +4,9 @@ import type { RedSocial } from '@/compartido/configuracion/tipos'
 /* Igual que las reglas de ActualizarContactoRequest, GuardarRedesRequest y GuardarEnlacesRequest. */
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 const vacioO = (valido: (v: string) => boolean) => (v: string) => v === '' || valido(v)
 
@@ -18,16 +18,16 @@ export const esquemaContacto = z.object({
   ciudad: texto('la ciudad', 80),
   telefono: opcional(40).refine(
     vacioO((v) => /^\+?[0-9][0-9 ()-]{5,38}$/.test(v)),
-    'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
+    'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
   ),
   whatsapp: z
     .string()
     .trim()
     .refine(
       vacioO((v) => /^[0-9]{8,15}$/.test(soloNumeros(v))),
-      'Escriba el número de WhatsApp con el código de país, por ejemplo 591 70000000.',
+      'Escribe el número de WhatsApp con el código de país, por ejemplo 591 70000000.',
     ),
-  correo: opcional(120).refine(vacioO((v) => z.email().safeParse(v).success), 'Escriba un correo electrónico válido.'),
+  correo: opcional(120).refine(vacioO((v) => z.email().safeParse(v).success), 'Escribe un correo electrónico válido.'),
   horario: opcional(160),
   mapa_url: opcional(500).refine(
     vacioO((v) => /^https:\/\/\S+$/.test(v)),
@@ -60,7 +60,7 @@ export const esquemaRedes = z.object({
   redes: z
     .array(
       z.object({
-        red: z.enum(REDES, 'Elija una red de la lista.'),
+        red: z.enum(REDES, 'Elige una red de la lista.'),
         url: texto('el enlace', 300).regex(/^https:\/\/\S+$/, 'El enlace debe ser una dirección web que empiece con https://.'),
       }),
     )

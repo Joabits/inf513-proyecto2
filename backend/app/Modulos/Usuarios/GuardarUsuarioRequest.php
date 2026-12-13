@@ -59,7 +59,7 @@ class GuardarUsuarioRequest extends FormRequest
     {
         return [
             'email.unique' => 'Ya existe una cuenta con ese correo electrónico.',
-            'rol_id.required' => 'Elija un rol.',
+            'rol_id.required' => 'Elige un rol.',
             'rol_id.exists' => 'El rol elegido no existe.',
         ];
     }
@@ -74,7 +74,7 @@ class GuardarUsuarioRequest extends FormRequest
             if ($esGraduado && ! $eraGraduado) {
                 $falla('Las cuentas de graduados se crean desde Graduados, junto con sus datos.');
             } elseif ($eraGraduado && ! $esGraduado) {
-                $falla('Es la cuenta de un graduado: no puede pasar al personal. Cree una cuenta nueva para esa persona.');
+                $falla('Es la cuenta de un graduado: no puede pasar al personal. Crea una cuenta nueva para esa persona.');
             }
         };
     }

@@ -120,10 +120,10 @@ class InvestigacionTest extends TestCase
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['titulo', 'resumen'])
-            ->assertJsonPath('errors.tipo.0', 'Elija un tipo de proyecto de la lista.')
-            ->assertJsonPath('errors.linea_id.0', 'Esa línea de investigación ya no existe. Elija otra.')
-            ->assertJsonPath('errors.gestion.0', 'Escriba un año entre 1970 y '.(now()->year + 1).'.')
-            ->assertJsonPath('errors.estado.0', 'Elija un estado de la lista.');
+            ->assertJsonPath('errors.tipo.0', 'Elige un tipo de proyecto de la lista.')
+            ->assertJsonPath('errors.linea_id.0', 'Esa línea de investigación ya no existe. Elige otra.')
+            ->assertJsonPath('errors.gestion.0', 'Escribe un año entre 1970 y '.(now()->year + 1).'.')
+            ->assertJsonPath('errors.estado.0', 'Elige un estado de la lista.');
     }
 
     public function test_el_panel_ve_todo_incluso_lo_oculto(): void
@@ -169,7 +169,7 @@ class InvestigacionTest extends TestCase
         $this->actingAs($this->cuenta())
             ->putJson(self::GESTION.'/lineas', ['lineas' => $otras])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.lineas.0', 'No se puede quitar «Marketing, Inteligencia de Negocios y Comportamiento del Consumidor»: tiene 1 proyecto. Primero cámbielos de línea.');
+            ->assertJsonPath('errors.lineas.0', 'No se puede quitar «Marketing, Inteligencia de Negocios y Comportamiento del Consumidor»: tiene 1 proyecto. Primero cámbialos de línea.');
 
         $this->assertDatabaseCount('investigacion_lineas', 11);
 

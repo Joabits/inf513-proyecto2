@@ -14,7 +14,7 @@ export function GestionInformacion() {
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <TituloPagina
           titulo="Gestión de Información Académica"
-          subtitulo="Actualice la misión, visión, perfil profesional y campo ocupacional de la carrera."
+          subtitulo="Actualiza la misión, visión, perfil profesional y campo ocupacional de la carrera."
         />
         <Link
           to="/informacion-academica"

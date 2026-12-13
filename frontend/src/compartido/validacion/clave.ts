@@ -11,6 +11,6 @@ export const AYUDA_CLAVE = `Al menos ${MINIMO_CLAVE} caracteres, con letras y n�
 export const clave = z
   .string()
   .min(MINIMO_CLAVE, `La contraseña debe tener al menos ${MINIMO_CLAVE} caracteres.`)
-  .max(255, 'Use como máximo 255 caracteres.')
+  .max(255, 'Usa como máximo 255 caracteres.')
   .regex(/\p{L}/u, 'La contraseña debe contener al menos una letra.')
   .regex(/\p{N}/u, 'La contraseña debe contener al menos un número.')

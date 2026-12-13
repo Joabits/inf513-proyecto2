@@ -63,7 +63,7 @@ export function GestionVinculacion() {
       }
       cerrarModal()
     } catch {
-      setErrorAccion('Ocurrió un error al guardar los datos. Verifique la información ingresada.')
+      setErrorAccion('Ocurrió un error al guardar los datos. Verifica la información ingresada.')
     }
   }
 
@@ -73,7 +73,7 @@ export function GestionVinculacion() {
       <div className="mb-0 flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina
           titulo="Gestión de Vinculación"
-          subtitulo="Administre los convenios institucionales, alianzas y proyectos de vinculación con el medio."
+          subtitulo="Administra los convenios institucionales, alianzas y proyectos de vinculación con el medio."
         />
         {puedeCrear && (
           <Boton type="button" onClick={abrirModalCrear} className="mb-6 inline-flex items-center justify-center">
@@ -97,7 +97,7 @@ export function GestionVinculacion() {
 
       {isError && (
         <div role="alert" className="rounded-tema border border-primario/30 bg-primario/10 p-3 text-sm font-semibold text-acento">
-          Error al cargar los registros. Por favor intente nuevamente.
+          Error al cargar los registros. Por favor intenta nuevamente.
         </div>
       )}
 
@@ -110,7 +110,7 @@ export function GestionVinculacion() {
       {!isLoading && !isError && (!vinculaciones || vinculaciones.length === 0) && (
         <div className="text-center py-12 bg-fondo border border-borde rounded-tema">
           <p className="text-sm text-texto">
-            No hay vinculaciones registradas.{puedeCrear && ' Haga clic en "+ Nueva vinculación" para agregar una.'}
+            No hay vinculaciones registradas.{puedeCrear && ' Haz clic en "+ Nueva vinculación" para agregar una.'}
           </p>
         </div>
       )}

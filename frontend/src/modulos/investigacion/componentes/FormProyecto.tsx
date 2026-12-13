@@ -109,7 +109,7 @@ export function FormProyecto({ proyecto, lineas, alTerminar }: { proyecto?: Proy
       <Campo
         id={`${prefijo}-resumen`}
         etiqueta="Resumen"
-        ayuda="Qué estudia el proyecto y qué resultados busca. Deje una línea en blanco para separar párrafos."
+        ayuda="Qué estudia el proyecto y qué resultados busca. Deja una línea en blanco para separar párrafos."
         error={errors.resumen?.message}
         usados={resumen.length}
         limite={MAXIMO_RESUMEN}
@@ -121,7 +121,7 @@ export function FormProyecto({ proyecto, lineas, alTerminar }: { proyecto?: Proy
         <Interruptor
           id={`${prefijo}-publicado`}
           etiqueta="Publicar en el portal"
-          ayuda="Los visitantes lo verán en la sección Investigación. Si lo desactiva, solo lo ve el personal."
+          ayuda="Los visitantes lo verán en la sección Investigación. Si lo desactivas, solo lo ve el personal."
           {...register('publicado')}
         />
       </div>

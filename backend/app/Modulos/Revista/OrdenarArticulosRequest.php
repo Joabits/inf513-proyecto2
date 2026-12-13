@@ -17,6 +17,6 @@ class OrdenarArticulosRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['ids.*.exists' => 'La lista tiene artículos de otra edición o que ya no existen. Recargue la página.'];
+        return ['ids.*.exists' => 'La lista tiene artículos de otra edición o que ya no existen. Recarga la página.'];
     }
 }

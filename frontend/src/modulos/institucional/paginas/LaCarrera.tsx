@@ -147,7 +147,7 @@ export function LaCarrera() {
         <section aria-labelledby="titulo-video" className="mt-12 grid items-center gap-8 md:mt-20 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
           <div>
             <h2 id="titulo-video" className="text-3xl text-titulo">
-              Conozca la Carrera
+              Conoce la Carrera
             </h2>
             <p className="mt-3 text-texto-suave">{video.titulo}, publicado por la Carrera en su canal oficial.</p>
           </div>
@@ -159,8 +159,8 @@ export function LaCarrera() {
       <section className="relative mt-12 overflow-hidden rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave md:mt-20 md:p-10">
         <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="min-w-0">
-            <h2 className="text-2xl text-titulo md:text-3xl">¿Quiere estudiar Administración de Empresas?</h2>
-            <p className="mt-2 text-texto-suave">Revise el plan de estudios 101-4 y escríbanos si tiene dudas.</p>
+            <h2 className="text-2xl text-titulo md:text-3xl">¿Quieres estudiar Administración de Empresas?</h2>
+            <p className="mt-2 text-texto-suave">Revisa el plan de estudios 101-4 y escríbenos si tienes dudas.</p>
           </div>
           <div className="flex flex-wrap gap-3 md:shrink-0 md:flex-nowrap">
             <Link to="/malla-curricular" className={`${BOTON} bg-primario text-sobre-primario hover:bg-marino`}>

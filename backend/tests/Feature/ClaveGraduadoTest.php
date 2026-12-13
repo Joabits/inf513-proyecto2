@@ -72,7 +72,7 @@ class ClaveGraduadoTest extends TestCase
         $claveDirector = $director->password;
 
         $this->cambiar($editor, $this->graduado($director))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'no tiene una cuenta de graduado']);
-        $this->cambiar($editor, $this->graduado(null))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Créela desde Editar']);
+        $this->cambiar($editor, $this->graduado(null))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Créala desde Editar']);
 
         $this->assertSame($claveDirector, $director->fresh()->password);
     }
@@ -93,7 +93,7 @@ class ClaveGraduadoTest extends TestCase
         $clave = $cuenta->password;
 
         $this->cambiar($this->cuenta(Rol::EDITOR_INSTITUCIONAL), $this->graduado($cuenta, pendiente: true))
-            ->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Apruebe primero su solicitud de cuenta.']);
+            ->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Aprueba primero su solicitud de cuenta.']);
 
         $this->assertSame($clave, $cuenta->fresh()->password);
     }

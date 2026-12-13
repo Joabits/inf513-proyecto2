@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const esquemaContenido = z.object({
-  distintivo: z.string().trim().max(80, 'Use como máximo 80 caracteres.'),
+  distintivo: z.string().trim().max(80, 'Usa como máximo 80 caracteres.'),
   titulo: texto('el título', 120),
   presentacion: texto('el texto de bienvenida', 600),
   director_nombre: texto('el nombre del Director', 120),
@@ -43,7 +43,7 @@ export const esquemaBanner = z.object({
   enlace: z
     .string()
     .trim()
-    .max(200, 'Use como máximo 200 caracteres.')
+    .max(200, 'Usa como máximo 200 caracteres.')
     .refine((v) => v === '' || ENLACE_VALIDO.test(v), MENSAJE_ENLACE),
 })
 

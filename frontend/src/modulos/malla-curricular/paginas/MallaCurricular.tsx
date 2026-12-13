@@ -137,7 +137,7 @@ export function MallaCurricular() {
     <div className="mx-auto max-w-6xl">
       <TituloPagina
         titulo="Malla curricular"
-        subtitulo="Elija una materia para ver qué necesita aprobar antes y qué materias habilita."
+        subtitulo="Elige una materia para ver qué necesitas aprobar antes y qué materias habilita."
         placa={plan ? { rotulo: `Plan ${plan.codigo}`, detalle: plan.estado === 'vigente' ? 'Plan vigente' : 'Plan anterior' } : undefined}
       />
 
@@ -234,7 +234,7 @@ export function MallaCurricular() {
         </div>
 
         <p className="mt-6 hidden items-center gap-2 text-sm text-texto-suave lg:flex">
-          <IconoDeslizar width={18} height={18} aria-hidden="true" /> Deslice hacia los lados para ver los {semestres.length} semestres.
+          <IconoDeslizar width={18} height={18} aria-hidden="true" /> Desliza hacia los lados para ver los {semestres.length} semestres.
         </p>
         <div className="mt-6 flex flex-col gap-8 lg:mt-2 lg:flex-row lg:gap-3 lg:overflow-x-auto lg:pb-4">
           {semestres.map((semestre) => {
@@ -258,7 +258,7 @@ export function MallaCurricular() {
                     className={`flex w-full flex-col rounded-tema border p-3 text-left transition ${ESTILO_RELACION[relacionOptativas(semestre.materias)]}`}
                   >
                     <span className="text-sm font-semibold leading-snug">Materia optativa de graduación</span>
-                    <span className="mt-1 text-xs">Elija una: {semestre.materias.map((m) => m.sigla).join(' · ')}</span>
+                    <span className="mt-1 text-xs">Elige una: {semestre.materias.map((m) => m.sigla).join(' · ')}</span>
                   </button>
                 ) : (
                   <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -278,9 +278,9 @@ export function MallaCurricular() {
       </section>
 
       <p className="mt-10 text-sm text-texto-suave">
-        ¿Tiene dudas sobre el plan de estudios?{' '}
+        ¿Tienes dudas sobre el plan de estudios?{' '}
         <Link to="/contacto" className="font-semibold text-titulo underline-offset-4 hover:text-acento hover:underline">
-          Escríbanos
+          Escríbenos
         </Link>
         .
       </p>

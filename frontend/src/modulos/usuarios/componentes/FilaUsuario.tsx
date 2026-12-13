@@ -44,7 +44,7 @@ export function FilaUsuario({ usuario }: { usuario: Usuario }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h3 className="font-cuerpo text-base font-bold text-titulo">{usuario.nombre}</h3>
-            {usuario.es_usted && <span className={`${ETIQUETA} border-titulo text-titulo`}>Usted</span>}
+            {usuario.es_usted && <span className={`${ETIQUETA} border-titulo text-titulo`}>Tú</span>}
             <span className={`${ETIQUETA} ${usuario.activo ? 'border-borde text-texto-suave' : 'border-primario text-acento'}`}>
               {usuario.activo ? 'Activa' : 'Desactivada'}
             </span>
@@ -77,7 +77,7 @@ export function FilaUsuario({ usuario }: { usuario: Usuario }) {
               {puedeEliminar && !usuario.es_usted && (
                 <span className="ml-auto">
                   <BotonConfirmar
-                    pregunta="¿Eliminar esta cuenta? Si solo debe dejar de ingresar, desactívela."
+                    pregunta="¿Eliminar esta cuenta? Si solo debe dejar de ingresar, desactívala."
                     confirmar="Sí, eliminar"
                     ocupado={eliminar.isPending}
                     alConfirmar={() => eliminar.mutate(usuario.id)}

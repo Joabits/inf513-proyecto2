@@ -6,9 +6,9 @@ const texto = (nombre: string, minimo: number, maximo: number) =>
   z
     .string()
     .trim()
-    .min(1, `Escriba ${nombre}.`)
-    .min(minimo, `Escriba al menos ${minimo} caracteres.`)
-    .max(maximo, `Use como máximo ${maximo} caracteres.`)
+    .min(1, `Escribe ${nombre}.`)
+    .min(minimo, `Escribe al menos ${minimo} caracteres.`)
+    .max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const esquemaPrograma = z.object({
   presentacion: texto('la presentación', 20, 2000),
@@ -32,8 +32,8 @@ export const esquemaServiciosAlumni = z.object({
         enlace: z
           .string()
           .trim()
-          .max(255, 'Use como máximo 255 caracteres.')
-          .refine((v) => v === '' || ENLACE.test(v), 'Escriba una página del portal (por ejemplo /eventos) o una dirección que empiece con https://.'),
+          .max(255, 'Usa como máximo 255 caracteres.')
+          .refine((v) => v === '' || ENLACE.test(v), 'Escribe una página del portal (por ejemplo /eventos) o una dirección que empiece con https://.'),
       }),
     )
     .max(MAXIMO_SERVICIOS_ALUMNI)

@@ -65,7 +65,7 @@ class SgoeController extends Controller
     {
         $sgoe = Sgoe::first();
         if (! $sgoe) {
-            throw ValidationException::withMessages(['foto' => 'Primero guarde los textos de la página; después, la foto.']);
+            throw ValidationException::withMessages(['foto' => 'Primero guarda los textos de la página; después, la foto.']);
         }
 
         $anterior = $sgoe->foto;

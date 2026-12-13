@@ -95,7 +95,7 @@ function DatosCuenta(props: {
             valor={rolElegido}
             alCambiar={cambiarRol}
             alSalir={salirRol}
-            textoVacio="Seleccione un rol"
+            textoVacio="Selecciona un rol"
             opciones={roles.map((rol) => ({ valor: String(rol.id), etiqueta: rol.nombre }))}
           />
         </Campo>
@@ -114,7 +114,7 @@ function PistaGraduado({ hayCambios }: { hayCambios: boolean }) {
   return (
     <div className="text-sm text-texto-suave">
       <p>
-        ¿Es un graduado? Regístrelo en{' '}
+        ¿Es un graduado? Regístralo en{' '}
         <Link
           to="/gestion/graduados"
           className={ENLACE}
@@ -130,7 +130,7 @@ function PistaGraduado({ hayCambios }: { hayCambios: boolean }) {
       </p>
       {preguntando && (
         <div role="alert" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-tema border border-borde bg-superficie px-3 py-2">
-          <p className="font-semibold text-titulo">Lo que escribió aquí no se guarda. ¿Ir a Graduados de todos modos?</p>
+          <p className="font-semibold text-titulo">Lo que escribiste aquí no se guarda. ¿Ir a Graduados de todos modos?</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/gestion/graduados" className={ENLACE}>
               Ir a Graduados
@@ -200,7 +200,7 @@ export function FormNuevoUsuario({ alTerminar }: { alTerminar: () => void }) {
         <Campo id="usuario-nuevo-clave" etiqueta="Contraseña" ayuda={`Al menos ${MINIMO_CLAVE} caracteres, con letras y números.`} error={errors.password?.message}>
           <EntradaClave id="usuario-nuevo-clave" aria-describedby="usuario-nuevo-clave-info" aria-invalid={!!errors.password} {...register('password')} />
         </Campo>
-        <Campo id="usuario-nuevo-repetir" etiqueta="Repita la contraseña" error={errors.password_confirmation?.message}>
+        <Campo id="usuario-nuevo-repetir" etiqueta="Repite la contraseña" error={errors.password_confirmation?.message}>
           <EntradaClave
             id="usuario-nuevo-repetir"
             aria-describedby="usuario-nuevo-repetir-info"
@@ -214,7 +214,7 @@ export function FormNuevoUsuario({ alTerminar }: { alTerminar: () => void }) {
         <Interruptor
           id="usuario-nuevo-activo"
           etiqueta="Cuenta activa"
-          ayuda="Si la desactiva, la cuenta se crea pero no podrá ingresar al panel hasta que la active."
+          ayuda="Si la desactivas, la cuenta se crea pero no podrá ingresar al panel hasta que la actives."
           {...register('activo')}
         />
       </div>
@@ -244,7 +244,7 @@ export function FormEditarUsuario({ usuario, alTerminar }: { usuario: Usuario; a
           ),
         }
       : usuario.es_usted
-        ? { nombre: nombreRol, motivo: 'No puede cambiar su propio rol: pídaselo a otro Director de Carrera.' }
+        ? { nombre: nombreRol, motivo: 'No puedes cambiar tu propio rol: pídeselo a otro Director de Carrera.' }
         : undefined
   const {
     register,

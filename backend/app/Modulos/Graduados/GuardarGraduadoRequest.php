@@ -58,9 +58,9 @@ class GuardarGraduadoRequest extends Request
             'ci.unique' => $this->ciDeUnaSolicitud()
                 ? 'Ya existe un graduado registrado con ese CI. Tiene una solicitud de cuenta pendiente en la lista.'
                 : 'Ya existe un graduado registrado con ese CI.',
-            'correo.required' => 'Escriba el correo del graduado: con él ingresará al portal.',
+            'correo.required' => 'Escribe el correo del graduado: con él ingresará al portal.',
             'correo.unique' => 'Ya hay una cuenta con ese correo.',
-            'password.required' => 'Escriba una contraseña para la cuenta del graduado.',
+            'password.required' => 'Escribe una contraseña para la cuenta del graduado.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
             ...FotoGraduadoRequest::mensajes(),
         ];
@@ -95,7 +95,7 @@ class GuardarGraduadoRequest extends Request
             if ($graduado->cuenta_id !== null) {
                 $validador->errors()->add('crear_cuenta', 'Este graduado ya tiene una cuenta para ingresar.');
             } elseif ($graduado->solicitud_pendiente) {
-                $validador->errors()->add('crear_cuenta', 'Apruebe primero su solicitud de cuenta.');
+                $validador->errors()->add('crear_cuenta', 'Aprueba primero su solicitud de cuenta.');
             }
         }
 
@@ -103,7 +103,7 @@ class GuardarGraduadoRequest extends Request
             if ($graduado->cuenta?->rol?->slug !== Rol::USUARIO) {
                 $validador->errors()->add('password', 'Este graduado no tiene una cuenta de graduado para ingresar al portal.');
             } elseif ($graduado->solicitud_pendiente) {
-                $validador->errors()->add('password', 'Apruebe primero su solicitud de cuenta.');
+                $validador->errors()->add('password', 'Aprueba primero su solicitud de cuenta.');
             }
         }
     }

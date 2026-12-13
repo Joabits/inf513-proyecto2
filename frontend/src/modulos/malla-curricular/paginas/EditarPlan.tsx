@@ -64,7 +64,7 @@ export function EditarPlan() {
 
           {plan.estado === 'borrador' && (
             <p className="mb-6 rounded-tema border border-dashed border-texto-suave/50 p-4 text-sm text-texto-suave">
-              Este plan es un borrador: los cambios no se ven en la página. Cuando esté listo, publíquelo desde la lista de planes.
+              Este plan es un borrador: los cambios no se ven en la página. Cuando esté listo, publícalo desde la lista de planes.
             </p>
           )}
           {plan.estado !== 'borrador' && editable && (

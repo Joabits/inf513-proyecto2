@@ -42,7 +42,7 @@ class PracticasRequest extends FormRequest
         return [
             'modalidades.*.nombre.distinct' => 'Ya hay otra modalidad con ese nombre.',
             'requisitos.*.nombre.distinct' => 'Ese requisito ya está en la lista.',
-            'categoria_documentos_id.exists' => 'Esa categoría ya no existe. Elija otra de la lista.',
+            'categoria_documentos_id.exists' => 'Esa categoría ya no existe. Elige otra de la lista.',
         ];
     }
 }

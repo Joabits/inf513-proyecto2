@@ -53,13 +53,13 @@ class EnviarMensajeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nombre.required' => 'Escriba su nombre.',
-            'correo.required' => 'Escriba su correo electrónico para poder responderle.',
-            'correo.email' => 'Escriba un correo electrónico válido, por ejemplo nombre@gmail.com.',
-            'telefono.regex' => 'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
-            'asunto.required' => 'Escriba el asunto de su mensaje.',
-            'mensaje.required' => 'Escriba su mensaje.',
-            'mensaje.min' => 'Cuéntenos un poco más: el mensaje debe tener al menos 10 caracteres.',
+            'nombre.required' => 'Escribe tu nombre.',
+            'correo.required' => 'Escribe tu correo electrónico para poder responderte.',
+            'correo.email' => 'Escribe un correo electrónico válido, por ejemplo nombre@gmail.com.',
+            'telefono.regex' => 'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
+            'asunto.required' => 'Escribe el asunto de tu mensaje.',
+            'mensaje.required' => 'Escribe tu mensaje.',
+            'mensaje.min' => 'Cuéntanos un poco más: el mensaje debe tener al menos 10 caracteres.',
         ];
     }
 

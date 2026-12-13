@@ -46,7 +46,7 @@ export function ListaDocumentos() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <TituloPagina titulo="Documentos de la Carrera" subtitulo="Consulte y descargue reglamentos, guías, formularios y documentos institucionales." />
+      <TituloPagina titulo="Documentos de la Carrera" subtitulo="Consulta y descarga reglamentos, guías, formularios y documentos institucionales." />
 
       {isPending && <EstadoCarga texto="Cargando documentos..." />}
 

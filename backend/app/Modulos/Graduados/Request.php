@@ -121,12 +121,12 @@ class Request extends FormRequest
             'telefono.max' => 'El teléfono no debe superar los 20 caracteres.',
             'gestion_ingreso.required' => 'La gestión de ingreso es obligatoria.',
             'gestion_ingreso.max' => 'La gestión de ingreso no debe superar los 50 caracteres.',
-            'gestion_ingreso.regex' => 'Escriba la gestión de ingreso como I-2019 o II-2024: el semestre (I o II), un guion y el año.',
+            'gestion_ingreso.regex' => 'Escribe la gestión de ingreso como I-2019 o II-2024: el semestre (I o II), un guion y el año.',
             'gestion_egreso.required' => 'La gestión de egreso es obligatoria.',
             'gestion_egreso.max' => 'La gestión de egreso no debe superar los 50 caracteres.',
-            'gestion_egreso.regex' => 'Escriba la gestión de egreso como I-2019 o II-2024: el semestre (I o II), un guion y el año.',
+            'gestion_egreso.regex' => 'Escribe la gestión de egreso como I-2019 o II-2024: el semestre (I o II), un guion y el año.',
             'modalidad.required' => 'La modalidad de graduación es obligatoria.',
-            'modalidad.in' => 'Elija una modalidad de la lista.',
+            'modalidad.in' => 'Elige una modalidad de la lista.',
             'titulo_tema.max' => 'El título o tema no debe superar los 500 caracteres.',
         ];
     }

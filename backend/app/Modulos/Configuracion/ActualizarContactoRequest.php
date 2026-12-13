@@ -56,8 +56,8 @@ class ActualizarContactoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'telefono.regex' => 'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
-            'whatsapp.regex' => 'Escriba el número de WhatsApp con el código de país, por ejemplo 591 70000000.',
+            'telefono.regex' => 'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
+            'whatsapp.regex' => 'Escribe el número de WhatsApp con el código de país, por ejemplo 591 70000000.',
             'mapa_url.url' => 'El enlace del mapa debe ser una dirección web que empiece con https://.',
         ];
     }

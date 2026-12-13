@@ -85,7 +85,7 @@ const BOTON_TEXTO =
  * RePág y AvPág para cambiar de mes (con Mayús, de año), Enter para elegir y Escape para cerrar.
  */
 export function SelectorFecha(props: PropsSelectorFecha) {
-  const { valor, alCambiar, alSalir, min, hastaHoy = false, textoVacio = 'Seleccione una fecha', opcional = false, deshabilitado, id, className = '', ref, ...aria } = props
+  const { valor, alCambiar, alSalir, min, hastaHoy = false, textoVacio = 'Selecciona una fecha', opcional = false, deshabilitado, id, className = '', ref, ...aria } = props
   const caja = useRef<HTMLDivElement>(null)
   const enfocarDia = useRef(false)
   const [abierto, setAbierto] = useState(false)

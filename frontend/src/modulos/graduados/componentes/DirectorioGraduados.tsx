@@ -53,7 +53,7 @@ export function DirectorioGraduados() {
 
       {isError && (
         <div className="space-y-4 py-8 text-center">
-          <MensajeError texto="No se pudo cargar la lista de graduados. Intente nuevamente." />
+          <MensajeError texto="No se pudo cargar la lista de graduados. Intenta nuevamente." />
           <Boton type="button" variante="borde" onClick={() => refetch()} className="text-sm">
             Reintentar
           </Boton>

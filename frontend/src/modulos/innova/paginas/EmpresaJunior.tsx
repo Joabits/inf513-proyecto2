@@ -21,9 +21,9 @@ const ENLACE = 'font-semibold text-titulo underline-offset-4 [overflow-wrap:anyw
 const ICONO_DATO = 'mt-0.5 shrink-0 text-titulo'
 
 const PASOS = [
-  { icono: IconoEnviar, texto: 'Envíe su solicitud con el formulario.' },
+  { icono: IconoEnviar, texto: 'Envía tu solicitud con el formulario.' },
   { icono: IconoBandeja, texto: 'El equipo de INNOVA la revisa.' },
-  { icono: IconoCorreo, texto: 'Le respondemos a su correo electrónico.' },
+  { icono: IconoCorreo, texto: 'Te respondemos a tu correo electrónico.' },
 ]
 
 /** Página pública de la Empresa Junior INNOVA (CU-22) con su formulario de solicitud (CU-09). */
@@ -176,7 +176,7 @@ export function EmpresaJunior() {
         <div>
           <p className={ANTETITULO}>Trabajemos juntos</p>
           <h2 id="titulo-solicitud" className="mt-2 text-3xl text-titulo">
-            {etapas.length > 0 ? 'Cómo contratar' : 'Solicite un servicio'}
+            {etapas.length > 0 ? 'Cómo contratar' : 'Solicita un servicio'}
           </h2>
           {/* El texto del personal se muestra siempre; sin él, uno que corresponde a lo que sigue (etapas o pasos del formulario) */}
           <div className="mt-3 space-y-3 text-texto-suave">
@@ -257,7 +257,7 @@ export function EmpresaJunior() {
           <FormSolicitud servicios={servicios} servicioElegido={elegido} />
         ) : (
           <p role="status" className="self-start rounded-tema border border-dashed border-borde p-6 text-texto-suave">
-            Por ahora INNOVA no está recibiendo solicitudes nuevas. Vuelva a visitarnos más adelante.
+            Por ahora INNOVA no está recibiendo solicitudes nuevas. Vuelve a visitarnos más adelante.
           </p>
         )}
       </section>

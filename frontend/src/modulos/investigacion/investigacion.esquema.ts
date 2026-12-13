@@ -4,9 +4,9 @@ import { ESTADOS, TIPOS, type EstadoProyecto, type TipoProyecto } from './tipos'
 /* Igual que los Request de app/Modulos/Investigacion: si cambian allá, cambian aquí. */
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const PRIMERA_GESTION = 1970
 export const ANIO_ACTUAL = new Date().getFullYear()
@@ -15,17 +15,17 @@ export const MAXIMO_RESUMEN = 3000
 
 export const esquemaProyecto = z.object({
   titulo: texto('el título', 200).min(10, 'El título debe tener al menos 10 caracteres.'),
-  tipo: z.enum(Object.keys(TIPOS) as [TipoProyecto, ...TipoProyecto[]], 'Elija un tipo de proyecto de la lista.'),
+  tipo: z.enum(Object.keys(TIPOS) as [TipoProyecto, ...TipoProyecto[]], 'Elige un tipo de proyecto de la lista.'),
   /** '' = sin línea */
   linea_id: z.string(),
   responsable: texto('el nombre del docente responsable', 160),
   integrantes: opcional(500),
   gestion: z
-    .number({ error: 'Escriba el año de la gestión.' })
-    .int('Escriba un año sin decimales.')
-    .min(PRIMERA_GESTION, `Escriba un año entre ${PRIMERA_GESTION} y ${ULTIMA_GESTION}.`)
-    .max(ULTIMA_GESTION, `Escriba un año entre ${PRIMERA_GESTION} y ${ULTIMA_GESTION}.`),
-  estado: z.enum(Object.keys(ESTADOS) as [EstadoProyecto, ...EstadoProyecto[]], 'Elija un estado de la lista.'),
+    .number({ error: 'Escribe el año de la gestión.' })
+    .int('Escribe un año sin decimales.')
+    .min(PRIMERA_GESTION, `Escribe un año entre ${PRIMERA_GESTION} y ${ULTIMA_GESTION}.`)
+    .max(ULTIMA_GESTION, `Escribe un año entre ${PRIMERA_GESTION} y ${ULTIMA_GESTION}.`),
+  estado: z.enum(Object.keys(ESTADOS) as [EstadoProyecto, ...EstadoProyecto[]], 'Elige un estado de la lista.'),
   resumen: texto('el resumen', MAXIMO_RESUMEN).min(30, 'El resumen debe tener al menos 30 caracteres.'),
   publicado: z.boolean(),
 })

@@ -38,8 +38,8 @@ class ProyectosRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'proyectos.*.estado.in' => 'Elija si el proyecto está en curso o culminado.',
-            'proyectos.*.gestion.*' => 'Escriba el año de la gestión, por ejemplo '.now()->year.'.',
+            'proyectos.*.estado.in' => 'Elige si el proyecto está en curso o culminado.',
+            'proyectos.*.gestion.*' => 'Escribe el año de la gestión, por ejemplo '.now()->year.'.',
         ];
     }
 }

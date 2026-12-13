@@ -89,7 +89,7 @@ class InnovaTest extends TestCase
         // Con la recepción cerrada, la solicitud se rechaza con un mensaje claro
         $this->postJson('/api/innova/solicitudes', $this->solicitud())
             ->assertUnprocessable()
-            ->assertJsonPath('errors.descripcion.0', 'INNOVA no está recibiendo solicitudes por ahora. Vuelva a intentarlo más adelante.');
+            ->assertJsonPath('errors.descripcion.0', 'INNOVA no está recibiendo solicitudes por ahora. Vuelve a intentarlo más adelante.');
     }
 
     public function test_guarda_los_servicios_y_no_admite_nombres_repetidos(): void
@@ -282,7 +282,7 @@ class InnovaTest extends TestCase
             ->putJson('/api/innova/proyectos', ['proyectos' => [['titulo' => '', 'estado' => 'archivado', 'gestion' => 1990]]])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['proyectos.0.titulo', 'proyectos.0.estado', 'proyectos.0.gestion'])
-            ->assertJsonPath('errors', fn ($e) => $e['proyectos.0.estado'] === ['Elija si el proyecto está en curso o culminado.']);
+            ->assertJsonPath('errors', fn ($e) => $e['proyectos.0.estado'] === ['Elige si el proyecto está en curso o culminado.']);
         $this->assertSame(2, ProyectoInnova::count());
     }
 
@@ -315,7 +315,7 @@ class InnovaTest extends TestCase
     {
         $this->postJson('/api/innova/solicitudes', $this->solicitud())
             ->assertCreated()
-            ->assertJsonPath('mensaje', 'Recibimos su solicitud. El equipo de INNOVA la revisará y le escribirá a su correo.');
+            ->assertJsonPath('mensaje', 'Recibimos tu solicitud. El equipo de INNOVA la revisará y te escribirá a tu correo.');
 
         $solicitud = SolicitudInnova::sole();
         $this->assertSame('pendiente', $solicitud->estado);
@@ -345,10 +345,10 @@ class InnovaTest extends TestCase
             'descripcion' => 'Ayuda',
         ]))
             ->assertUnprocessable()
-            ->assertJsonPath('errors.nombre.0', 'Escriba su nombre.')
-            ->assertJsonPath('errors.correo.0', 'Escriba un correo electrónico válido, por ejemplo nombre@gmail.com.')
-            ->assertJsonPath('errors.servicio_id.0', 'Ese servicio ya no está disponible. Elija otro de la lista.')
-            ->assertJsonPath('errors.descripcion.0', 'Describa un poco más lo que necesita (al menos 20 caracteres).');
+            ->assertJsonPath('errors.nombre.0', 'Escribe tu nombre.')
+            ->assertJsonPath('errors.correo.0', 'Escribe un correo electrónico válido, por ejemplo nombre@gmail.com.')
+            ->assertJsonPath('errors.servicio_id.0', 'Ese servicio ya no está disponible. Elige otro de la lista.')
+            ->assertJsonPath('errors.descripcion.0', 'Describe un poco más lo que necesitas (al menos 20 caracteres).');
     }
 
     public function test_descarta_programas_automaticos_y_limita_envios_seguidos(): void
@@ -362,7 +362,7 @@ class InnovaTest extends TestCase
 
         $this->postJson('/api/innova/solicitudes', $this->solicitud())
             ->assertStatus(429)
-            ->assertJsonPath('errors.descripcion.0', 'Ya envió varias solicitudes seguidas. Espere 10 minutos antes de enviar otra.');
+            ->assertJsonPath('errors.descripcion.0', 'Ya enviaste varias solicitudes seguidas. Espera 10 minutos antes de enviar otra.');
     }
 
     // ---------- CU-23 Atender solicitudes de INNOVA ----------
@@ -411,12 +411,12 @@ class InnovaTest extends TestCase
         $this->actingAs($this->cuenta())
             ->patchJson("/api/gestion/innova/solicitudes/{$solicitud->id}", ['estado' => 'rechazada', 'respuesta' => ''])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.respuesta.0', 'Escriba el motivo del rechazo para poder comunicarlo.');
+            ->assertJsonPath('errors.respuesta.0', 'Escribe el motivo del rechazo para poder comunicarlo.');
 
         $this->actingAs($this->cuenta())
             ->patchJson("/api/gestion/innova/solicitudes/{$solicitud->id}", ['estado' => 'archivada'])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.estado.0', 'Elija un estado de la lista.');
+            ->assertJsonPath('errors.estado.0', 'Elige un estado de la lista.');
 
         $this->assertSame('pendiente', $solicitud->fresh()->estado);
         $this->assertTrue(Innova::recibeSolicitudes());

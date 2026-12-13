@@ -82,7 +82,7 @@ export function FilaArticulo(props: {
       )}
       {eliminar.isError && (
         <p role="alert" className="mt-2 text-sm font-semibold text-acento">
-          No se pudo quitar. Intente de nuevo.
+          No se pudo quitar. Intenta de nuevo.
         </p>
       )}
 

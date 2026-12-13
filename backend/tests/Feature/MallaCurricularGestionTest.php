@@ -122,7 +122,7 @@ class MallaCurricularGestionTest extends TestCase
         $vacio = $this->actingAs($this->editor)->postJson('/api/gestion/malla/planes', ['codigo' => '2027'])->assertOk()->json('data');
         $this->assertSame([], $vacio['materias']);
         $this->actingAs($this->editor)->patchJson("/api/gestion/malla/planes/{$vacio['id']}/estado", ['estado' => 'vigente'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['estado' => 'Agregue las materias']);
+            ->assertUnprocessable()->assertJsonValidationErrors(['estado' => 'Agrega las materias']);
 
         $this->actingAs($this->editor)->deleteJson("/api/gestion/malla/planes/{$vacio['id']}")->assertNoContent();
         $this->assertDatabaseMissing('malla_plan', ['codigo' => '2027']);

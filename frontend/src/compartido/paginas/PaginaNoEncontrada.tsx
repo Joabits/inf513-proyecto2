@@ -36,7 +36,7 @@ export function PaginaNoEncontrada() {
 
         {!enPanel && (
           <div className="mt-7 w-full max-w-sm text-left">
-            <p className="mb-2 text-sm font-semibold text-titulo">Busque lo que necesita</p>
+            <p className="mb-2 text-sm font-semibold text-titulo">Busca lo que necesitas</p>
             <Buscador id="buscar-no-encontrada" />
           </div>
         )}

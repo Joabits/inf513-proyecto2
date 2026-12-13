@@ -77,7 +77,7 @@ class ActualizarContenidoRequest extends FormRequest
     {
         return [
             'fecha_creacion.before_or_equal' => 'La fecha de creación no puede ser posterior a hoy.',
-            'fecha_creacion.date_format' => 'Elija una fecha válida.',
+            'fecha_creacion.date_format' => 'Elige una fecha válida.',
         ];
     }
 }

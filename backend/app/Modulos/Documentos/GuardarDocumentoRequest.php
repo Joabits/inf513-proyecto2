@@ -43,9 +43,9 @@ class GuardarDocumentoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'categoria_id.required' => 'Elija una categoría.',
-            'archivo.required' => 'Elija el archivo del documento.',
-            'archivo.uploaded' => 'El archivo no se pudo subir. Verifique que no pese más de 25 MB.',
+            'categoria_id.required' => 'Elige una categoría.',
+            'archivo.required' => 'Elige el archivo del documento.',
+            'archivo.uploaded' => 'El archivo no se pudo subir. Verifica que no pese más de 25 MB.',
             'archivo.mimes' => 'El archivo debe ser PDF, Word (.docx) o Excel (.xlsx).',
             'archivo.extensions' => 'El archivo debe ser PDF, Word (.docx) o Excel (.xlsx).',
             'archivo.max' => 'El archivo no debe pesar más de 25 MB.',

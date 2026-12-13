@@ -67,7 +67,7 @@ export function FormContacto({ contacto, editable }: { contacto: DatosContacto |
               id="mapa_url"
               etiqueta="Enlace del mapa"
               opcional
-              ayuda="En Google Maps use «Compartir» y copie el enlace. La página de contacto mostrará el botón «Cómo llegar»."
+              ayuda="En Google Maps usa «Compartir» y copia el enlace. La página de contacto mostrará el botón «Cómo llegar»."
               error={errors.mapa_url?.message}
             >
               <input inputMode="url" placeholder="https://maps.app.goo.gl/..." {...entrada('mapa_url')} />

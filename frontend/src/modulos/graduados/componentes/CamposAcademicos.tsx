@@ -77,7 +77,7 @@ export function CamposAcademicos(props: Props) {
             valor={modalidad}
             alCambiar={cambiarModalidad}
             alSalir={salirModalidad}
-            textoVacio="Seleccione la modalidad"
+            textoVacio="Selecciona la modalidad"
             opciones={OPCIONES_MODALIDAD}
           />
         </Campo>

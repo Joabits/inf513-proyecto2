@@ -73,7 +73,7 @@ export function FormArticulo(props: { edicion: number; articulo?: Articulo; alTe
           {...register('titulo')}
         />
       </Campo>
-      <Campo id={`${prefijo}-autores`} etiqueta="Autores" ayuda="Separe los nombres con punto y coma." error={errors.autores?.message}>
+      <Campo id={`${prefijo}-autores`} etiqueta="Autores" ayuda="Separa los nombres con punto y coma." error={errors.autores?.message}>
         <input
           id={`${prefijo}-autores`}
           placeholder="Ej. Ana Rojas; Luis Pardo"
@@ -98,7 +98,7 @@ export function FormArticulo(props: { edicion: number; articulo?: Articulo; alTe
         etiqueta="Artículo en PDF"
         tipo="pdf"
         accept="application/pdf,.pdf"
-        ayuda={`Si no sube el PDF, el artículo se lee dentro de la edición completa. Hasta ${MAXIMO_PDF_MB} MB.`}
+        ayuda={`Si no subes el PDF, el artículo se lee dentro de la edición completa. Hasta ${MAXIMO_PDF_MB} MB.`}
         actual={articulo?.archivo}
         nuevo={pdf}
         quitado={quitarPdf}

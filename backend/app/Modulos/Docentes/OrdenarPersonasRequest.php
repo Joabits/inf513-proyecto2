@@ -18,6 +18,6 @@ class OrdenarPersonasRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['ids.*.exists' => 'La lista tiene personas de otro grupo o que ya no existen. Recargue la página.'];
+        return ['ids.*.exists' => 'La lista tiene personas de otro grupo o que ya no existen. Recarga la página.'];
     }
 }

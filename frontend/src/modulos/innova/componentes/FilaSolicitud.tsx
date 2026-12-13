@@ -64,7 +64,7 @@ function FormAtencion({ solicitud }: { solicitud: SolicitudInnova }) {
           id={`${prefijo}-respuesta`}
           etiqueta="Nota de seguimiento"
           opcional
-          ayuda="Qué se respondió o se acordó. Solo la ve el personal. Si rechaza la solicitud, escriba el motivo."
+          ayuda="Qué se respondió o se acordó. Solo la ve el personal. Si rechazas la solicitud, escribe el motivo."
           error={errors.respuesta?.message}
         >
           <textarea
@@ -103,7 +103,7 @@ export function FilaSolicitud({ solicitud }: { solicitud: SolicitudInnova }) {
   const [abierta, setAbierta] = useState(false)
   const puedeAtender = usePermiso('solicitudes_innova.editar')
   const idDetalle = `solicitud-${solicitud.id}`
-  const asunto = encodeURIComponent(`Su solicitud a INNOVA${solicitud.servicio ? `: ${solicitud.servicio}` : ''}`)
+  const asunto = encodeURIComponent(`Tu solicitud a INNOVA${solicitud.servicio ? `: ${solicitud.servicio}` : ''}`)
 
   return (
     <li className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave">

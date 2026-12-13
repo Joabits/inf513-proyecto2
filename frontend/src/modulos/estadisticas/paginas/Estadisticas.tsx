@@ -49,7 +49,7 @@ function VisitasPorDia({ datos }: { datos: Datos['visitas']['por_dia'] }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg text-titulo">Visitas por día</h2>
         <p className="text-sm text-texto-suave" aria-live="polite">
-          {actual ? `${DIA.format(new Date(actual.fecha))}: ${NUMERO.format(actual.total)} visitas` : 'Pase el cursor sobre una columna'}
+          {actual ? `${DIA.format(new Date(actual.fecha))}: ${NUMERO.format(actual.total)} visitas` : 'Pasa el cursor sobre una columna'}
         </p>
       </div>
 
@@ -179,7 +179,7 @@ export function Estadisticas() {
 
       {isError && (
         <div className="space-y-4 py-8 text-center">
-          <MensajeError texto="No se pudieron cargar las estadísticas. Revise su conexión e intente de nuevo." />
+          <MensajeError texto="No se pudieron cargar las estadísticas. Revisa tu conexión e intenta de nuevo." />
           <Boton type="button" variante="borde" onClick={() => refetch()} className="text-sm">
             Reintentar
           </Boton>

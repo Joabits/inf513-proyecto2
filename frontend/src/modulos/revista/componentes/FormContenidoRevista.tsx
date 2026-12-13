@@ -47,7 +47,7 @@ export function FormContenidoRevista({ contenido }: { contenido: ContenidoRevist
         <Campo
           id="revista-presentacion"
           etiqueta="¿Qué es INNOVAR?"
-          ayuda="Deje una línea en blanco para separar párrafos."
+          ayuda="Deja una línea en blanco para separar párrafos."
           error={errors.presentacion?.message}
           usados={valores.presentacion?.length}
           limite={2000}
@@ -62,7 +62,7 @@ export function FormContenidoRevista({ contenido }: { contenido: ContenidoRevist
           id="revista-colaboradores"
           etiqueta="Normas y envío de artículos"
           opcional
-          ayuda="Cómo enviar un artículo, plazos y a quién escribir. Si lo deja vacío, el portal no muestra esta sección."
+          ayuda="Cómo enviar un artículo, plazos y a quién escribir. Si lo dejas vacío, el portal no muestra esta sección."
           error={errors.colaboradores?.message}
           usados={valores.colaboradores?.length}
           limite={4000}

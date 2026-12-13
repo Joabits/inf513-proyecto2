@@ -87,7 +87,7 @@ export function FormularioInformacion({ informacion, onGuardadoExitoso }: Formul
         <textarea
           id="mision"
           rows={5}
-          placeholder="Escriba aquí la misión de la carrera..."
+          placeholder="Escribe aquí la misión de la carrera..."
           readOnly={!puedeEditar}
           className="w-full rounded-tema border border-borde bg-fondo p-3 text-texto focus:border-titulo focus:outline-none"
           {...register('mision')}
@@ -102,7 +102,7 @@ export function FormularioInformacion({ informacion, onGuardadoExitoso }: Formul
         <textarea
           id="vision"
           rows={5}
-          placeholder="Escriba aquí la visión de la carrera..."
+          placeholder="Escribe aquí la visión de la carrera..."
           readOnly={!puedeEditar}
           className="w-full rounded-tema border border-borde bg-fondo p-3 text-texto focus:border-titulo focus:outline-none"
           {...register('vision')}
@@ -117,7 +117,7 @@ export function FormularioInformacion({ informacion, onGuardadoExitoso }: Formul
         <textarea
           id="perfil_profesional"
           rows={6}
-          placeholder="Escriba aquí el perfil profesional del graduado..."
+          placeholder="Escribe aquí el perfil profesional del graduado..."
           readOnly={!puedeEditar}
           className="w-full rounded-tema border border-borde bg-fondo p-3 text-texto focus:border-titulo focus:outline-none"
           {...register('perfil_profesional')}
@@ -134,7 +134,7 @@ export function FormularioInformacion({ informacion, onGuardadoExitoso }: Formul
         <textarea
           id="Campo Ocupacional"
           rows={6}
-          placeholder="Escriba aquí el campo ocupacional de la carrera..."
+          placeholder="Escribe aquí el campo ocupacional de la carrera..."
           readOnly={!puedeEditar}
           className="w-full rounded-tema border border-borde bg-fondo p-3 text-texto focus:border-titulo focus:outline-none"
           {...register('objetivos')}
@@ -150,7 +150,7 @@ export function FormularioInformacion({ informacion, onGuardadoExitoso }: Formul
         </div>
       ) : (
         <p className="border-t border-borde pt-4 text-sm text-texto-suave">
-          Solo lectura: su cuenta no tiene permiso para editar la información académica.
+          Solo lectura: tu cuenta no tiene permiso para editar la información académica.
         </p>
       )}
     </form>

@@ -37,7 +37,7 @@ class Controller extends BaseController
      */
     public function solicitarCuenta(SolicitudCuentaRequest $request): JsonResponse
     {
-        $respuesta = ['mensaje' => 'Recibimos su solicitud. La Carrera revisará sus datos y activará su cuenta; después podrá ingresar con su correo y su contraseña.'];
+        $respuesta = ['mensaje' => 'Recibimos tu solicitud. La Carrera revisará tus datos y activará tu cuenta; después podrás ingresar con tu correo y tu contraseña.'];
         if ($request->esAutomatico()) {
             return response()->json($respuesta, 201);
         }
@@ -249,13 +249,13 @@ class Controller extends BaseController
         $graduado = Model::with('cuenta.rol')->findOrFail($id);
         $cuenta = $graduado->cuenta;
         if ($cuenta === null) {
-            throw ValidationException::withMessages(['password' => 'Este graduado no tiene cuenta para ingresar. Créela desde Editar.']);
+            throw ValidationException::withMessages(['password' => 'Este graduado no tiene cuenta para ingresar. Créala desde Editar.']);
         }
         if ($cuenta->rol?->slug !== Rol::USUARIO) {
             throw ValidationException::withMessages(['password' => 'Este graduado no tiene una cuenta de graduado para ingresar al portal.']);
         }
         if ($graduado->solicitud_pendiente) {
-            throw ValidationException::withMessages(['password' => 'Apruebe primero su solicitud de cuenta.']);
+            throw ValidationException::withMessages(['password' => 'Aprueba primero su solicitud de cuenta.']);
         }
 
         $usuarios->cambiarClave($cuenta, $request->validated('password'), $request->user());
@@ -268,7 +268,7 @@ class Controller extends BaseController
     {
         $graduado = $this->servicio->deCuenta($request->user());
         if (! $graduado) {
-            throw ValidationException::withMessages(['foto' => 'Guarde primero sus datos de graduado; después podrá subir su foto.']);
+            throw ValidationException::withMessages(['foto' => 'Guarda primero tus datos de graduado; después podrás subir tu foto.']);
         }
 
         $this->servicio->cambiarFoto($graduado, $request->file('foto'));

@@ -62,13 +62,13 @@ class EnviarSolicitudRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nombre.required' => 'Escriba su nombre.',
-            'correo.required' => 'Escriba su correo electrónico para poder responderle.',
-            'correo.email' => 'Escriba un correo electrónico válido, por ejemplo nombre@gmail.com.',
-            'telefono.regex' => 'Escriba un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
-            'servicio_id.exists' => 'Ese servicio ya no está disponible. Elija otro de la lista.',
-            'descripcion.required' => 'Cuéntenos qué necesita.',
-            'descripcion.min' => 'Describa un poco más lo que necesita (al menos 20 caracteres).',
+            'nombre.required' => 'Escribe tu nombre.',
+            'correo.required' => 'Escribe tu correo electrónico para poder responderte.',
+            'correo.email' => 'Escribe un correo electrónico válido, por ejemplo nombre@gmail.com.',
+            'telefono.regex' => 'Escribe un teléfono válido: números, espacios, guiones, paréntesis y el signo +.',
+            'servicio_id.exists' => 'Ese servicio ya no está disponible. Elige otro de la lista.',
+            'descripcion.required' => 'Cuéntanos qué necesitas.',
+            'descripcion.min' => 'Describe un poco más lo que necesitas (al menos 20 caracteres).',
         ];
     }
 

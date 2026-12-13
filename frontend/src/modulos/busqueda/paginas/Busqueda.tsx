@@ -60,7 +60,7 @@ export function Busqueda() {
 
       <form onSubmit={enviar} role="search" className="flex flex-col gap-3 sm:flex-row">
         <label className="relative flex-1">
-          <span className="sr-only">Qué desea buscar</span>
+          <span className="sr-only">Qué deseas buscar</span>
           <IconoBuscar className="pointer-events-none absolute left-3 top-1/2 mt-0.5 -translate-y-1/2 text-texto-suave" width={18} height={18} />
           <input
             type="search"
@@ -85,15 +85,15 @@ export function Busqueda() {
       </form>
 
       <div className="mt-8" aria-live="polite">
-        {!consulta && <p className="text-texto-suave">Escriba una o más palabras para buscar en todo el portal.</p>}
+        {!consulta && <p className="text-texto-suave">Escribe una o más palabras para buscar en todo el portal.</p>}
 
-        {corta && <p className="text-texto-suave">Escriba al menos {MINIMO} caracteres.</p>}
+        {corta && <p className="text-texto-suave">Escribe al menos {MINIMO} caracteres.</p>}
 
         {consulta.length >= MINIMO && isPending && <EstadoCarga texto="Buscando..." />}
 
         {isError && (
           <div className="space-y-4 text-center">
-            <MensajeError texto={limitada ? 'Hizo muchas búsquedas seguidas. Espere un minuto e intente de nuevo.' : 'No se pudo completar la búsqueda.'} />
+            <MensajeError texto={limitada ? 'Hiciste muchas búsquedas seguidas. Espera un minuto e intenta de nuevo.' : 'No se pudo completar la búsqueda.'} />
             {!limitada && (
               <Boton variante="borde" onClick={() => refetch()}>
                 Reintentar
@@ -107,7 +107,7 @@ export function Busqueda() {
             {data.total === 0 ? (
               <div className="rounded-tema border border-borde-tarjeta bg-tarjeta px-6 py-12 text-center sombra-suave">
                 <p className="font-semibold text-titulo">No encontramos resultados para «{data.consulta}».</p>
-                <p className="mt-1 text-texto-suave">Revise la ortografía o pruebe con menos palabras o con otras más generales.</p>
+                <p className="mt-1 text-texto-suave">Revisa la ortografía o prueba con menos palabras o con otras más generales.</p>
               </div>
             ) : (
               <>

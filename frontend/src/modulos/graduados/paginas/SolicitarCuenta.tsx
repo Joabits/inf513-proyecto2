@@ -70,7 +70,7 @@ export function SolicitarCuenta() {
     <div className="mx-auto max-w-3xl">
       <TituloPagina
         titulo="Cuenta de graduado"
-        subtitulo="Si es graduado de la Carrera, solicite su cuenta para registrar y mantener al día sus datos."
+        subtitulo="Si eres graduado de la Carrera, solicita tu cuenta para registrar y mantener al día tus datos."
       />
 
       {solicitud.isSuccess ? (
@@ -81,7 +81,7 @@ export function SolicitarCuenta() {
           <h2 className="mt-5 text-2xl text-titulo">Solicitud enviada</h2>
           <p className="mx-auto mt-2 max-w-md text-texto-suave">{solicitud.data.mensaje}</p>
           <p className="mx-auto mt-2 max-w-md text-sm text-texto-suave">
-            No le enviaremos un correo: intente ingresar en unos días. Si su cuenta todavía no fue aprobada, se lo indicaremos al ingresar.
+            No te enviaremos un correo: intenta ingresar en unos días. Si tu cuenta todavía no fue aprobada, te lo indicaremos al ingresar.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
             <Link to="/gestion/ingresar" className="font-semibold text-titulo underline-offset-4 hover:underline">
@@ -99,14 +99,14 @@ export function SolicitarCuenta() {
           className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-8"
         >
           <ol className="grid gap-3 text-sm text-texto-suave sm:grid-cols-3">
-            <li><strong className="text-titulo">1. Usted</strong> escribe sus datos y elige una contraseña.</li>
-            <li><strong className="text-titulo">2. La Carrera</strong> revisa que sea graduado y aprueba su cuenta.</li>
+            <li><strong className="text-titulo">1. Tú</strong> escribes tus datos y eliges una contraseña.</li>
+            <li><strong className="text-titulo">2. La Carrera</strong> revisa que seas graduado y aprueba tu cuenta.</li>
             <li>
-              <strong className="text-titulo">3. Usted</strong>{' '}
+              <strong className="text-titulo">3. Tú</strong>{' '}
               <Link to="/gestion/ingresar" className="font-semibold text-titulo underline underline-offset-4 hover:text-acento">
-                ingresa al portal
+                ingresas al portal
               </Link>{' '}
-              y actualiza sus datos cuando cambien.
+              y actualizas tus datos cuando cambien.
             </li>
           </ol>
 
@@ -120,7 +120,7 @@ export function SolicitarCuenta() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Campo id="solicitud-correo" etiqueta="Correo electrónico (con él ingresará)" error={errors.correo?.message}>
+            <Campo id="solicitud-correo" etiqueta="Correo electrónico (con él ingresarás)" error={errors.correo?.message}>
               <input type="email" autoComplete="email" placeholder="Ej. juan.perez@gmail.com" {...entrada('correo')} />
             </Campo>
             <Campo id="solicitud-telefono" etiqueta="Teléfono o celular" opcional error={errors.telefono?.message}>
@@ -142,7 +142,7 @@ export function SolicitarCuenta() {
                 id="solicitud-modalidad"
                 aria-describedby="solicitud-modalidad-info"
                 aria-invalid={!!errors.modalidad}
-                textoVacio="Seleccione la modalidad"
+                textoVacio="Selecciona la modalidad"
                 opciones={OPCIONES_MODALIDAD}
               />
             </Campo>
@@ -156,14 +156,14 @@ export function SolicitarCuenta() {
             <Campo id="solicitud-password" etiqueta="Contraseña" ayuda={AYUDA_CLAVE} error={errors.password?.message}>
               <EntradaClave {...entrada('password')} />
             </Campo>
-            <Campo id="solicitud-password_confirmation" etiqueta="Repita la contraseña" error={errors.password_confirmation?.message}>
+            <Campo id="solicitud-password_confirmation" etiqueta="Repite la contraseña" error={errors.password_confirmation?.message}>
               <EntradaClave {...entrada('password_confirmation')} />
             </Campo>
           </div>
 
           {/* Campo trampa: oculto para las personas y para los lectores de pantalla */}
           <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-            <label htmlFor="solicitud-sitio_web">No complete este campo</label>
+            <label htmlFor="solicitud-sitio_web">No completes este campo</label>
             <input id="solicitud-sitio_web" type="text" tabIndex={-1} autoComplete="off" {...register('sitio_web')} />
           </div>
 

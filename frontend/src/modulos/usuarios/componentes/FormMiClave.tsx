@@ -32,7 +32,7 @@ export function FormMiClave() {
         <div>
           <h2 className="text-xl text-titulo">Contraseña</h2>
           <p className="mt-1 text-sm text-texto-suave">
-            Escriba primero su contraseña actual. Al cambiarla se cierran sus otras sesiones abiertas, por ejemplo en otra computadora.
+            Escribe primero tu contraseña actual. Al cambiarla se cierran tus otras sesiones abiertas, por ejemplo en otra computadora.
           </p>
         </div>
 
@@ -55,7 +55,7 @@ export function FormMiClave() {
           >
             <EntradaClave id="mi-clave-nueva" aria-describedby="mi-clave-nueva-info" aria-invalid={!!errors.password} {...register('password')} />
           </Campo>
-          <Campo id="mi-clave-repetir" etiqueta="Repita la contraseña nueva" error={errors.password_confirmation?.message}>
+          <Campo id="mi-clave-repetir" etiqueta="Repite la contraseña nueva" error={errors.password_confirmation?.message}>
             <EntradaClave
               id="mi-clave-repetir"
               aria-describedby="mi-clave-repetir-info"
@@ -74,7 +74,7 @@ export function FormMiClave() {
         <div className="flex flex-wrap items-center justify-end gap-3">
           {cambiar.isSuccess && (
             <p role="status" className="mr-auto inline-flex items-center gap-2 text-sm font-semibold text-titulo">
-              <IconoListo width={18} height={18} aria-hidden="true" /> Su contraseña fue cambiada.
+              <IconoListo width={18} height={18} aria-hidden="true" /> Tu contraseña fue cambiada.
             </p>
           )}
           <Boton type="submit" disabled={cambiar.isPending}>

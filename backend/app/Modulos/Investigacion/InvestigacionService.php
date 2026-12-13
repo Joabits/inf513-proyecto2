@@ -99,7 +99,7 @@ class InvestigacionService
                 $cantidad = $enUso->proyectos_count === 1 ? '1 proyecto' : "{$enUso->proyectos_count} proyectos";
 
                 throw ValidationException::withMessages([
-                    'lineas' => "No se puede quitar «{$enUso->nombre}»: tiene {$cantidad}. Primero cámbielos de línea.",
+                    'lineas' => "No se puede quitar «{$enUso->nombre}»: tiene {$cantidad}. Primero cámbialos de línea.",
                 ]);
             }
 

@@ -110,10 +110,10 @@ export function ProgramaAlumni() {
             Registro de graduados
           </h2>
           <p className="mt-2 text-texto">
-            Con su cuenta de graduado aparece en el directorio y mantiene al día su situación laboral y profesional. La Carrera usa
+            Con tu cuenta de graduado apareces en el directorio y mantienes al día tu situación laboral y profesional. La Carrera usa
             esa información solo en totales, para mejorar la formación.
           </p>
-          <p className="mt-2 text-sm text-texto-suave">¿Ya aparece en el directorio? Pida su cuenta en la Dirección de Carrera.</p>
+          <p className="mt-2 text-sm text-texto-suave">¿Ya apareces en el directorio? Pide tu cuenta en la Dirección de Carrera.</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
               to="/alumni/solicitar-cuenta"

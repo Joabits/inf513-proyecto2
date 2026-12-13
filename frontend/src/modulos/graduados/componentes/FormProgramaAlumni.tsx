@@ -42,7 +42,7 @@ export function FormProgramaAlumni({ contenido }: { contenido: ContenidoPrograma
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
       <div>
         <h2 className="text-lg font-bold text-titulo">Presentación</h2>
-        <p className="text-sm text-texto-suave">Deje una línea en blanco para separar párrafos.</p>
+        <p className="text-sm text-texto-suave">Deja una línea en blanco para separar párrafos.</p>
       </div>
 
       <Campo id="alumni-presentacion" etiqueta="¿Qué es el Programa ALUMNI CAE?" error={errors.presentacion?.message} usados={valores.presentacion?.length} limite={2000}>

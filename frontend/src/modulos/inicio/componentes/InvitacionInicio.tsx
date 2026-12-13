@@ -13,9 +13,9 @@ export function InvitacionInicio() {
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
         <div className="min-w-0">
           <h2 id="titulo-invitacion" className="text-2xl text-titulo md:text-3xl">
-            ¿Quiere estudiar Administración de Empresas?
+            ¿Quieres estudiar Administración de Empresas?
           </h2>
-          <p className="mt-2 text-texto-suave">Revise el plan de estudios y escríbanos si tiene dudas.</p>
+          <p className="mt-2 text-texto-suave">Revisa el plan de estudios y escríbenos si tienes dudas.</p>
         </div>
         <div className="flex flex-wrap gap-3 md:shrink-0 md:flex-nowrap">
           <Link to="/malla-curricular" className={`${BOTON} bg-primario text-sobre-primario hover:bg-marino`}>

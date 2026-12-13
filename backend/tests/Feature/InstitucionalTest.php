@@ -122,7 +122,7 @@ class InstitucionalTest extends TestCase
                 ['anio' => 2000, 'titulo' => ''],
             ]])
             ->assertUnprocessable()
-            ->assertJsonPath('errors', fn ($errores) => $errores['hitos.0.anio'] === ['Escriba un año entre 1880 y '.now()->year.'.']
+            ->assertJsonPath('errors', fn ($errores) => $errores['hitos.0.anio'] === ['Escribe un año entre 1880 y '.now()->year.'.']
                 && isset($errores['hitos.1.anio'], $errores['hitos.2.titulo']));
     }
 }

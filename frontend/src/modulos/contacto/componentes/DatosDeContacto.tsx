@@ -33,7 +33,7 @@ export function DatosDeContacto() {
       <h2 id="titulo-datos" className="text-2xl text-titulo">
         Datos de contacto
       </h2>
-      <p className="mt-1 text-sm text-texto-suave">Visítenos o comuníquese con la Dirección de Carrera.</p>
+      <p className="mt-1 text-sm text-texto-suave">Visítanos o comunícate con la Dirección de Carrera.</p>
       <span aria-hidden="true" className="mt-5 block h-1 w-12 rounded-full bg-primario" />
 
       <dl className="mt-7 space-y-6">
@@ -76,7 +76,7 @@ export function DatosDeContacto() {
 
       {redes.length > 0 && (
         <div className="mt-8 border-t border-borde pt-6">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-texto-suave">Síganos</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-texto-suave">Síguenos</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {redes.map(({ red, url }) => (
               <li key={red}>

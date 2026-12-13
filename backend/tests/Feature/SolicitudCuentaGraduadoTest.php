@@ -96,7 +96,7 @@ class SolicitudCuentaGraduadoTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('correo');
         $this->postJson('/api/graduados/solicitudes', $this->solicitud(['correo' => 'otra@ejemplo.com']))
             ->assertUnprocessable()
-            ->assertJsonPath('errors.ci.0', 'Ya hay un graduado registrado con ese CI. Si es usted, pida en la Dirección de Carrera que le creen su cuenta para ingresar.');
+            ->assertJsonPath('errors.ci.0', 'Ya hay un graduado registrado con ese CI. Si eres tú, pide en la Dirección de Carrera que te creen tu cuenta para ingresar.');
         $this->postJson('/api/graduados/solicitudes', $this->solicitud(['ci' => '2222222', 'correo' => 'otra@ejemplo.com', 'password' => 'abc', 'password_confirmation' => 'abc']))
             ->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->assertSame(1, Graduado::count());
@@ -143,7 +143,7 @@ class SolicitudCuentaGraduadoTest extends TestCase
     public function test_la_modalidad_y_las_gestiones_se_validan_como_en_el_panel(): void
     {
         $this->postJson('/api/graduados/solicitudes', $this->solicitud(['modalidad' => 'Cualquier cosa']))
-            ->assertUnprocessable()->assertJsonPath('errors.modalidad.0', 'Elija una modalidad de la lista.');
+            ->assertUnprocessable()->assertJsonPath('errors.modalidad.0', 'Elige una modalidad de la lista.');
         $this->postJson('/api/graduados/solicitudes', $this->solicitud(['gestion_ingreso' => 'II-2023', 'gestion_egreso' => 'I-2018']))
             ->assertUnprocessable()->assertJsonPath('errors.gestion_egreso.0', 'La gestión de egreso no puede ser anterior a la de ingreso.');
         $this->postJson('/api/graduados/solicitudes', $this->solicitud(['gestion_ingreso' => 'Primer semestre 2017', 'titulo_tema' => str_repeat('a', 501)]))

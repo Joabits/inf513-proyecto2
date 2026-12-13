@@ -62,18 +62,18 @@ class MiGraduadoRequest extends Request
     {
         return [
             ...parent::messages(),
-            'situacion_laboral.required' => 'Elija a qué se dedica actualmente.',
-            'situacion_laboral.in' => 'Elija una de las situaciones de la lista.',
-            'empresa.required_if' => 'Escriba la empresa o institución donde trabaja.',
+            'situacion_laboral.required' => 'Elige a qué te dedicas actualmente.',
+            'situacion_laboral.in' => 'Elige una de las situaciones de la lista.',
+            'empresa.required_if' => 'Escribe la empresa o institución donde trabajas.',
             'empresa.max' => 'El nombre de la empresa no debe superar los 150 caracteres.',
             'cargo.max' => 'El cargo no debe superar los 150 caracteres.',
-            'sector.required_if' => 'Elija el sector de la empresa o institución.',
-            'sector.in' => 'Elija uno de los sectores de la lista.',
-            'area_desempeno.required_if' => 'Elija el área en la que trabaja.',
-            'area_desempeno.in' => 'Elija una de las áreas de la lista.',
+            'sector.required_if' => 'Elige el sector de la empresa o institución.',
+            'sector.in' => 'Elige uno de los sectores de la lista.',
+            'area_desempeno.required_if' => 'Elige el área en la que trabajas.',
+            'area_desempeno.in' => 'Elige una de las áreas de la lista.',
             'ciudad.max' => 'La ciudad no debe superar los 120 caracteres.',
             'formacion_continua.max' => 'La formación no debe superar los 1000 caracteres.',
-            'temas_actualizacion.*.in' => 'Elija los temas de la lista.',
+            'temas_actualizacion.*.in' => 'Elige los temas de la lista.',
             'temas_actualizacion.*.distinct' => 'Hay un tema repetido.',
         ];
     }

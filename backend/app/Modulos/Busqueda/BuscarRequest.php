@@ -18,8 +18,8 @@ class BuscarRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'q.required' => 'Escriba qué desea buscar.',
-            'q.min' => 'Escriba al menos 3 caracteres.',
+            'q.required' => 'Escribe qué deseas buscar.',
+            'q.min' => 'Escribe al menos 3 caracteres.',
             'q.max' => 'La búsqueda no debe pasar de 80 caracteres.',
         ];
     }

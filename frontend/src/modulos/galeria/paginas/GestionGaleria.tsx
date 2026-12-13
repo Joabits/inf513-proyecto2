@@ -62,7 +62,7 @@ export function GestionGaleria() {
       {isPending && <EstadoCarga />}
 
       {isError && (
-        <MensajeError texto="No se pudo cargar la lista de imágenes. Intente nuevamente." />
+        <MensajeError texto="No se pudo cargar la lista de imágenes. Intenta nuevamente." />
       )}
 
       {!isPending && !isError && items && items.length === 0 && (

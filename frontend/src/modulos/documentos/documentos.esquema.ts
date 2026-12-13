@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const esquemaDocumento = z.object({
   titulo: texto('el título', 160),
-  categoria_id: z.string().min(1, 'Elija una categoría.'),
-  descripcion: z.string().trim().max(300, 'Use como máximo 300 caracteres.'),
+  categoria_id: z.string().min(1, 'Elige una categoría.'),
+  descripcion: z.string().trim().max(300, 'Usa como máximo 300 caracteres.'),
   publicado: z.boolean(),
 })
 
@@ -25,5 +25,5 @@ export function problemaDeArchivo(archivo: File) {
 }
 
 export const esquemaCategoria = z.object({
-  nombre: z.string().trim().min(3, 'Use al menos 3 caracteres.').max(60, 'Use como máximo 60 caracteres.'),
+  nombre: z.string().trim().min(3, 'Usa al menos 3 caracteres.').max(60, 'Usa como máximo 60 caracteres.'),
 })

@@ -100,7 +100,7 @@ export function ConsultarBitacora() {
           </Boton>
         )}
       </div>
-      {exportar.isError && <MensajeError texto="No se pudo exportar la bitácora. Intente nuevamente." />}
+      {exportar.isError && <MensajeError texto="No se pudo exportar la bitácora. Intenta nuevamente." />}
 
       <Pestanas
         etiqueta="Tipo de actividad"

@@ -23,7 +23,7 @@ export function PanelGestion({ avisos }: { avisos?: ReactNode }) {
 
       {avisos}
 
-      {grupos.length === 0 && <p className="text-texto-suave">Su rol todavía no tiene opciones de gestión.</p>}
+      {grupos.length === 0 && <p className="text-texto-suave">Tu rol todavía no tiene opciones de gestión.</p>}
 
       <div className="grid gap-6 md:grid-cols-2">
         {grupos.map((grupo) => (

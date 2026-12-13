@@ -97,7 +97,7 @@ export function FormularioGraduado({ graduado, alGuardar }: PropsFormularioGradu
         errores={errors}
         campoModalidad={campoModalidad}
         etiquetaCorreo="Correo de contacto"
-        ayudaCorreo="No cambia el correo con el que ingresa; ese se cambia en Mi perfil."
+        ayudaCorreo="No cambia el correo con el que ingresas; ese se cambia en Mi perfil."
       />
 
       <CamposSeguimiento register={register} control={control} errors={errors} />

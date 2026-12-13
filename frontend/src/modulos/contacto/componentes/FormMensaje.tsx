@@ -51,8 +51,8 @@ export function FormMensaje() {
   return (
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-8">
       <div>
-        <h2 className="text-2xl text-titulo">Escríbanos</h2>
-        <p className="mt-1 text-sm text-texto-suave">Responderemos a su correo electrónico. Los campos sin la marca «Opcional» son obligatorios.</p>
+        <h2 className="text-2xl text-titulo">Escríbenos</h2>
+        <p className="mt-1 text-sm text-texto-suave">Responderemos a tu correo electrónico. Los campos sin la marca «Opcional» son obligatorios.</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -79,7 +79,7 @@ export function FormMensaje() {
 
       {/* Campo trampa: oculto para las personas y para los lectores de pantalla */}
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-        <label htmlFor="contacto-sitio_web">No complete este campo</label>
+        <label htmlFor="contacto-sitio_web">No completes este campo</label>
         <input id="contacto-sitio_web" type="text" tabIndex={-1} autoComplete="off" {...register('sitio_web')} />
       </div>
 

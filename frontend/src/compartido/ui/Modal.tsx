@@ -124,7 +124,7 @@ export function Modal({
             onClick={pedirCierre}
             disabled={guardando}
             aria-label="Cerrar"
-            title={guardando ? 'Espere a que termine de guardar' : undefined}
+            title={guardando ? 'Espera a que termine de guardar' : undefined}
             className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-titulo transition-colors hover:bg-superficie disabled:cursor-wait disabled:opacity-50"
           >
             <IconoCerrar width={20} height={20} aria-hidden="true" />
@@ -133,7 +133,7 @@ export function Modal({
 
         {confirmando && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-b border-borde bg-superficie px-5 py-3 sm:px-6">
-            <p className="text-sm font-semibold text-titulo">Tiene cambios sin guardar. ¿Cerrar sin guardarlos?</p>
+            <p className="text-sm font-semibold text-titulo">Tienes cambios sin guardar. ¿Cerrar sin guardarlos?</p>
             <div className="flex gap-2">
               <button
                 type="button"

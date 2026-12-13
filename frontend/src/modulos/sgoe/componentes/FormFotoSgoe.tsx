@@ -46,7 +46,7 @@ export function FormFotoSgoe({ contenido, editable }: { contenido: ContenidoSgoe
     evento.preventDefault()
     if (!elegida) return
     if (descripcion.trim().length < 10) {
-      setProblema('Describa en pocas palabras qué se ve en la foto (al menos 10 caracteres).')
+      setProblema('Describe en pocas palabras qué se ve en la foto (al menos 10 caracteres).')
       return
     }
     setProblema(null)
@@ -73,7 +73,7 @@ export function FormFotoSgoe({ contenido, editable }: { contenido: ContenidoSgoe
     <form onSubmit={enviar} noValidate className="rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
       <h2 className="text-lg font-bold text-titulo">Foto del encabezado</h2>
       <p className="text-sm text-texto-suave">
-        Va al costado del título de la página, como en las demás secciones del portal. Mientras no suba una, se muestra la predeterminada.
+        Va al costado del título de la página, como en las demás secciones del portal. Mientras no subas una, se muestra la predeterminada.
       </p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">

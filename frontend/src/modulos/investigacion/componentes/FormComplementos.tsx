@@ -65,7 +65,7 @@ export function FormComplementos({ complementos }: { complementos: Complementos 
             <textarea rows={4} {...entrada('semilleros_vision')} />
           </Campo>
         </div>
-        <Campo id="semilleros_objetivos" etiqueta="Objetivos" opcional ayuda="Escriba un objetivo por línea." error={errors.semilleros_objetivos?.message}>
+        <Campo id="semilleros_objetivos" etiqueta="Objetivos" opcional ayuda="Escribe un objetivo por línea." error={errors.semilleros_objetivos?.message}>
           <textarea rows={5} {...entrada('semilleros_objetivos')} />
         </Campo>
         <Campo id="semilleros_coordinador" etiqueta="Coordinador de semilleros" opcional error={errors.semilleros_coordinador?.message}>

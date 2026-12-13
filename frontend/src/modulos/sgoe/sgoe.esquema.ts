@@ -6,11 +6,11 @@ const texto = (nombre: string, minimo: number, maximo: number) =>
   z
     .string()
     .trim()
-    .min(1, `Escriba ${nombre}.`)
-    .min(minimo, `Escriba al menos ${minimo} caracteres.`)
-    .max(maximo, `Use como máximo ${maximo} caracteres.`)
+    .min(1, `Escribe ${nombre}.`)
+    .min(minimo, `Escribe al menos ${minimo} caracteres.`)
+    .max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
-const opcional = (maximo: number) => z.string().trim().max(maximo, `Use como máximo ${maximo} caracteres.`)
+const opcional = (maximo: number) => z.string().trim().max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 export const esquemaTextosSgoe = z.object({
   presentacion: texto('la presentación', 20, 2000),

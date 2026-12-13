@@ -64,7 +64,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
 
   function enviar(datos: DatosDocumento) {
     if (!documento && !archivo) {
-      setErrorArchivo('Elija el archivo del documento.')
+      setErrorArchivo('Elige el archivo del documento.')
       return
     }
     const formulario = new FormData()
@@ -117,7 +117,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
           ref={refCategoria}
           valor={categoriaElegida}
           alSalir={salirCategoria}
-          textoVacio="Seleccione una categoría"
+          textoVacio="Selecciona una categoría"
           opciones={[
             ...categorias.map((categoria) => ({ valor: String(categoria.id), etiqueta: categoria.nombre })),
             ...(puedeCrearCategoria ? [{ valor: OPCION_NUEVA, etiqueta: '+ Nueva categoría…' }] : []),
@@ -154,7 +154,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
         <textarea
           id={`${prefijo}-descripcion`}
           rows={3}
-          placeholder="Describa brevemente el contenido del documento"
+          placeholder="Describe brevemente el contenido del documento"
           aria-describedby={`${prefijo}-descripcion-info`}
           aria-invalid={!!errors.descripcion}
           className={CLASE_ENTRADA}
@@ -166,7 +166,7 @@ export function FormDocumento({ documento, alTerminar }: { documento?: Documento
         <Interruptor
           id={`${prefijo}-publicado`}
           etiqueta="Publicar en el portal"
-          ayuda="Los visitantes podrán ver y descargar el documento. Si lo desactiva, solo lo ve el personal del panel."
+          ayuda="Los visitantes podrán ver y descargar el documento. Si lo desactivas, solo lo ve el personal del panel."
           {...register('publicado')}
         />
       </div>

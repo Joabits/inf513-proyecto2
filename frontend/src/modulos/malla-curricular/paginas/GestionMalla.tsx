@@ -126,7 +126,7 @@ export function GestionMalla() {
           {creando && (
             <Modal
               titulo="Nuevo plan de estudios"
-              descripcion="Se crea como borrador: no se ve en la página hasta que lo publique."
+              descripcion="Se crea como borrador: no se ve en la página hasta que lo publiques."
               ancho="md"
               alCerrar={() => setCreando(false)}
             >

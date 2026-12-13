@@ -29,7 +29,7 @@ export function FormPerfil({ usuario }: { usuario: UsuarioSesion }) {
 
   function enviar(datos: DatosPerfil) {
     if (cambiaCorreo && !datos.clave_actual) {
-      setError('clave_actual', { message: 'Escriba su contraseña actual para cambiar el correo.' })
+      setError('clave_actual', { message: 'Escribe tu contraseña actual para cambiar el correo.' })
       return
     }
 
@@ -44,7 +44,7 @@ export function FormPerfil({ usuario }: { usuario: UsuarioSesion }) {
       <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5">
         <div>
           <h2 className="text-xl text-titulo">Datos de la cuenta</h2>
-          <p className="mt-1 text-sm text-texto-suave">Su nombre aparece en el panel y en la bitácora. Con el correo ingresa al panel.</p>
+          <p className="mt-1 text-sm text-texto-suave">Tu nombre aparece en el panel y en la bitácora. Con el correo ingresas al panel.</p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -75,7 +75,7 @@ export function FormPerfil({ usuario }: { usuario: UsuarioSesion }) {
           <Campo
             id="perfil-clave"
             etiqueta="Contraseña actual"
-            ayuda="Para cambiar el correo con el que ingresa, confirme que es usted."
+            ayuda="Para cambiar el correo con el que ingresas, confirma que eres tú."
             error={errors.clave_actual?.message}
           >
             <EntradaClave

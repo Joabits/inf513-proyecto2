@@ -35,14 +35,14 @@ export function SubirFotoGraduado({ graduado }: { graduado: Graduado | null }) {
 
       <div className="min-w-0">
         <h2 id={`${id}-titulo`} className="text-lg font-bold text-titulo">
-          Su foto en el directorio
+          Tu foto en el directorio
         </h2>
         {graduado ? (
           <>
             <p className="mt-1 text-sm text-texto-suave">
               {fotoActual
-                ? 'Se muestra junto a su nombre en el Directorio de Graduados. Puede cambiarla o quitarla.'
-                : 'Opcional: si la sube, se muestra junto a su nombre en el Directorio de Graduados.'}{' '}
+                ? 'Se muestra junto a tu nombre en el Directorio de Graduados. Puedes cambiarla o quitarla.'
+                : 'Opcional: si la subes, se muestra junto a tu nombre en el Directorio de Graduados.'}{' '}
               {AYUDA_FOTO}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -64,7 +64,7 @@ export function SubirFotoGraduado({ graduado }: { graduado: Graduado | null }) {
               </label>
               {fotoActual && (
                 <BotonConfirmar
-                  pregunta="¿Quitar su foto del directorio?"
+                  pregunta="¿Quitar tu foto del directorio?"
                   confirmar="Sí, quitar"
                   textoOcupado="Quitando..."
                   ocupado={foto.isPending}
@@ -86,7 +86,7 @@ export function SubirFotoGraduado({ graduado }: { graduado: Graduado | null }) {
             )}
           </>
         ) : (
-          <p className="mt-1 text-sm text-texto-suave">Cuando guarde sus datos podrá subir una foto para el Directorio de Graduados.</p>
+          <p className="mt-1 text-sm text-texto-suave">Cuando guardes tus datos podrás subir una foto para el Directorio de Graduados.</p>
         )}
       </div>
     </section>

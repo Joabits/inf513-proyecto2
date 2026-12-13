@@ -14,6 +14,6 @@ class ContactoController extends Controller
 
         $this->servicio->enviar($datos, $request->esAutomatico(), $request->ip(), $request->userAgent());
 
-        return response()->json(['mensaje' => 'Gracias por escribirnos. Le responderemos a su correo lo antes posible.'], 201);
+        return response()->json(['mensaje' => 'Gracias por escribirnos. Te responderemos a tu correo lo antes posible.'], 201);
     }
 }

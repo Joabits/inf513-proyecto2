@@ -54,8 +54,8 @@ class UsuariosService
         $rolNuevo = (int) $datos['rol_id'];
 
         if ($rolNuevo !== (int) $usuario->rol_id) {
-            $this->exigirQueNoSeaUsted($usuario, $autor, 'rol_id', 'No puede cambiar su propio rol.');
-            $this->exigirOtroDirector($usuario, 'rol_id', 'Es el único Director de Carrera activo: asigne ese rol a otra cuenta antes de cambiarle el rol.');
+            $this->exigirQueNoSeaUsted($usuario, $autor, 'rol_id', 'No puedes cambiar tu propio rol.');
+            $this->exigirOtroDirector($usuario, 'rol_id', 'Es el único Director de Carrera activo: asigna ese rol a otra cuenta antes de cambiarle el rol.');
         }
 
         $usuario->fill(['name' => $datos['nombre'], 'email' => $datos['email'], 'rol_id' => $rolNuevo]);
@@ -72,7 +72,7 @@ class UsuariosService
     public function cambiarEstado(User $usuario, bool $activo, User $autor): User
     {
         if (! $activo) {
-            $this->exigirQueNoSeaUsted($usuario, $autor, 'activo', 'No puede desactivar su propia cuenta.');
+            $this->exigirQueNoSeaUsted($usuario, $autor, 'activo', 'No puedes desactivar tu propia cuenta.');
             $this->exigirOtroDirector($usuario, 'activo', 'Es el único Director de Carrera activo: no se puede desactivar.');
         }
 
@@ -181,7 +181,7 @@ class UsuariosService
 
     public function eliminar(User $usuario, User $autor): void
     {
-        $this->exigirQueNoSeaUsted($usuario, $autor, 'usuario', 'No puede eliminar su propia cuenta.');
+        $this->exigirQueNoSeaUsted($usuario, $autor, 'usuario', 'No puedes eliminar tu propia cuenta.');
         $this->exigirOtroDirector($usuario, 'usuario', 'Es el único Director de Carrera activo: no se puede eliminar.');
 
         $this->cerrarSesiones($usuario);

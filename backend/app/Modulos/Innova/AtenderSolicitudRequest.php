@@ -32,7 +32,7 @@ class AtenderSolicitudRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['estado.in' => 'Elija un estado de la lista.'];
+        return ['estado.in' => 'Elige un estado de la lista.'];
     }
 
     /** Rechazar sin explicar el motivo deja a la persona sin respuesta: se pide la nota. */
@@ -41,7 +41,7 @@ class AtenderSolicitudRequest extends FormRequest
         return [
             function (Validator $validator) {
                 if ($this->input('estado') === 'rechazada' && blank($this->input('respuesta'))) {
-                    $validator->errors()->add('respuesta', 'Escriba el motivo del rechazo para poder comunicarlo.');
+                    $validator->errors()->add('respuesta', 'Escribe el motivo del rechazo para poder comunicarlo.');
                 }
             },
         ];

@@ -74,7 +74,7 @@ return [
         'mixed' => 'La :attribute debe contener al menos una mayúscula y una minúscula.',
         'numbers' => 'La :attribute debe contener al menos un número.',
         'symbols' => 'La :attribute debe contener al menos un símbolo.',
-        'uncompromised' => 'La :attribute apareció en una filtración de datos. Elija otra.',
+        'uncompromised' => 'La :attribute apareció en una filtración de datos. Elige otra.',
     ],
     'present' => 'El campo :attribute debe estar presente.',
     'regex' => 'El formato del campo :attribute no es válido.',

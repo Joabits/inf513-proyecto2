@@ -30,7 +30,7 @@ export function FormCifras({ cifras }: { cifras: Cifra[] }) {
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
       <div>
         <h2 className="text-lg font-bold text-titulo">Cifras de la Carrera</h2>
-        <p className="text-sm text-texto-suave">Se muestran junto a la presentación. Publique solo datos confirmados por la Carrera.</p>
+        <p className="text-sm text-texto-suave">Se muestran junto a la presentación. Publica solo datos confirmados por la Carrera.</p>
       </div>
 
       {fields.length === 0 && (

@@ -37,10 +37,10 @@ export function SubirFotoPerfil({ usuario }: { usuario: UsuarioSesion }) {
 
         <div className="min-w-0">
           <h2 id={`${id}-titulo`} className="text-xl text-titulo">
-            Su foto
+            Tu foto
           </h2>
           <p className="mt-1 text-sm text-texto-suave">
-            {fotoActual ? 'Se muestra en el menú de su cuenta y en la lista de usuarios del panel.' : 'Opcional: sin foto se muestran sus iniciales.'}{' '}
+            {fotoActual ? 'Se muestra en el menú de tu cuenta y en la lista de usuarios del panel.' : 'Opcional: sin foto se muestran tus iniciales.'}{' '}
             {AYUDA_FOTO}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -61,7 +61,7 @@ export function SubirFotoPerfil({ usuario }: { usuario: UsuarioSesion }) {
               />
             </label>
             {fotoActual && (
-              <BotonConfirmar pregunta="¿Quitar su foto?" confirmar="Sí, quitar" ocupado={foto.isPending} alConfirmar={() => foto.mutate(null)}>
+              <BotonConfirmar pregunta="¿Quitar tu foto?" confirmar="Sí, quitar" ocupado={foto.isPending} alConfirmar={() => foto.mutate(null)}>
                 <IconoEliminar width={16} height={16} /> Quitar foto
               </BotonConfirmar>
             )}

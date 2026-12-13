@@ -7,7 +7,7 @@ export const MAXIMO_MODALIDADES = 6
 export const MAXIMO_REQUISITOS = 15
 
 const texto = (nombre: string, maximo: number) =>
-  z.string().trim().min(1, `Escriba ${nombre}.`).max(maximo, `Use como máximo ${maximo} caracteres.`)
+  z.string().trim().min(1, `Escribe ${nombre}.`).max(maximo, `Usa como máximo ${maximo} caracteres.`)
 
 /** Marca los nombres repetidos de una lista (sin importar mayúsculas), como distinct:ignore_case en Laravel. */
 const sinRepetidos =
@@ -23,7 +23,7 @@ const sinRepetidos =
 
 export const practicasSchema = z.object({
   presentacion: texto('la presentación', LIMITE_TEXTO),
-  proceso: z.string().trim().max(LIMITE_TEXTO, `Use como máximo ${LIMITE_TEXTO} caracteres.`),
+  proceso: z.string().trim().max(LIMITE_TEXTO, `Usa como máximo ${LIMITE_TEXTO} caracteres.`),
   /** id de la categoría como texto, o vacío: no mostrar documentos */
   categoria_documentos_id: z.string(),
   modalidades: z

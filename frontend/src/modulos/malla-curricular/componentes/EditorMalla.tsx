@@ -32,8 +32,8 @@ export function EditorMalla({ plan, editable }: { plan: PlanDetalle; editable: b
       <p className="mb-2 flex items-center gap-2 text-sm text-texto-suave">
         <IconoDeslizar width={18} height={18} aria-hidden="true" className="hidden shrink-0 lg:block" />
         <span>
-          {editable && 'Toque una materia para cambiarla. '}
-          <span className="hidden lg:inline">Deslice hacia los lados para ver todos los semestres.</span>
+          {editable && 'Toca una materia para cambiarla. '}
+          <span className="hidden lg:inline">Desliza hacia los lados para ver todos los semestres.</span>
         </span>
       </p>
 

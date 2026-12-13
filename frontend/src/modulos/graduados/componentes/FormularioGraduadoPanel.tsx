@@ -28,21 +28,21 @@ const CAMPOS_EN_ORDEN = [
 
 const esCampoVisible = (campo: string): campo is (typeof CAMPOS_EN_ORDEN)[number] => (CAMPOS_EN_ORDEN as readonly string[]).includes(campo)
 
-const AYUDA_CUENTA = `${AYUDA_CLAVE} Comuníquesela personalmente: no se envía por correo. Pídale que la cambie en Mi perfil al ingresar.`
+const AYUDA_CUENTA = `${AYUDA_CLAVE} Comunícasela personalmente: no se envía por correo. Pídele que la cambie en Mi perfil al ingresar.`
 
 const TITULO_SECCION = 'text-base font-bold text-titulo'
 
 /**
  * Qué se hizo, para el aviso de la página. Con cuenta nueva, con qué correo ingresa. Nombra al graduado: el aviso se
- * lee de «usted» (quien usa el panel) y no debe parecer que habla de su propia contraseña o sus sesiones.
+ * dirige a quien usa el panel y no debe parecer que habla de su propia contraseña o sus sesiones.
  */
 function avisoDe(graduado: Graduado, valores: GraduadoPanelValores, esEdicion: boolean) {
   const nombre = graduado.nombre_completo
-  const ingresa = graduado.cuenta ? ` El graduado ingresa con ${graduado.cuenta.correo}; comuníquele la contraseña personalmente.` : ''
+  const ingresa = graduado.cuenta ? ` El graduado ingresa con ${graduado.cuenta.correo}; comunícale la contraseña personalmente.` : ''
   if (!esEdicion) return `Graduado registrado: ${nombre}.${valores.crear_cuenta ? ingresa : ''}`
   if (valores.crear_cuenta) return `Se guardaron los cambios de ${nombre} y se creó su cuenta para ingresar.${ingresa}`
   if (valores.cambiar_clave) {
-    return `Se guardaron los cambios. La contraseña de ${nombre} cambió y se cerraron las sesiones que tenía abiertas: comuníquele la nueva personalmente.`
+    return `Se guardaron los cambios. La contraseña de ${nombre} cambió y se cerraron las sesiones que tenía abiertas: comunícale la nueva personalmente.`
   }
   return `Se guardaron los cambios de ${nombre}.`
 }
@@ -177,7 +177,7 @@ export function FormularioGraduadoPanel({ graduado, alCancelar, alGuardar }: Pro
       <Campo id={`${prefijo}-password`} etiqueta={cuenta ? 'Contraseña nueva' : 'Contraseña'} ayuda={AYUDA_CUENTA} error={errors.password?.message}>
         <EntradaClave id={`${prefijo}-password`} aria-describedby={`${prefijo}-password-info`} aria-invalid={!!errors.password} {...register('password')} />
       </Campo>
-      <Campo id={`${prefijo}-password_confirmation`} etiqueta="Repita la contraseña" error={errors.password_confirmation?.message}>
+      <Campo id={`${prefijo}-password_confirmation`} etiqueta="Repite la contraseña" error={errors.password_confirmation?.message}>
         <EntradaClave
           id={`${prefijo}-password_confirmation`}
           aria-describedby={`${prefijo}-password_confirmation-info`}
@@ -240,7 +240,7 @@ export function FormularioGraduadoPanel({ graduado, alCancelar, alGuardar }: Pro
               )}
             </div>
             <p className="text-texto-suave">
-              {AYUDA_FOTO} Se muestra en el Directorio de Graduados. Súbala solo si el graduado la entregó o autorizó para el directorio.
+              {AYUDA_FOTO} Se muestra en el Directorio de Graduados. Súbela solo si el graduado la entregó o autorizó para el directorio.
             </p>
           </div>
         </div>
@@ -313,7 +313,7 @@ export function FormularioGraduadoPanel({ graduado, alCancelar, alGuardar }: Pro
                       escrito arriba.
                     </>
                   ) : (
-                    'El graduado ingresará con su correo electrónico: escríbalo arriba.'
+                    'El graduado ingresará con su correo electrónico: escríbelo arriba.'
                   )}
                 </p>
                 {camposClave}

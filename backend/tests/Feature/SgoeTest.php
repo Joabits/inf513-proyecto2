@@ -237,7 +237,7 @@ class SgoeTest extends TestCase
         Sgoe::query()->delete();
 
         $this->subirFoto($this->cuenta(Rol::EDITOR_INSTITUCIONAL), UploadedFile::fake()->image('a.jpg', 1200, 750))
-            ->assertJsonValidationErrors(['foto' => 'Primero guarde los textos']);
+            ->assertJsonValidationErrors(['foto' => 'Primero guarda los textos']);
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }

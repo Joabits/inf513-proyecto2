@@ -102,7 +102,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
           id="noticia-titulo"
           type="text"
           className="w-full rounded-tema border border-borde bg-fondo px-3.5 py-2 text-texto focus:border-acento focus:outline-none"
-          placeholder="Ingrese el título de la noticia"
+          placeholder="Ingresa el título de la noticia"
           {...register('titulo')}
         />
         {errors.titulo && (
@@ -155,7 +155,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
         />
         {noticia?.imagen && !archivoImagen && (
           <p className="mt-1 text-xs text-texto opacity-75">
-            Imagen actual cargada. Seleccione un nuevo archivo para reemplazarla.
+            Imagen actual cargada. Selecciona un nuevo archivo para reemplazarla.
           </p>
         )}
       </div>
@@ -173,7 +173,7 @@ export function FormularioNoticia({ noticia, alGuardar, alCancelar }: Formulario
             Publicar en el portal
           </label>
           <p id="noticia-publicada-ayuda" className="text-xs text-texto-suave">
-            Si lo desmarca, la noticia se guarda oculta. Puede publicarla u ocultarla cuando quiera con el interruptor de la lista.
+            Si lo desmarcas, la noticia se guarda oculta. Puedes publicarla u ocultarla cuando quieras con el interruptor de la lista.
           </p>
         </div>
       </div>

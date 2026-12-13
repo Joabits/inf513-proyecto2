@@ -48,7 +48,7 @@ const sinTildes = (texto: string) =>
  * El foco no sale del botón; la opción resaltada se anuncia con aria-activedescendant.
  */
 export function Selector(props: PropsSelector) {
-  const { opciones, valor, alCambiar, alSalir, textoVacio = 'Seleccione una opción', compacto = false, deshabilitado, id, className = '', ref, ...aria } = props
+  const { opciones, valor, alCambiar, alSalir, textoVacio = 'Selecciona una opción', compacto = false, deshabilitado, id, className = '', ref, ...aria } = props
   const idLista = useId()
   const caja = useRef<HTMLDivElement>(null)
   const lista = useRef<HTMLUListElement>(null)

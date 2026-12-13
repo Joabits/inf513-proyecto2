@@ -60,7 +60,7 @@ export function FormPracticas({ info, editable }: { info: InformacionPracticas; 
           <h2 id="practicas-textos" className="text-lg font-bold text-titulo">
             Textos de la página
           </h2>
-          <p className="text-sm text-texto-suave">Deje una línea en blanco para separar párrafos.</p>
+          <p className="text-sm text-texto-suave">Deja una línea en blanco para separar párrafos.</p>
         </div>
         <Campo id="presentacion" etiqueta="Presentación" error={errors.presentacion?.message} usados={presentacion?.length} limite={LIMITE_TEXTO}>
           <textarea rows={3} {...entrada('presentacion', !!errors.presentacion)} />

@@ -25,7 +25,7 @@ class ContactoService
             $minutos = (int) ceil(RateLimiter::availableIn($llave) / 60);
 
             throw ValidationException::withMessages([
-                'mensaje' => "Ya envió varios mensajes seguidos. Espere {$minutos} ".($minutos === 1 ? 'minuto' : 'minutos').' antes de enviar otro.',
+                'mensaje' => "Ya enviaste varios mensajes seguidos. Espera {$minutos} ".($minutos === 1 ? 'minuto' : 'minutos').' antes de enviar otro.',
             ])->status(429);
         }
 

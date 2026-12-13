@@ -97,8 +97,8 @@ class MateriaRequest extends FormRequest
     {
         return [
             'sigla.unique' => 'Ya hay una materia con esa sigla en este plan.',
-            'sigla.regex' => 'Use letras, números y guion, por ejemplo ADM-100.',
-            'semestre.max' => 'El plan tiene :max semestres. Para usar más, cambie la duración en los datos del plan.',
+            'sigla.regex' => 'Usa letras, números y guion, por ejemplo ADM-100.',
+            'semestre.max' => 'El plan tiene :max semestres. Para usar más, cambia la duración en los datos del plan.',
         ];
     }
 }

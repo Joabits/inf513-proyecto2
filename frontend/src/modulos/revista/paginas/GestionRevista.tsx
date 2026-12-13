@@ -73,7 +73,7 @@ export function GestionRevista() {
             {creando && (
               <Modal
                 titulo="Nueva edición"
-                descripcion="Quedará como borrador hasta que la publique. Los artículos se agregan después de crearla."
+                descripcion="Quedará como borrador hasta que la publiques. Los artículos se agregan después de crearla."
                 alCerrar={() => setCreando(false)}
               >
                 <FormEdicion alTerminar={() => setCreando(false)} />
@@ -89,7 +89,7 @@ export function GestionRevista() {
             ) : (
               <div className="rounded-tema border border-dashed border-borde px-6 py-12 text-center">
                 <p className="font-semibold text-titulo">Todavía no hay ediciones.</p>
-                <p className="mt-1 text-texto-suave">Cree la primera con «Nueva edición». Mientras tanto, el portal avisa que se publicarán pronto.</p>
+                <p className="mt-1 text-texto-suave">Crea la primera con «Nueva edición». Mientras tanto, el portal avisa que se publicarán pronto.</p>
               </div>
             )}
           </div>
@@ -97,7 +97,7 @@ export function GestionRevista() {
           <div role="tabpanel" id="panel-contenido" aria-labelledby="pestana-contenido" hidden={activa !== 'contenido'} className="pt-6">
             {!editable && (
               <p className="mb-6 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 text-sm text-texto-suave sombra-suave">
-                Su rol puede ver esta información, pero no modificarla.
+                Tu rol puede ver esta información, pero no modificarla.
               </p>
             )}
             <fieldset disabled={!editable} className="min-w-0">

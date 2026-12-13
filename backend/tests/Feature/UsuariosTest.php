@@ -142,15 +142,15 @@ class UsuariosTest extends TestCase
         $this->actingAs($director)
             ->putJson(self::URL."/{$director->id}", ['nombre' => $director->name, 'email' => $director->email, 'rol_id' => $this->rol(Rol::EDITOR_COMUNICACION)])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.rol_id.0', 'No puede cambiar su propio rol.');
+            ->assertJsonPath('errors.rol_id.0', 'No puedes cambiar tu propio rol.');
 
         $this->actingAs($director)->patchJson(self::URL."/{$director->id}/estado", ['activo' => false])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.activo.0', 'No puede desactivar su propia cuenta.');
+            ->assertJsonPath('errors.activo.0', 'No puedes desactivar tu propia cuenta.');
 
         $this->actingAs($director)->deleteJson(self::URL."/{$director->id}")
             ->assertUnprocessable()
-            ->assertJsonPath('errors.usuario.0', 'No puede eliminar su propia cuenta.');
+            ->assertJsonPath('errors.usuario.0', 'No puedes eliminar tu propia cuenta.');
 
         // Sí puede corregir su propio nombre
         $this->actingAs($director)
@@ -250,7 +250,7 @@ class UsuariosTest extends TestCase
         $this->actingAs($director)
             ->putJson(self::URL."/{$graduado->id}", ['nombre' => $graduado->name, 'email' => $graduado->email, 'rol_id' => $this->rol(Rol::DIRECTOR)])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.rol_id.0', 'Es la cuenta de un graduado: no puede pasar al personal. Cree una cuenta nueva para esa persona.');
+            ->assertJsonPath('errors.rol_id.0', 'Es la cuenta de un graduado: no puede pasar al personal. Crea una cuenta nueva para esa persona.');
         $this->assertSame(Rol::USUARIO, $graduado->fresh()->rol->slug);
 
         // Sí se corrige el nombre o el correo de un graduado, sin cambiarle el rol

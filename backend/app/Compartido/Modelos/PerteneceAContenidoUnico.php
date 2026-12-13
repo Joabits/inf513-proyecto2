@@ -22,7 +22,7 @@ trait PerteneceAContenidoUnico
 
             $fila->{$columna} ??= $contenido::query()->orderBy('id')->value('id')
                 ?? throw ValidationException::withMessages([
-                    'contenido' => 'Primero guarde la presentación de esta sección y después sus elementos.',
+                    'contenido' => 'Primero guarda la presentación de esta sección y después sus elementos.',
                 ]);
         });
     }

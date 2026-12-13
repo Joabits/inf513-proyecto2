@@ -399,7 +399,7 @@ class GraduadosTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors($campo);
         }
         $this->actingAs($editor)->postJson('/api/gestion/graduados', $this->alta(['modalidad' => 'Cualquier cosa']))
-            ->assertJsonPath('errors.modalidad.0', 'Elija una modalidad de la lista.');
+            ->assertJsonPath('errors.modalidad.0', 'Elige una modalidad de la lista.');
         $this->assertSame(0, Graduado::count());
 
         // Mis datos del graduado sigue las mismas reglas

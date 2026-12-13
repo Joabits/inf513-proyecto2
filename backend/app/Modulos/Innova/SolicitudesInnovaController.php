@@ -16,7 +16,7 @@ class SolicitudesInnovaController extends Controller
         $this->servicio->enviar($datos, $request->esAutomatico(), $request->ip(), $request->userAgent());
 
         return response()->json([
-            'mensaje' => 'Recibimos su solicitud. El equipo de INNOVA la revisará y le escribirá a su correo.',
+            'mensaje' => 'Recibimos tu solicitud. El equipo de INNOVA la revisará y te escribirá a tu correo.',
         ], 201);
     }
 

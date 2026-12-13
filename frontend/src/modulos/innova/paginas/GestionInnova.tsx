@@ -67,7 +67,7 @@ export function GestionInnova() {
         <>
           {!editable && (
             <p className="mb-6 rounded-tema border border-borde-tarjeta bg-tarjeta p-4 text-sm text-texto-suave sombra-suave">
-              Su rol puede ver esta información, pero no modificarla.
+              Tu rol puede ver esta información, pero no modificarla.
             </p>
           )}
 
