@@ -6,12 +6,18 @@ import { IconoExterno } from '@/compartido/ui/Iconos'
 import { Pestanas } from '@/compartido/ui/Pestanas'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormPresentacionInnova } from '../componentes/FormPresentacionInnova'
+import { FormProyectos } from '../componentes/FormProyectos'
 import { FormServicios } from '../componentes/FormServicios'
+import { FormTextoYLista } from '../componentes/FormTextoYLista'
+import { CONTRATACION, POSTULACION } from '../componentes/secciones'
 import { useInnova } from '../useInnova'
 
 const SECCIONES = [
   { id: 'presentacion', titulo: 'Presentación' },
   { id: 'servicios', titulo: 'Servicios' },
+  { id: 'contratacion', titulo: 'Cómo contratar' },
+  { id: 'postulacion', titulo: 'Postulación' },
+  { id: 'proyectos', titulo: 'Proyectos' },
 ]
 
 /** CU-22 Gestionar Empresa Junior INNOVA. */
@@ -26,7 +32,7 @@ export function GestionInnova() {
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
-        <TituloPagina titulo="Empresa Junior INNOVA" subtitulo="Presentación y servicios que muestra la página de INNOVA." />
+        <TituloPagina titulo="Empresa Junior INNOVA" subtitulo="Presentación, servicios, cómo contratar, postulación y proyectos que muestra la página de INNOVA." />
         <div className="mb-6 flex flex-wrap gap-2">
           {veSolicitudes && (
             <Link
@@ -81,6 +87,21 @@ export function GestionInnova() {
           <div role="tabpanel" id="panel-servicios" aria-labelledby="pestana-servicios" hidden={activa !== 'servicios'} className="pt-6">
             <fieldset disabled={!editable} className="min-w-0">
               <FormServicios servicios={data.servicios} />
+            </fieldset>
+          </div>
+          <div role="tabpanel" id="panel-contratacion" aria-labelledby="pestana-contratacion" hidden={activa !== 'contratacion'} className="pt-6">
+            <fieldset disabled={!editable} className="min-w-0">
+              <FormTextoYLista seccion={CONTRATACION} info={data} />
+            </fieldset>
+          </div>
+          <div role="tabpanel" id="panel-postulacion" aria-labelledby="pestana-postulacion" hidden={activa !== 'postulacion'} className="pt-6">
+            <fieldset disabled={!editable} className="min-w-0">
+              <FormTextoYLista seccion={POSTULACION} info={data} />
+            </fieldset>
+          </div>
+          <div role="tabpanel" id="panel-proyectos" aria-labelledby="pestana-proyectos" hidden={activa !== 'proyectos'} className="pt-6">
+            <fieldset disabled={!editable} className="min-w-0">
+              <FormProyectos info={data} />
             </fieldset>
           </div>
         </>

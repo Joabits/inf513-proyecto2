@@ -7,10 +7,10 @@ use App\Compartido\Busqueda\Texto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model as Fila;
 
-/** Empresa Junior INNOVA (CU-22): su presentación, misión y visión. El correo es un dato de contacto, no se busca. */
+/** Empresa Junior INNOVA (CU-22): sus textos (presentación, misión, visión, cómo contratar...). El contacto no se busca. */
 class FuenteInnova implements FuenteBusqueda
 {
-    private const COLUMNAS = ['presentacion', 'mision', 'vision'];
+    private const COLUMNAS = ['presentacion', 'mision', 'vision', 'contratacion', 'postulacion', 'interaccion_social'];
 
     public function tipo(): string
     {

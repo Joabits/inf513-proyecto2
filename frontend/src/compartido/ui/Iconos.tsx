@@ -31,6 +31,7 @@ import {
   Inbox,
   KeyRound,
   Landmark,
+  Layers,
   LayoutDashboard,
   Lock,
   LogIn,
@@ -40,6 +41,7 @@ import {
   Megaphone,
   Menu,
   MessageCircle,
+  MessagesSquare,
   Moon,
   MoveHorizontal,
   Newspaper,
@@ -62,6 +64,7 @@ import {
   UserCheck,
   UserCog,
   Users,
+  UserSearch,
   UserX,
   Workflow,
   X,
@@ -156,5 +159,8 @@ export const IconoComunidad = icono(HeartHandshake)
 export const IconoOrganizacion = icono(Building2)
 export const IconoPlan = icono(ClipboardList)
 export const IconoDiagnostico = icono(ClipboardCheck)
+export const IconoClienteIncognito = icono(UserSearch)
+export const IconoConversacion = icono(MessagesSquare)
+export const IconoIntegral = icono(Layers)
 export const IconoReproducir = icono(Play)
 export const IconoPausa = icono(Pause)

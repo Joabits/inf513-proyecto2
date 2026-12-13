@@ -36,6 +36,7 @@ class MenuSeeder extends Seeder
             ['Vinculación', null, [
                 ['Convenios y vinculación', '/vinculacion'],
                 ['Empresa Junior INNOVA', '/empresa-junior'],
+                ['Pasantías y prácticas', '/practicas'],
                 ['Graduados (Alumni)', '/alumni'],
             ]],
             ['Noticias y eventos', null, [
@@ -63,6 +64,7 @@ class MenuSeeder extends Seeder
                 ['Convenios y vinculación', '/gestion/vinculacion', 'vinculacion'],
                 ['Empresa Junior INNOVA', '/gestion/empresa-junior', 'empresa_junior'],
                 ['Solicitudes a INNOVA', '/gestion/solicitudes-innova', 'solicitudes_innova'],
+                ['Pasantías y prácticas', '/gestion/practicas', 'vinculacion'],
                 ['Graduados', '/gestion/graduados', 'graduados'],
             ]],
             ['Comunicación', [

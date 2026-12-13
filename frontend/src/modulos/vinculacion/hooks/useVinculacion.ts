@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  actualizarContenido,
   actualizarVinculacion,
   cambiarPublicacionVinculacion,
   crearVinculacion,
   eliminarVinculacion,
+  getContenido,
   getVinculaciones,
 } from '../api/vinculacion'
 
@@ -47,6 +49,23 @@ export function useEliminarVinculacion() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CLAVE_VINCULACIONES })
     },
+  })
+}
+
+const CLAVE_CONTENIDO = ['vinculacion-contenido']
+
+/** Texto de introducción de la página «Convenios y vinculación». */
+export function useContenidoVinculacion() {
+  return useQuery({ queryKey: CLAVE_CONTENIDO, queryFn: getContenido })
+}
+
+/** Guarda el texto y deja la respuesta en caché: la página pública queda al día. */
+export function useActualizarContenido() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: actualizarContenido,
+    onSuccess: (contenido) => queryClient.setQueryData(CLAVE_CONTENIDO, contenido),
   })
 }
 

@@ -13,6 +13,7 @@ class Innova extends Model
     protected $fillable = [
         'presentacion', 'mision', 'vision', 'correo', 'recibe_solicitudes',
         'ubicacion', 'whatsapp', 'facebook', 'instagram', 'tiktok',
+        'contratacion', 'postulacion', 'interaccion_social',
     ];
 
     protected $attributes = ['recibe_solicitudes' => true];

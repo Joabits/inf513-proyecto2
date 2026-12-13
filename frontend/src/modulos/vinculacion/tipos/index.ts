@@ -10,3 +10,50 @@ export interface Vinculacion {
   autor?: string | null
   creado_en: string | null
 }
+
+/** Texto de introducción de la página (ContenidoController::mostrar) */
+export interface ContenidoVinculacion {
+  presentacion: string | null
+}
+
+// ---------- Pasantías y prácticas empresariales (PracticasController::mostrar) ----------
+
+export interface ContenidoPracticas {
+  presentacion: string
+  proceso: string | null
+  /** Categoría de Documentos donde están las cartas modelo */
+  categoria_documentos: { id: number; nombre: string } | null
+}
+
+export interface ModalidadPractica {
+  id: number
+  nombre: string
+  descripcion: string
+}
+
+export interface RequisitoPractica {
+  id: number
+  nombre: string
+}
+
+export interface DocumentoPracticas {
+  id: number
+  titulo: string
+  descripcion: string | null
+  /** pdf, docx, xlsx */
+  tipo: string
+  /** En bytes */
+  tamano: number
+}
+
+export interface InformacionPracticas {
+  contenido: ContenidoPracticas | null
+  modalidades: ModalidadPractica[]
+  requisitos: RequisitoPractica[]
+  documentos: DocumentoPracticas[]
+}
+
+export interface CategoriaDocumentos {
+  id: number
+  nombre: string
+}

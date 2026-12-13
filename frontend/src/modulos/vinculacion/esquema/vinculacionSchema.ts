@@ -21,3 +21,16 @@ export const vinculacionSchema = z.object({
 })
 
 export type DatosVinculacionForm = z.infer<typeof vinculacionSchema>
+
+/** Igual que ContenidoRequest */
+export const LIMITE_INTRODUCCION = 1500
+
+export const introduccionSchema = z.object({
+  presentacion: z
+    .string()
+    .trim()
+    .min(1, 'Escriba el texto de introducción.')
+    .max(LIMITE_INTRODUCCION, `Use como máximo ${LIMITE_INTRODUCCION} caracteres.`),
+})
+
+export type DatosIntroduccion = z.infer<typeof introduccionSchema>

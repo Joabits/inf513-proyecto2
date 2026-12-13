@@ -113,7 +113,7 @@ export function FormularioVinculacion({
             <img
               src={vinculacion.imagen}
               alt="Imagen actual"
-              className="h-20 w-32 object-cover rounded-tema border border-borde"
+              className="h-20 w-32 rounded-tema border border-borde bg-white object-contain p-1.5"
             />
           </div>
         )}

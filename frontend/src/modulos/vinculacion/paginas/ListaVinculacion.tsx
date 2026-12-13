@@ -1,9 +1,12 @@
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { TarjetaVinculacion } from '../componentes/TarjetaVinculacion'
-import { useVinculaciones } from '../hooks/useVinculacion'
+import { useContenidoVinculacion, useVinculaciones } from '../hooks/useVinculacion'
 
 export function ListaVinculacion() {
   const { data: vinculaciones, isLoading, isError } = useVinculaciones()
+  const { data: contenido } = useContenidoVinculacion()
+  // Cada línea en blanco separa un párrafo, como en las demás secciones
+  const introduccion = (contenido?.presentacion ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -12,6 +15,15 @@ export function ListaVinculacion() {
         titulo="Convenios y vinculación"
         subtitulo="Convenios institucionales, alianzas estratégicas y proyectos de cooperación de la Carrera."
       />
+
+      {introduccion.length > 0 && (
+        <div className="max-w-3xl space-y-3 text-lg leading-relaxed text-texto">
+          {introduccion.map((parrafo, i) => (
+            // Texto fijo que no se reordena: la posición sirve como clave
+            <p key={i}>{parrafo}</p>
+          ))}
+        </div>
+      )}
 
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-16 space-y-4">
