@@ -54,7 +54,7 @@ export function FormInscripcion({ info }: { info: InformacionAdmision }) {
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-8 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
       <div>
         <h2 className="text-lg font-bold text-titulo">Pasos y requisitos</h2>
-        <p className="text-sm text-texto-suave">Cambian con cada convocatoria: revísalos cada semestre.</p>
+        <p className="text-sm text-texto-suave">Son los mismos para el CUP y el PSA. Revísalos con cada convocatoria.</p>
       </div>
 
       <fieldset className="min-w-0 space-y-3">

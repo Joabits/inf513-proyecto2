@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Página de admisión (una sola fila): se encuentra por la convocatoria, sus textos, los requisitos y las modalidades.
- * Las dos listas se buscan juntas, unidas en un solo texto con una subconsulta.
+ * Página de admisión (una sola fila): se encuentra por los nombres de las convocatorias publicadas, sus textos, los
+ * requisitos y las modalidades. Cada lista se busca unida en un solo texto con una subconsulta.
  */
 class FuenteAdmision implements FuenteBusqueda
 {
@@ -39,7 +39,8 @@ class FuenteAdmision implements FuenteBusqueda
         $fijos = array_map(fn ($nombre) => DB::getPdo()->quote($nombre), self::NOMBRES);
 
         return [
-            'convocatoria',
+            // Solo las convocatorias publicadas: un borrador no se encuentra
+            "(SELECT {$unir}(c.nombre, ' ') FROM admision_convocatorias c WHERE c.publicada = true)",
             'presentacion',
             'nota',
             "(SELECT {$unir}(r.nombre, ' ') FROM admision_requisitos r WHERE r.admision_id = admision.id)",
@@ -56,12 +57,17 @@ class FuenteAdmision implements FuenteBusqueda
     public function resultado(Model $fila, array $terminos): array
     {
         /** @var Admision $fila */
-        // El resumen muestra dónde aparecen los términos: la presentación, una modalidad, un requisito o la nota
+        $convocatorias = Convocatoria::ordenar(Convocatoria::where('publicada', true)->get(['modalidad', 'nombre']))
+            ->pluck('nombre')->filter()->values();
+
+        // El resumen muestra dónde aparecen los términos: la presentación, una modalidad, un requisito, la nota o el
+        // nombre de una convocatoria
         $textos = [
             $fila->presentacion,
             ...$fila->modalidades->map(fn (Modalidad $m) => "{$m->nombre}: {$m->descripcion}"),
             ...$fila->requisitos->pluck('nombre'),
             $fila->nota,
+            ...$convocatorias,
         ];
         $texto = collect($textos)->first(fn ($t) => Texto::contiene($t, $terminos))
             ?? collect($textos)->first(fn ($t) => collect($terminos)->contains(fn ($termino) => Texto::contiene($t, [$termino])))
@@ -70,7 +76,7 @@ class FuenteAdmision implements FuenteBusqueda
         return [
             'titulo' => 'Admisión',
             'resumen' => Texto::fragmento($texto, $terminos),
-            'meta' => $fila->convocatoria ?? 'Nuevos estudiantes',
+            'meta' => $convocatorias->first(),
             'ruta' => '/admision',
             'externo' => false,
         ];

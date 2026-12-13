@@ -25,11 +25,10 @@ const sinRepetidos =
     })
   }
 
-// ---------- Convocatoria ----------
+// ---------- Convocatoria (CUP o PSA) ----------
 
 export const LIMITES_CONVOCATORIA = {
-  presentacion: 1500,
-  convocatoria: 150,
+  nombre: 150,
   costo: 100,
   lugar_pago: 300,
   informes: 60,
@@ -38,24 +37,35 @@ export const LIMITES_CONVOCATORIA = {
 
 export const MAXIMO_MATERIAS = 12
 
+/** Iguales a los 422 del servidor: para publicar, la convocatoria necesita su nombre y la fecha de cierre. */
+export const FALTA_PARA_PUBLICAR = {
+  nombre: 'Para publicar la convocatoria, escribe su nombre.',
+  inscripcion_hasta: 'Para publicar la convocatoria, elige la fecha de cierre.',
+} as const
+
 export const esquemaConvocatoria = z
   .object({
-    presentacion: opcional(LIMITES_CONVOCATORIA.presentacion),
-    convocatoria: opcional(LIMITES_CONVOCATORIA.convocatoria),
+    nombre: opcional(LIMITES_CONVOCATORIA.nombre),
     inscripcion_desde: fecha,
     inscripcion_hasta: fecha,
     costo: opcional(LIMITES_CONVOCATORIA.costo),
     lugar_pago: opcional(LIMITES_CONVOCATORIA.lugar_pago),
     informes: opcional(LIMITES_CONVOCATORIA.informes),
     enlace_convocatoria: enlace,
+    publicada: z.boolean(),
+    en_portada: z.boolean(),
     materias: z
       .array(z.object({ nombre: texto('el nombre de la materia', 80) }))
       .max(MAXIMO_MATERIAS, `Agrega como máximo ${MAXIMO_MATERIAS} materias.`)
       .superRefine(sinRepetidos('Esa materia ya está en la lista.')),
   })
-  .refine((d) => !d.inscripcion_desde || !d.inscripcion_hasta || d.inscripcion_hasta >= d.inscripcion_desde, {
-    message: 'La fecha de cierre no puede ser anterior a la de inicio.',
-    path: ['inscripcion_hasta'],
+  .superRefine((d, contexto) => {
+    if (d.inscripcion_desde && d.inscripcion_hasta && d.inscripcion_hasta < d.inscripcion_desde) {
+      contexto.addIssue({ code: 'custom', path: ['inscripcion_hasta'], message: 'La fecha de cierre no puede ser anterior a la de inicio.' })
+    }
+    if (!d.publicada) return
+    if (!d.nombre.trim()) contexto.addIssue({ code: 'custom', path: ['nombre'], message: FALTA_PARA_PUBLICAR.nombre })
+    if (!d.inscripcion_hasta) contexto.addIssue({ code: 'custom', path: ['inscripcion_hasta'], message: FALTA_PARA_PUBLICAR.inscripcion_hasta })
   })
 
 export type DatosConvocatoria = z.infer<typeof esquemaConvocatoria>
@@ -79,17 +89,19 @@ export const esquemaInscripcion = z.object({
 
 export type DatosInscripcion = z.infer<typeof esquemaInscripcion>
 
-// ---------- Modalidades ----------
+// ---------- Presentación y modalidades ----------
 
+export const LIMITE_PRESENTACION = 1500
 export const MAXIMO_MODALIDADES = 6
 
-export const esquemaModalidades = z.object({
+export const esquemaPresentacion = z.object({
+  presentacion: opcional(LIMITE_PRESENTACION),
   modalidades: z
     .array(z.object({ nombre: texto('el nombre de la modalidad', 120), descripcion: texto('la descripción', 600) }))
     .max(MAXIMO_MODALIDADES, `Agrega como máximo ${MAXIMO_MODALIDADES} modalidades.`),
 })
 
-export type DatosModalidades = z.infer<typeof esquemaModalidades>
+export type DatosPresentacion = z.infer<typeof esquemaPresentacion>
 
 // ---------- Afiches ----------
 

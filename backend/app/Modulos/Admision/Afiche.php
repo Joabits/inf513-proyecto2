@@ -2,22 +2,24 @@
 
 namespace App\Modulos\Admision;
 
-use App\Compartido\Modelos\PerteneceAContenidoUnico;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-/** Un afiche de la convocatoria, subido al disco public. La descripción es su texto alternativo. */
+/** Un afiche de una convocatoria, subido al disco public. La descripción es su texto alternativo. */
 class Afiche extends Model
 {
-    use PerteneceAContenidoUnico;
-
-    public const CONTENIDO = ['admision_id', Admision::class];
-
+    /** Afiches por convocatoria */
     public const MAXIMO = 8;
 
     protected $table = 'admision_afiches';
 
     protected $fillable = ['imagen', 'descripcion', 'orden'];
+
+    public function convocatoria(): BelongsTo
+    {
+        return $this->belongsTo(Convocatoria::class, 'convocatoria_id');
+    }
 
     public function url(): string
     {

@@ -3,6 +3,7 @@ import { Boton } from '@/compartido/ui/Boton'
 import { MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoFlecha, IconoVerificado } from '@/compartido/ui/Iconos'
 import { AlianzasInicio } from '../componentes/AlianzasInicio'
+import { AvisoAdmision } from '../componentes/AvisoAdmision'
 import { BannerInicio } from '../componentes/BannerInicio'
 import { CarruselAccesos } from '../componentes/CarruselAccesos'
 import { CifraAnimada } from '../componentes/CifraAnimada'
@@ -33,6 +34,7 @@ export function Inicio() {
   }
 
   const { portada, banners, cifras, accesos, secciones } = data
+  const avisosAdmision = secciones?.admision ?? []
 
   return (
     <>
@@ -86,6 +88,15 @@ export function Inicio() {
             )}
           </div>
         </section>
+      )}
+
+      {/* Debajo de la presentación, que ya deja su espacio; sin presentación, se separa del banner. CUP y PSA pueden ir juntos */}
+      {avisosAdmision.length > 0 && (
+        <div className={`space-y-4 ${portada ? '' : 'mt-8 md:mt-12'}`}>
+          {avisosAdmision.map((admision) => (
+            <AvisoAdmision key={admision.modalidad} admision={admision} />
+          ))}
+        </div>
       )}
 
       <NovedadesInicio noticias={secciones?.noticias ?? []} eventos={secciones?.eventos ?? []} />

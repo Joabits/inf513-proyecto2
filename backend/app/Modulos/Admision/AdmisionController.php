@@ -6,65 +6,69 @@ use App\Compartido\Servicios\Bitacora;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-/** Admisión de nuevos estudiantes: la página pública y su edición en el panel. Cada guardado devuelve la página completa. */
+/**
+ * Admisión de nuevos estudiantes: la página pública y su edición en el panel. La página es una sola; las
+ * convocatorias son dos (CUP y PSA), cada una con sus materias y afiches. Cada guardado devuelve el panel completo.
+ */
 class AdmisionController extends Controller
 {
-    private const CONTENIDO = [
-        'presentacion', 'convocatoria', 'inscripcion_desde', 'inscripcion_hasta', 'costo', 'lugar_pago', 'informes',
-        'enlace_convocatoria', 'nota',
-    ];
+    /** Los interruptores de la convocatoria con su valor por defecto */
+    private const INTERRUPTORES = ['publicada' => false, 'en_portada' => true];
 
     public function __construct(private Bitacora $bitacora) {}
 
-    /** Público: la convocatoria vigente y sus listas, cada una en su orden. */
+    /** Público: la página y solo las convocatorias publicadas (cup, psa). */
     public function mostrar(): array
     {
-        $admision = Admision::query()->orderBy('id')->first();
-
-        return [
-            'contenido' => $admision?->only(self::CONTENIDO),
-            'materias' => MateriaExamen::orderBy('orden')->get()->map(fn (MateriaExamen $m) => $m->only(['id', 'nombre']))->all(),
-            'pasos' => Paso::orderBy('orden')->get()->map(fn (Paso $p) => $p->only(['id', 'titulo', 'descripcion', 'enlace']))->all(),
-            'requisitos' => Requisito::orderBy('orden')->get()->map(fn (Requisito $r) => $r->only(['id', 'nombre']))->all(),
-            'modalidades' => Modalidad::orderBy('orden')->get()->map(fn (Modalidad $m) => $m->only(['id', 'nombre', 'descripcion']))->all(),
-            'afiches' => Afiche::orderBy('orden')->orderBy('id')->get()
-                ->map(fn (Afiche $a) => ['id' => $a->id, 'url' => $a->url(), 'descripcion' => $a->descripcion])->all(),
-        ];
+        return $this->pagina(Convocatoria::publicadas());
     }
 
-    /** Datos de la convocatoria y materias del examen. Crea la fila si todavía no existe. */
-    public function guardarConvocatoria(ConvocatoriaRequest $request): array
+    /** Panel: lo mismo, pero con las dos convocatorias siempre (las crea si faltan), publicadas o no. */
+    public function panel(): array
+    {
+        return $this->pagina(Convocatoria::todas());
+    }
+
+    /** Datos de la convocatoria de una modalidad y sus materias. La crea si todavía no existe. */
+    public function guardarConvocatoria(ConvocatoriaRequest $request, string $modalidad): array
     {
         $datos = $request->validated();
+        foreach (array_keys(self::INTERRUPTORES) as $campo) {
+            if (array_key_exists($campo, $datos)) {
+                $datos[$campo] = filter_var($datos[$campo], FILTER_VALIDATE_BOOLEAN);
+            }
+        }
         $materias = array_map(fn (array $m) => trim($m['nombre']), array_values($datos['materias']));
-        $materiasAntes = MateriaExamen::orderBy('orden')->pluck('nombre')->all();
 
-        [$admision, $antes] = DB::transaction(function () use ($datos, $materias, $request) {
-            $admision = Admision::actual();
-            $antes = $admision->getAttributes();
-            $admision->fill(Arr::except($datos, 'materias'));
-            $admision->user_id = $request->user()->id;
-            $admision->save();
+        [$convocatoria, $antes, $materiasAntes] = DB::transaction(function () use ($datos, $materias, $modalidad, $request) {
+            $convocatoria = Convocatoria::deModalidad($modalidad);
+            $antes = $convocatoria->getAttributes();
+            $materiasAntes = $convocatoria->materias()->pluck('nombre')->all();
 
-            MateriaExamen::query()->delete();
+            $convocatoria->fill(Arr::except($datos, 'materias'));
+            $convocatoria->user_id = $request->user()->id;
+            $convocatoria->save();
+
+            $convocatoria->materias()->delete();
             foreach ($materias as $orden => $nombre) {
-                MateriaExamen::create(compact('nombre', 'orden'));
+                $convocatoria->materias()->create(compact('nombre', 'orden'));
             }
 
-            return [$admision, $antes];
+            return [$convocatoria, $antes, $materiasAntes];
         });
 
         $cambios = [
-            ...$this->cambiosDelContenido($antes, $admision),
+            ...$this->cambiosDeLaConvocatoria($antes, $convocatoria),
             ...Bitacora::compararLista('materias', $materiasAntes, $materias),
         ];
-        $this->bitacora->accion($request->user(), 'editar', 'Admisión: convocatoria', null, $cambios ?: null);
+        $this->bitacora->accion($request->user(), 'editar', 'Admisión: convocatoria del '.$convocatoria->nombreCorto(), null, $cambios ?: null);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
     /** La nota bajo los requisitos y las listas de pasos y requisitos: su posición es el orden. */
@@ -104,72 +108,85 @@ class AdmisionController extends Controller
         });
 
         $cambios = [
-            ...$this->cambiosDelContenido($antes, $admision),
+            ...$this->cambiosDeLaPagina($antes, $admision),
             ...Bitacora::compararLista('pasos', $pasosAntes, array_map(fn (array $p) => trim($p['titulo']), $pasos)),
             ...Bitacora::compararLista('requisitos', $requisitosAntes, $requisitos),
         ];
         $this->bitacora->accion($request->user(), 'editar', 'Admisión: pasos y requisitos', null, $cambios ?: null);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
-    /** Las modalidades de ingreso, completas: su posición es el orden. */
-    public function guardarModalidades(ModalidadesRequest $request): array
+    /** La presentación de la página y las modalidades de ingreso, completas: su posición es el orden. */
+    public function guardarPresentacionModalidades(PresentacionModalidadesRequest $request): array
     {
-        $modalidades = array_values($request->validated('modalidades'));
-        $antes = Modalidad::orderBy('orden')->pluck('nombre')->all();
+        $datos = $request->validated();
+        $modalidades = array_values($datos['modalidades']);
+        $modalidadesAntes = Modalidad::orderBy('orden')->pluck('nombre')->all();
 
-        DB::transaction(function () use ($modalidades) {
-            Admision::actual();
+        [$admision, $antes] = DB::transaction(function () use ($datos, $modalidades, $request) {
+            $admision = Admision::actual();
+            $antes = $admision->getAttributes();
+            if (array_key_exists('presentacion', $datos)) {
+                $admision->presentacion = $datos['presentacion'];
+            }
+            $admision->user_id = $request->user()->id;
+            $admision->save();
+
             Modalidad::query()->delete();
             foreach ($modalidades as $orden => $modalidad) {
                 Modalidad::create(['nombre' => trim($modalidad['nombre']), 'descripcion' => $modalidad['descripcion'], 'orden' => $orden]);
             }
+
+            return [$admision, $antes];
         });
 
-        $cambios = Bitacora::compararLista('modalidades', $antes, array_map(fn (array $m) => trim($m['nombre']), $modalidades));
-        $this->bitacora->accion($request->user(), 'editar', 'Admisión: modalidades', null, $cambios ?: null);
+        $cambios = [
+            ...$this->cambiosDeLaPagina($antes, $admision),
+            ...Bitacora::compararLista('modalidades', $modalidadesAntes, array_map(fn (array $m) => trim($m['nombre']), $modalidades)),
+        ];
+        $this->bitacora->accion($request->user(), 'editar', 'Admisión: presentación y modalidades', null, $cambios ?: null);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
-    /** Un afiche nuevo va al final de la lista. */
-    public function subirAfiche(AficheRequest $request): array
+    /** Un afiche nuevo va al final de la lista de su convocatoria. */
+    public function subirAfiche(AficheRequest $request, string $modalidad): array
     {
-        if (Afiche::count() >= Afiche::MAXIMO) {
+        $convocatoria = Convocatoria::deModalidad($modalidad);
+        if ($convocatoria->afiches()->count() >= Afiche::MAXIMO) {
             throw ValidationException::withMessages([
-                'imagen' => 'Puedes subir como máximo '.Afiche::MAXIMO.' afiches. Elimina uno antes de agregar otro.',
+                'imagen' => 'Puedes subir como máximo '.Afiche::MAXIMO.' afiches por convocatoria. Elimina uno antes de agregar otro.',
             ]);
         }
 
-        Admision::actual();
-        $afiche = Afiche::create([
+        $afiche = $convocatoria->afiches()->create([
             'imagen' => $request->file('imagen')->store('admision', 'public'),
             'descripcion' => $request->validated('descripcion'),
-            'orden' => (Afiche::max('orden') ?? -1) + 1,
+            'orden' => ($convocatoria->afiches()->max('orden') ?? -1) + 1,
         ]);
 
-        $this->bitacora->accion($request->user(), 'crear', 'Admisión: afiches', $afiche->descripcion);
+        $this->bitacora->accion($request->user(), 'crear', $this->recursoAfiches($convocatoria), $afiche->descripcion);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
-    /** Guarda el orden tal como llega la lista de ids (ya se revisó que sean exactamente los actuales). */
-    public function ordenarAfiches(OrdenAfichesRequest $request): array
+    /** Guarda el orden tal como llega la lista de ids (ya se revisó que sean exactamente los de esa convocatoria). */
+    public function ordenarAfiches(OrdenAfichesRequest $request, string $modalidad): array
     {
-        $antes = Afiche::orderBy('orden')->orderBy('id')->pluck('descripcion')->all();
+        $convocatoria = Convocatoria::deModalidad($modalidad);
+        $antes = $convocatoria->afiches()->pluck('descripcion')->all();
 
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($request, $convocatoria) {
             foreach (array_values($request->validated('ids')) as $orden => $id) {
-                Afiche::whereKey((int) $id)->update(['orden' => $orden]);
+                $convocatoria->afiches()->whereKey((int) $id)->update(['orden' => $orden]);
             }
         });
 
-        $despues = Afiche::orderBy('orden')->orderBy('id')->pluck('descripcion')->all();
-        $cambios = Bitacora::compararLista('orden', $antes, $despues);
-        $this->bitacora->accion($request->user(), 'editar', 'Admisión: afiches', 'Orden de los afiches', $cambios ?: null);
+        $cambios = Bitacora::compararLista('orden', $antes, $convocatoria->afiches()->pluck('descripcion')->all());
+        $this->bitacora->accion($request->user(), 'editar', $this->recursoAfiches($convocatoria), 'Orden de los afiches', $cambios ?: null);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
     public function editarAfiche(DescripcionAficheRequest $request, Afiche $afiche): array
@@ -177,9 +194,9 @@ class AdmisionController extends Controller
         $antes = $afiche->getAttributes();
         $afiche->update(['descripcion' => $request->validated('descripcion')]);
 
-        $this->bitacora->accion($request->user(), 'editar', 'Admisión: afiches', $afiche->descripcion, Bitacora::comparar($antes, $afiche));
+        $this->bitacora->accion($request->user(), 'editar', $this->recursoAfiches($afiche->convocatoria), $afiche->descripcion, Bitacora::comparar($antes, $afiche));
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
     /** Borra también la imagen del disco. */
@@ -188,14 +205,65 @@ class AdmisionController extends Controller
         Storage::disk('public')->delete($afiche->imagen);
         $afiche->delete();
 
-        $this->bitacora->accion($request->user(), 'eliminar', 'Admisión: afiches', $afiche->descripcion);
+        $this->bitacora->accion($request->user(), 'eliminar', $this->recursoAfiches($afiche->convocatoria), $afiche->descripcion);
 
-        return $this->mostrar();
+        return $this->panel();
     }
 
-    /** Qué cambió en la fila de la convocatoria, sin quién la editó. */
-    private function cambiosDelContenido(array $antes, Admision $admision): array
+    /** La página con las convocatorias dadas y las listas, cada una en su orden. */
+    private function pagina(Collection $convocatorias): array
+    {
+        $admision = Admision::query()->orderBy('id')->first();
+
+        return [
+            'contenido' => $admision?->only(['presentacion', 'nota']),
+            'convocatorias' => $convocatorias->map(fn (Convocatoria $c) => $this->convocatoria($c))->values()->all(),
+            'pasos' => Paso::orderBy('orden')->get()->map(fn (Paso $p) => $p->only(['id', 'titulo', 'descripcion', 'enlace']))->all(),
+            'requisitos' => Requisito::orderBy('orden')->get()->map(fn (Requisito $r) => $r->only(['id', 'nombre']))->all(),
+            'modalidades' => Modalidad::orderBy('orden')->get()->map(fn (Modalidad $m) => $m->only(['id', 'nombre', 'descripcion']))->all(),
+        ];
+    }
+
+    private function convocatoria(Convocatoria $c): array
+    {
+        return [
+            ...$c->only(['id', 'modalidad', 'nombre', 'inscripcion_desde', 'inscripcion_hasta', 'costo', 'lugar_pago', 'informes', 'enlace_convocatoria']),
+            'publicada' => (bool) $c->publicada,
+            'en_portada' => (bool) $c->en_portada,
+            'materias' => $c->materias->map(fn (MateriaExamen $m) => $m->only(['id', 'nombre']))->all(),
+            'afiches' => $c->afiches->map(fn (Afiche $a) => ['id' => $a->id, 'url' => $a->url(), 'descripcion' => $a->descripcion])->all(),
+        ];
+    }
+
+    /** «Admisión: afiches del CUP» o «... del PSA» */
+    private function recursoAfiches(Convocatoria $convocatoria): string
+    {
+        return 'Admisión: afiches del '.$convocatoria->nombreCorto();
+    }
+
+    /** Qué cambió en la fila de la página, sin quién la editó. */
+    private function cambiosDeLaPagina(array $antes, Admision $admision): array
     {
         return Arr::except(Bitacora::comparar($antes, $admision) ?? [], ['user_id']);
+    }
+
+    /**
+     * Qué cambió en la convocatoria, sin quién la editó. Los interruptores se comparan como sí o no: la base los
+     * devuelve como 1 o true según el motor, y una convocatoria recién creada trae los valores por defecto.
+     */
+    private function cambiosDeLaConvocatoria(array $antes, Convocatoria $convocatoria): array
+    {
+        $cambios = Arr::except(Bitacora::comparar($antes, $convocatoria) ?? [], ['user_id', ...array_keys(self::INTERRUPTORES)]);
+
+        $ahora = $convocatoria->getAttributes();
+        foreach (self::INTERRUPTORES as $campo => $defecto) {
+            $antesValor = (bool) ($antes[$campo] ?? $defecto);
+            $ahoraValor = (bool) ($ahora[$campo] ?? $defecto);
+            if ($antesValor !== $ahoraValor) {
+                $cambios[$campo] = ['antes' => $antesValor, 'despues' => $ahoraValor];
+            }
+        }
+
+        return $cambios;
     }
 }

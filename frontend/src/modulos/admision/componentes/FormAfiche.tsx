@@ -11,14 +11,19 @@ import { IconoImagen } from '@/compartido/ui/Iconos'
 import { esquemaAfiche, LIMITE_DESCRIPCION_AFICHE, type DatosAfiche } from '../admision.esquema'
 import { AYUDA_AFICHE, problemaDeAfiche, TIPOS_AFICHE } from '../afiche'
 import { editarAfiche, subirAfiche } from '../api'
-import type { AficheAdmision } from '../tipos'
+import type { AficheAdmision, ModalidadConvocatoria } from '../tipos'
 import { useGuardarAdmision } from '../useAdmision'
 
+const EJEMPLO: Record<ModalidadConvocatoria, string> = {
+  cup: 'Convocatoria al CUP I-2027, inscripciones del 10 de diciembre al 8 de enero, costo 700 Bs.',
+  psa: 'Convocatoria al PSA I-2027 con las fechas de inscripción y el pago en la Caja Facultativa.',
+}
+
 /**
- * Va dentro de un <Modal>: sin `afiche` sube uno nuevo (imagen y descripción); con `afiche` cambia solo su
- * descripción. Para cambiar la imagen se elimina el afiche y se sube otro.
+ * Va dentro de un <Modal>: sin `afiche` sube uno nuevo a la convocatoria de `modalidad` (imagen y descripción); con
+ * `afiche` cambia solo su descripción. Para cambiar la imagen se elimina el afiche y se sube otro.
  */
-export function FormAfiche({ afiche, alTerminar }: { afiche?: AficheAdmision; alTerminar: () => void }) {
+export function FormAfiche({ modalidad, afiche, alTerminar }: { modalidad: ModalidadConvocatoria; afiche?: AficheAdmision; alTerminar: () => void }) {
   const subir = useGuardarAdmision(subirAfiche)
   const editar = useGuardarAdmision(editarAfiche)
   const guardando = subir.isPending || editar.isPending
@@ -76,7 +81,7 @@ export function FormAfiche({ afiche, alTerminar }: { afiche?: AficheAdmision; al
       setErrorImagen('Elige la imagen del afiche.')
       return
     }
-    subir.mutate({ archivo: elegida.archivo, descripcion }, { onSuccess: alTerminar, onError: mostrarErrores })
+    subir.mutate({ modalidad, archivo: elegida.archivo, descripcion }, { onSuccess: alTerminar, onError: mostrarErrores })
   }
 
   const vista = elegida?.url ?? afiche?.url
@@ -129,7 +134,7 @@ export function FormAfiche({ afiche, alTerminar }: { afiche?: AficheAdmision; al
       <Campo
         id="afiche-descripcion"
         etiqueta="¿Qué dice el afiche?"
-        ayuda="La leen los lectores de pantalla en lugar de la imagen: escribe lo principal. Por ejemplo: Convocatoria al CUP I-2027, inscripciones del 10 de diciembre al 8 de enero, costo 700 Bs."
+        ayuda={`La leen los lectores de pantalla en lugar de la imagen: escribe lo principal. Por ejemplo: ${EJEMPLO[modalidad]}`}
         error={errors.descripcion?.message}
         usados={descripcion?.length}
         limite={LIMITE_DESCRIPCION_AFICHE}

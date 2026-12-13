@@ -5,7 +5,10 @@ namespace App\Modulos\Admision;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-/** El nuevo orden de los afiches: exactamente los ids actuales, cada uno una vez. Cualquier diferencia va en «ids». */
+/**
+ * El nuevo orden de los afiches de una convocatoria (la de la modalidad de la ruta): exactamente sus ids actuales,
+ * cada uno una vez. Cualquier diferencia va en «ids».
+ */
 class OrdenAfichesRequest extends FormRequest
 {
     private const LISTA_CAMBIO = 'La lista cambió. Recarga la página.';
@@ -32,7 +35,8 @@ class OrdenAfichesRequest extends FormRequest
                 $ids = array_values($this->input('ids'));
                 $enteros = array_filter($ids, fn ($id) => filter_var($id, FILTER_VALIDATE_INT) !== false);
                 $enviados = array_map('intval', $enteros);
-                $actuales = Afiche::pluck('id')->all();
+                $actuales = Afiche::whereIn('convocatoria_id', Convocatoria::where('modalidad', $this->route('modalidad'))->select('id'))
+                    ->pluck('id')->all();
                 sort($enviados);
                 sort($actuales);
 

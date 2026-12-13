@@ -1,4 +1,7 @@
-import type { ContenidoAdmision, MateriaExamen } from './tipos'
+import type { Convocatoria, ModalidadConvocatoria } from './tipos'
+
+/** Nombre corto de cada convocatoria, como lo dice la gente: «Afiches del CUP», «Convocatoria del PSA» */
+export const MODALIDADES: Record<ModalidadConvocatoria, string> = { cup: 'CUP', psa: 'PSA' }
 
 const FECHA_LARGA = new Intl.DateTimeFormat('es-BO', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -51,19 +54,52 @@ export function detalleEstado(estado: EstadoConvocatoria, desde: string | null, 
   return null
 }
 
-/** ¿Hay algo que mostrar en la tarjeta de la convocatoria? Sin nada, la página no la dibuja. */
-export const hayConvocatoria = (contenido: ContenidoAdmision | null, materias: MateriaExamen[]) =>
-  materias.length > 0 ||
-  !!(
-    contenido &&
-    (contenido.convocatoria ||
-      contenido.inscripcion_desde ||
-      contenido.inscripcion_hasta ||
-      contenido.costo ||
-      contenido.lugar_pago ||
-      contenido.informes ||
-      contenido.enlace_convocatoria)
-  )
+/**
+ * Qué pasa con el aviso de la página de inicio con estos datos, para el panel. Sigue la misma regla que
+ * AdmisionPortada.php: solo con la convocatoria publicada, mientras las inscripciones están abiertas o por abrirse,
+ * y nunca sin fechas.
+ */
+export function avisoEnInicio(publicada: boolean, enPortada: boolean, desde: string | null, hasta: string | null) {
+  if (!publicada) return 'No está publicada: no se ve en la página de Admisión ni en la de inicio.'
+  if (!enPortada) return 'Apagado: la página de inicio no muestra el aviso, aunque las inscripciones estén abiertas.'
+  const estado = estadoConvocatoria(desde, hasta)
+  if (!estado) return 'Sin fechas, el aviso no se muestra: carga al menos el cierre de inscripciones.'
+  if (estado === 'cerrada') return 'Con estas fechas las inscripciones ya cerraron, así que el aviso ya no se muestra.'
+  const cierre = hasta ? ` hasta el ${fechaLarga(hasta)}; al día siguiente se quita solo` : ''
+  if (estado === 'proxima' && desde) {
+    return `Con estas fechas, el aviso dice «Próximamente» hasta el ${fechaLarga(desde)} y luego «Inscripciones abiertas»${cierre}.`
+  }
+  return `Con estas fechas, el aviso dice «Inscripciones abiertas»${cierre}.`
+}
+
+export interface ConvocatoriaConEstado {
+  convocatoria: Convocatoria
+  estado: EstadoConvocatoria | null
+}
+
+/** Abiertas, luego próximas, luego sin fechas, y al final las cerradas */
+const PRIORIDAD = { abierta: 0, proxima: 1, sinFechas: 2, cerrada: 3 } as const
+
+/**
+ * Las convocatorias publicadas en el orden de /admision: abiertas, próximas (la que empieza antes, primero) y sin
+ * fechas. Las cerradas solo se muestran si no hay ninguna abierta ni próxima: así no tapan a la que sí está vigente.
+ */
+export function convocatoriasVisibles(convocatorias: Convocatoria[], hoy = hoyIso()): ConvocatoriaConEstado[] {
+  const conEstado = convocatorias.map((convocatoria) => ({
+    convocatoria,
+    estado: estadoConvocatoria(soloFecha(convocatoria.inscripcion_desde) || null, soloFecha(convocatoria.inscripcion_hasta) || null, hoy),
+  }))
+  const vigente = conEstado.some(({ estado }) => estado === 'abierta' || estado === 'proxima')
+
+  // sort es estable: con la misma prioridad queda el orden de la API (cup, psa)
+  return conEstado
+    .filter(({ estado }) => !vigente || estado !== 'cerrada')
+    .sort((a, b) => {
+      const diferencia = PRIORIDAD[a.estado ?? 'sinFechas'] - PRIORIDAD[b.estado ?? 'sinFechas']
+      if (diferencia !== 0 || a.estado !== 'proxima') return diferencia
+      return soloFecha(a.convocatoria.inscripcion_desde).localeCompare(soloFecha(b.convocatoria.inscripcion_desde))
+    })
+}
 
 /**
  * Número para WhatsApp a partir del teléfono de informes, que es texto libre: «73378271», «+591 733 78271»...

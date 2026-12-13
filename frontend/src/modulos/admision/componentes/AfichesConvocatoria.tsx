@@ -1,24 +1,25 @@
 import { useState } from 'react'
 import { IconoAnterior, IconoExterno, IconoSiguiente } from '@/compartido/ui/Iconos'
 import { Modal } from '@/compartido/ui/Modal'
-import type { AficheAdmision } from '../tipos'
+import { MODALIDADES } from '../formato'
+import type { AficheAdmision, ModalidadConvocatoria } from '../tipos'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
 const BOTON = 'inline-flex items-center gap-1.5 rounded-tema border border-borde px-3 py-2 text-sm font-semibold text-titulo transition-colors hover:border-titulo'
 
 /**
- * Afiches de la convocatoria en /admision: miniaturas verticales (4:5) que se abren completas en una ventana, con
- * botones para pasar al anterior o al siguiente. La descripción de cada afiche es su texto alternativo.
+ * Afiches de una convocatoria en /admision, debajo de su tarjeta: miniaturas verticales (4:5) que se abren completas
+ * en una ventana, con botones para pasar al anterior o al siguiente. La descripción de cada afiche es su texto alternativo.
  */
-export function AfichesConvocatoria({ afiches }: { afiches: AficheAdmision[] }) {
+export function AfichesConvocatoria({ modalidad, afiches }: { modalidad: ModalidadConvocatoria; afiches: AficheAdmision[] }) {
   const [abierto, setAbierto] = useState<number | null>(null)
   const afiche = abierto === null ? null : afiches[abierto]
 
   return (
-    <section aria-labelledby="titulo-afiches" className="mt-12 md:mt-20">
+    <section aria-labelledby={`titulo-afiches-${modalidad}`} className="mt-8 md:mt-10">
       <p className={ANTETITULO}>Difusión</p>
-      <h2 id="titulo-afiches" className="mt-2 text-3xl text-titulo">
-        Afiches de la convocatoria
+      <h2 id={`titulo-afiches-${modalidad}`} className="mt-2 text-3xl text-titulo">
+        Afiches del {MODALIDADES[modalidad]}
       </h2>
       <p className="mt-3 max-w-3xl text-texto-suave">Toca un afiche para verlo completo.</p>
 
@@ -39,7 +40,11 @@ export function AfichesConvocatoria({ afiches }: { afiches: AficheAdmision[] }) 
       </ul>
 
       {afiche && abierto !== null && (
-        <Modal titulo={afiches.length > 1 ? `Afiche ${abierto + 1} de ${afiches.length}` : 'Afiche de la convocatoria'} ancho="xl" alCerrar={() => setAbierto(null)}>
+        <Modal
+          titulo={afiches.length > 1 ? `Afiche ${abierto + 1} de ${afiches.length} del ${MODALIDADES[modalidad]}` : `Afiche del ${MODALIDADES[modalidad]}`}
+          ancho="xl"
+          alCerrar={() => setAbierto(null)}
+        >
           <img src={afiche.url} alt={afiche.descripcion} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-tema object-contain" />
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <a href={afiche.url} target="_blank" rel="noopener noreferrer" className={BOTON}>

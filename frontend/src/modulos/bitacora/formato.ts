@@ -244,6 +244,12 @@ const CAMPOS: Record<string, string> = {
   acreditacion: 'acreditación',
   estructura_documental: 'estructura documental',
   categoria_documentos_id: 'categoría de los documentos',
+  // Admisión
+  inscripcion_desde: 'inicio de inscripciones',
+  inscripcion_hasta: 'cierre de inscripciones',
+  lugar_pago: 'lugar de pago',
+  enlace_convocatoria: 'enlace de la convocatoria',
+  en_portada: 'aviso en la página de inicio',
 }
 
 export const nombreCampo = (campo: string) => CAMPOS[campo] ?? campo.replaceAll('_', ' ')

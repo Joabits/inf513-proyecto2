@@ -1,9 +1,32 @@
 /* Iguales a lo que devuelve GET /api/admision (app/Modulos/Admision). Todas las listas llegan en su orden. */
 
+/** Lo que es de la página, una sola vez para todas las convocatorias */
 export interface ContenidoAdmision {
   presentacion: string | null
-  /** Nombre de la convocatoria vigente, por ejemplo «Curso Preuniversitario (CUP) I-2027» */
-  convocatoria: string | null
+  /** Aviso que va debajo de los requisitos */
+  nota: string | null
+}
+
+/** Cada convocatoria fija: el Curso Preuniversitario y la Prueba de Suficiencia Académica */
+export type ModalidadConvocatoria = 'cup' | 'psa'
+
+export interface MateriaExamen {
+  id: number
+  nombre: string
+}
+
+export interface AficheAdmision {
+  id: number
+  url: string
+  /** Texto alternativo de la imagen */
+  descripcion: string
+}
+
+export interface Convocatoria {
+  id: number
+  modalidad: ModalidadConvocatoria
+  /** Por ejemplo «Curso Preuniversitario (CUP) I-2027» */
+  nombre: string | null
   /** AAAA-MM-DD */
   inscripcion_desde: string | null
   /** AAAA-MM-DD */
@@ -14,13 +37,12 @@ export interface ContenidoAdmision {
   /** Teléfono o WhatsApp de informes: «73378271» */
   informes: string | null
   enlace_convocatoria: string | null
-  /** Aviso que va debajo de los requisitos */
-  nota: string | null
-}
-
-export interface MateriaExamen {
-  id: number
-  nombre: string
+  /** Si se ve en /admision. La página pública solo recibe las publicadas. */
+  publicada: boolean
+  /** Si se anuncia en la página de inicio (publicada, y solo mientras está abierta o por abrirse) */
+  en_portada: boolean
+  materias: MateriaExamen[]
+  afiches: AficheAdmision[]
 }
 
 export interface PasoInscripcion {
@@ -41,18 +63,11 @@ export interface ModalidadIngreso {
   descripcion: string
 }
 
-export interface AficheAdmision {
-  id: number
-  url: string
-  /** Texto alternativo de la imagen */
-  descripcion: string
-}
-
 export interface InformacionAdmision {
   contenido: ContenidoAdmision | null
-  materias: MateriaExamen[]
+  /** La pública trae solo las publicadas; el panel, siempre las dos. En orden: cup, psa. */
+  convocatorias: Convocatoria[]
   pasos: PasoInscripcion[]
   requisitos: RequisitoAdmision[]
   modalidades: ModalidadIngreso[]
-  afiches: AficheAdmision[]
 }

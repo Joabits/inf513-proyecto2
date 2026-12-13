@@ -8,19 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Convocatoria vigente de la admisión de nuevos estudiantes: una sola fila.
- * Las fechas se guardan y se leen como texto AAAA-MM-DD (sin cast): así la bitácora compara bien antes y después.
+ * La página de admisión de nuevos estudiantes: una sola fila con la presentación y la nota bajo los requisitos.
+ * De ella cuelgan los pasos, los requisitos y las modalidades; las convocatorias (CUP y PSA) van aparte.
  */
 class Admision extends Model
 {
     protected $table = 'admision';
 
-    protected $fillable = [
-        'presentacion', 'convocatoria', 'inscripcion_desde', 'inscripcion_hasta', 'costo', 'lugar_pago', 'informes',
-        'enlace_convocatoria', 'nota',
-    ];
+    protected $fillable = ['presentacion', 'nota'];
 
-    /** La fila de la convocatoria; si todavía no existe, se crea vacía para colgar de ella las listas. */
+    /** La fila de la página; si todavía no existe, se crea vacía para colgar de ella las listas. */
     public static function actual(): self
     {
         return self::query()->orderBy('id')->first() ?? self::create();

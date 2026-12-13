@@ -6,8 +6,8 @@ import { type ComponenteIcono, IconoAlerta, IconoCalendario, IconoDiagnostico, I
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { AfichesConvocatoria } from '../componentes/AfichesConvocatoria'
 import { TarjetaConvocatoria } from '../componentes/TarjetaConvocatoria'
-import { estadoConvocatoria, ESTADOS, fechaLarga, hayConvocatoria, parrafos, sitio, soloFecha } from '../formato'
-import type { ContenidoAdmision, PasoInscripcion } from '../tipos'
+import { type ConvocatoriaConEstado, convocatoriasVisibles, ESTADOS, fechaLarga, MODALIDADES, parrafos, sitio, soloFecha } from '../formato'
+import type { PasoInscripcion } from '../tipos'
 import { useAdmision } from '../useAdmision'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
@@ -24,14 +24,19 @@ function iconoModalidad(nombre: string) {
   return ICONOS_MODALIDAD.find(([patron]) => patron.test(limpio))?.[1] ?? IconoGraduacion
 }
 
-/** Placa sobre la foto del encabezado: el estado de la convocatoria, que sale de sus fechas. */
-function placaDe(contenido: ContenidoAdmision | null) {
-  const desde = soloFecha(contenido?.inscripcion_desde) || null
-  const hasta = soloFecha(contenido?.inscripcion_hasta) || null
-  const estado = estadoConvocatoria(desde, hasta)
-  if (!estado) return undefined
+/** Placa sobre la foto del encabezado: el estado de la primera convocatoria de la página, que sale de sus fechas. */
+function placaDe(primera: ConvocatoriaConEstado | undefined) {
+  if (!primera?.estado) return undefined
+  const { convocatoria, estado } = primera
+  const desde = soloFecha(convocatoria.inscripcion_desde) || null
+  const hasta = soloFecha(convocatoria.inscripcion_hasta) || null
+  const modalidad = MODALIDADES[convocatoria.modalidad]
   const detalle =
-    estado === 'proxima' && desde ? `Desde el ${fechaLarga(desde)}` : estado === 'abierta' && hasta ? `Hasta el ${fechaLarga(hasta)}` : (contenido?.convocatoria ?? undefined)
+    estado === 'proxima' && desde
+      ? `${modalidad}: desde el ${fechaLarga(desde)}`
+      : estado === 'abierta' && hasta
+        ? `${modalidad}: hasta el ${fechaLarga(hasta)}`
+        : (convocatoria.nombre ?? modalidad)
   return { rotulo: ESTADOS[estado], detalle }
 }
 
@@ -64,27 +69,44 @@ function Paso({ paso, numero }: { paso: PasoInscripcion; numero: number }) {
   )
 }
 
+/** Sin convocatorias publicadas, el resto de la página (pasos, requisitos, modalidades) sigue sirviendo. */
+function SinConvocatoria({ className = '' }: { className?: string }) {
+  return (
+    <section
+      aria-labelledby="titulo-sin-convocatoria"
+      className={`flex flex-col gap-4 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:flex-row sm:items-center sm:p-6 ${className}`}
+    >
+      <ChipIcono icono={IconoCalendario} />
+      <div className="min-w-0">
+        <h2 id="titulo-sin-convocatoria" className="text-xl text-titulo">
+          Todavía no hay una convocatoria abierta
+        </h2>
+        <p className="mt-1 text-texto-suave">Revisa los pasos y requisitos; la próxima se publicará en esta página.</p>
+      </div>
+    </section>
+  )
+}
+
 /**
- * Admisión (/admision): lo que necesita un bachiller para entrar a la Carrera. La convocatoria vigente con su estado,
- * los afiches, los pasos para inscribirse, los requisitos y las modalidades de ingreso de la UAGRM. Cada sección se
- * oculta si no tiene datos: todo se edita cada semestre en Panel › Admisión.
+ * Admisión (/admision): lo que necesita un bachiller para entrar a la Carrera. Las convocatorias publicadas (CUP y PSA),
+ * cada una con su estado y sus afiches, los pasos para inscribirse, los requisitos y las modalidades de ingreso de la
+ * UAGRM. Cada sección se oculta si no tiene datos: todo se edita cada semestre en Panel › Admisión.
  */
 export function Admision() {
   const { data, isPending, isError, refetch } = useAdmision()
   const contenido = data?.contenido ?? null
+  const convocatorias = data ? convocatoriasVisibles(data.convocatorias) : []
 
-  const conConvocatoria = !!data && hayConvocatoria(contenido, data.materias)
   const conPasos = !!data && data.pasos.length > 0
   const conRequisitos = !!data && (data.requisitos.length > 0 || !!contenido?.nota)
-  const vacia =
-    !!data && !contenido?.presentacion && !conConvocatoria && !conPasos && !conRequisitos && data.afiches.length === 0 && data.modalidades.length === 0
+  const vacia = !!data && !contenido?.presentacion && data.convocatorias.length === 0 && !conPasos && !conRequisitos && data.modalidades.length === 0
 
   return (
     <div className="mx-auto max-w-6xl">
       <TituloPagina
         titulo="Admisión"
         subtitulo="Fechas, requisitos y pasos para ingresar a la Carrera de Administración de Empresas."
-        placa={placaDe(contenido)}
+        placa={placaDe(convocatorias[0])}
       />
 
       {isPending && <EstadoCarga />}
@@ -121,13 +143,19 @@ export function Admision() {
         </div>
       )}
 
-      {data && conConvocatoria && (
-        <div className={contenido?.presentacion ? 'mt-10' : ''}>
-          <TarjetaConvocatoria contenido={contenido} materias={data.materias} />
+      {/* Cada convocatoria con sus afiches debajo, en el orden de convocatoriasVisibles */}
+      {convocatorias.length > 0 && (
+        <div className={`space-y-12 md:space-y-16 ${contenido?.presentacion ? 'mt-10' : ''}`}>
+          {convocatorias.map(({ convocatoria }) => (
+            <div key={convocatoria.id}>
+              <TarjetaConvocatoria convocatoria={convocatoria} />
+              {convocatoria.afiches.length > 0 && <AfichesConvocatoria modalidad={convocatoria.modalidad} afiches={convocatoria.afiches} />}
+            </div>
+          ))}
         </div>
       )}
 
-      {data && data.afiches.length > 0 && <AfichesConvocatoria afiches={data.afiches} />}
+      {data && !vacia && convocatorias.length === 0 && <SinConvocatoria className={contenido?.presentacion ? 'mt-10' : ''} />}
 
       {data && (conPasos || conRequisitos) && (
         <div className={`mt-12 grid gap-12 md:mt-20 ${conPasos && conRequisitos ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14' : ''}`}>

@@ -2,17 +2,18 @@
 
 namespace App\Modulos\Admision;
 
-use App\Compartido\Modelos\PerteneceAContenidoUnico;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Una materia del examen de admisión (Matemáticas, Lenguaje...). */
+/** Una materia del examen de una convocatoria (Matemáticas, Lenguaje...). */
 class MateriaExamen extends Model
 {
-    use PerteneceAContenidoUnico;
-
-    public const CONTENIDO = ['admision_id', Admision::class];
-
     protected $table = 'admision_materias';
 
     protected $fillable = ['nombre', 'orden'];
+
+    public function convocatoria(): BelongsTo
+    {
+        return $this->belongsTo(Convocatoria::class, 'convocatoria_id');
+    }
 }

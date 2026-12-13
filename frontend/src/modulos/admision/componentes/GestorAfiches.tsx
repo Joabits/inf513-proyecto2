@@ -6,7 +6,8 @@ import { IconoAgregar, IconoBajar, IconoEditar, IconoEliminar, IconoSubir } from
 import { Modal } from '@/compartido/ui/Modal'
 import { MAXIMO_AFICHES } from '../admision.esquema'
 import { eliminarAfiche, ordenarAfiches } from '../api'
-import type { AficheAdmision } from '../tipos'
+import { MODALIDADES } from '../formato'
+import type { AficheAdmision, ModalidadConvocatoria } from '../tipos'
 import { useGuardarAdmision } from '../useAdmision'
 import { FormAfiche } from './FormAfiche'
 
@@ -14,10 +15,10 @@ const ACCION =
   'grid h-9 w-9 place-items-center rounded-tema text-texto-suave transition-colors hover:bg-superficie hover:text-titulo disabled:pointer-events-none disabled:opacity-30'
 
 /**
- * Admisión: los afiches de la convocatoria. Cada cambio se guarda al momento: subir, ordenar, editar la descripción
- * y eliminar. Quien solo puede ver, ve la lista sin botones.
+ * Admisión: los afiches de una convocatoria (CUP o PSA). Cada cambio se guarda al momento: subir, ordenar, editar la
+ * descripción y eliminar. Quien solo puede ver, ve la lista sin botones.
  */
-export function GestorAfiches({ afiches, editable }: { afiches: AficheAdmision[]; editable: boolean }) {
+export function GestorAfiches({ modalidad, afiches, editable }: { modalidad: ModalidadConvocatoria; afiches: AficheAdmision[]; editable: boolean }) {
   const ordenar = useGuardarAdmision(ordenarAfiches)
   const eliminar = useGuardarAdmision(eliminarAfiche)
   const [agregando, setAgregando] = useState(false)
@@ -29,15 +30,15 @@ export function GestorAfiches({ afiches, editable }: { afiches: AficheAdmision[]
     const ids = afiches.map((a) => a.id)
     ids.splice(hasta, 0, ...ids.splice(desde, 1))
     eliminar.reset()
-    ordenar.mutate(ids)
+    ordenar.mutate({ modalidad, ids })
   }
 
   return (
     <div className="space-y-5 rounded-tema border border-borde-tarjeta bg-tarjeta p-5 sombra-suave sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-titulo">Afiches de la convocatoria</h2>
-          <p className="text-sm text-texto-suave">Se muestran en la página en este orden, en miniaturas verticales que se abren completas.</p>
+          <h2 className="text-lg font-bold text-titulo">Afiches del {MODALIDADES[modalidad]}</h2>
+          <p className="text-sm text-texto-suave">Se muestran debajo de su convocatoria, en este orden, en miniaturas verticales que se abren completas.</p>
         </div>
         <span className="text-sm font-semibold text-texto-suave">
           {afiches.length} de {MAXIMO_AFICHES}
@@ -55,7 +56,7 @@ export function GestorAfiches({ afiches, editable }: { afiches: AficheAdmision[]
         </p>
       )}
 
-      {afiches.length === 0 && <p className="p-6 text-center text-sm text-texto-suave">Todavía no hay afiches: la página no muestra esta sección.</p>}
+      {afiches.length === 0 && <p className="p-6 text-center text-sm text-texto-suave">Todavía no hay afiches del {MODALIDADES[modalidad]}: la página no muestra esta sección.</p>}
 
       <ol className="space-y-3">
         {afiches.map((afiche, i) => (
@@ -122,14 +123,18 @@ export function GestorAfiches({ afiches, editable }: { afiches: AficheAdmision[]
       )}
 
       {agregando && (
-        <Modal titulo="Agregar afiche" descripcion="Se agrega al final de la lista y se ve en la página apenas lo guardas." alCerrar={() => setAgregando(false)}>
-          <FormAfiche alTerminar={() => setAgregando(false)} />
+        <Modal
+          titulo={`Agregar afiche del ${MODALIDADES[modalidad]}`}
+          descripcion="Se agrega al final de la lista. Si la convocatoria está publicada, se ve en la página apenas lo guardas."
+          alCerrar={() => setAgregando(false)}
+        >
+          <FormAfiche modalidad={modalidad} alTerminar={() => setAgregando(false)} />
         </Modal>
       )}
 
       {editando && (
         <Modal titulo="Editar el afiche" alCerrar={() => setEditando(null)}>
-          <FormAfiche afiche={editando} alTerminar={() => setEditando(null)} />
+          <FormAfiche modalidad={modalidad} afiche={editando} alTerminar={() => setEditando(null)} />
         </Modal>
       )}
     </div>
