@@ -94,10 +94,13 @@ export function FormProyectos({ info }: { info: InformacionInnova }) {
                     <input {...entrada(i, 'titulo')} />
                   </Campo>
                 </div>
-                <Campo id={`proyectos.${i}.organizacion`} etiqueta="Empresa u organización" opcional error={error?.organizacion?.message}>
-                  <input {...entrada(i, 'organizacion')} />
-                </Campo>
-                <div className="grid grid-cols-2 gap-3">
+                {/* Empresa a lo ancho y Estado con su propia columna: en una columna angosta «Culminado» quedaba cortado */}
+                <div className="md:col-span-2">
+                  <Campo id={`proyectos.${i}.organizacion`} etiqueta="Empresa u organización" opcional error={error?.organizacion?.message}>
+                    <input {...entrada(i, 'organizacion')} />
+                  </Campo>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 md:col-span-2">
                   <Campo id={`proyectos.${i}.estado`} etiqueta="Estado" error={error?.estado?.message}>
                     <SelectorCampo control={control} name={`proyectos.${i}.estado`} id={`proyectos.${i}.estado`} opciones={OPCIONES_ESTADO} />
                   </Campo>
