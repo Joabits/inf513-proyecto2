@@ -24,12 +24,12 @@ export function AlianzasInicio({ alianzas }: { alianzas: AlianzaPortada[] }) {
         </Link>
       </div>
 
-      <ul className="mt-10 flex flex-wrap justify-center gap-4">
+      <ul className="mt-10 flex flex-wrap justify-center gap-5">
         {alianzas.map((alianza) => (
           <li
             key={alianza.id}
             title={alianza.titulo}
-            className="flex h-28 w-[calc(50%-0.5rem)] items-center justify-center rounded-tema bg-white p-4 sombra-suave sm:w-40 lg:w-36"
+            className="flex h-32 w-[calc(50%-0.625rem)] items-center justify-center rounded-tema bg-white p-5 sombra-suave sm:h-36 sm:w-52 lg:h-40 lg:w-60"
           >
             <img src={alianza.imagen} alt={alianza.titulo} loading="lazy" className="max-h-full max-w-full object-contain" />
           </li>

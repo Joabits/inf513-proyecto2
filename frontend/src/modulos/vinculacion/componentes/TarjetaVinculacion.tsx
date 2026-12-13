@@ -5,19 +5,16 @@ interface Props {
 }
 
 /**
- * Convenio o actividad de vinculación. Desde 768 px la imagen va arriba, a lo ancho; en el celular es una miniatura
+ * Convenio o actividad de vinculación. Desde 768 px el logo va arriba, a lo ancho; en el celular es una miniatura
  * al lado del título (una foto grande por tarjeta, en una sola columna, ocupaba media pantalla).
  */
 export function TarjetaVinculacion({ vinculacion }: Props) {
   return (
     <article className="flex flex-col overflow-hidden bg-tarjeta border border-borde-tarjeta rounded-tema sombra-suave hover:sombra-elevada transition-shadow">
       {vinculacion.imagen && (
-        <div className="hidden w-full h-48 overflow-hidden bg-marino-oscuro md:block">
-          <img
-            src={vinculacion.imagen}
-            alt={vinculacion.titulo}
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-          />
+        // La imagen es el logo de la institución (la portada lo muestra en «Nuestras alianzas»): va entera, sobre blanco
+        <div className="hidden h-48 w-full items-center justify-center border-b border-borde-tarjeta bg-white p-6 md:flex">
+          <img src={vinculacion.imagen} alt={vinculacion.titulo} loading="lazy" className="max-h-full max-w-full object-contain" />
         </div>
       )}
 
@@ -26,7 +23,7 @@ export function TarjetaVinculacion({ vinculacion }: Props) {
           <div className="flex items-center gap-3">
             {vinculacion.imagen && (
               // Miniatura del celular: el título está al lado, así que el texto alternativo quedaría repetido
-              <img src={vinculacion.imagen} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-tema bg-marino-oscuro object-cover md:hidden" />
+              <img src={vinculacion.imagen} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-tema border border-borde-tarjeta bg-white object-contain p-1.5 md:hidden" />
             )}
             <h3 className="text-titulo text-lg font-bold leading-snug md:text-xl">{vinculacion.titulo}</h3>
           </div>
