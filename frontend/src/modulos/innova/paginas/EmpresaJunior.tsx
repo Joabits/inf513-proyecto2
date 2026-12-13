@@ -15,6 +15,8 @@ import { useInnova } from '../useInnova'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
 
+const ASUNTO_POSTULACION = 'Postulación a INNOVA'
+const MENSAJE_POSTULACION = 'Hola, soy estudiante de Administración de Empresas y quiero postular a INNOVA. Me interesa el área de: '
 const ENLACE = 'font-semibold text-titulo underline-offset-4 [overflow-wrap:anywhere] hover:text-acento hover:underline'
 const ICONO_DATO = 'mt-0.5 shrink-0 text-titulo'
 
@@ -278,11 +280,30 @@ export function EmpresaJunior() {
               ))}
             </ul>
           )}
-          {tieneContacto && (
-            <a href="#contacto" className={`mt-6 inline-flex items-center gap-2 ${ENLACE}`}>
-              Ver el contacto de INNOVA
-              <IconoFlecha width={18} height={18} aria-hidden="true" />
-            </a>
+          {(contenido?.whatsapp || contenido?.correo) && (
+            // Se postula por los canales de INNOVA, con el mensaje ya escrito para que el estudiante solo lo envíe
+            <div className="mt-8 flex flex-wrap gap-3">
+              {contenido.whatsapp && (
+                <a
+                  href={`${enlaceWhatsapp(contenido.whatsapp)}?text=${encodeURIComponent(MENSAJE_POSTULACION)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-tema bg-primario px-5 py-2.5 font-semibold text-sobre-primario transition-opacity hover:opacity-90"
+                >
+                  <IconoMensaje width={18} height={18} aria-hidden="true" />
+                  Postular por WhatsApp
+                </a>
+              )}
+              {contenido.correo && (
+                <a
+                  href={`mailto:${contenido.correo}?subject=${encodeURIComponent(ASUNTO_POSTULACION)}&body=${encodeURIComponent(MENSAJE_POSTULACION)}`}
+                  className="inline-flex items-center gap-2 rounded-tema border border-borde bg-tarjeta px-5 py-2.5 font-semibold text-titulo transition-colors hover:border-titulo"
+                >
+                  <IconoCorreo width={18} height={18} aria-hidden="true" />
+                  Escribir al correo
+                </a>
+              )}
+            </div>
           )}
         </section>
       )}
