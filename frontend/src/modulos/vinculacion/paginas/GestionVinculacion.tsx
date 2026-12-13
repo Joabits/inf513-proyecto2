@@ -146,7 +146,7 @@ export function GestionVinculacion() {
                       <img
                         src={v.imagen}
                         alt={v.titulo}
-                        className="h-12 w-16 object-cover rounded-tema border border-borde"
+                        className="h-12 w-16 rounded-tema border border-borde bg-white object-contain p-1"
                       />
                     ) : (
                       <span className="text-xs text-texto-suave italic">Sin imagen</span>
