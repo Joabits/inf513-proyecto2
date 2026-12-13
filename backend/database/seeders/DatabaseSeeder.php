@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             PersonalCarreraSeeder::class,
             AlumniSeeder::class,
             SgoeSeeder::class,
+            AdmisionSeeder::class,
             // Cada módulo agrega aquí su seeder (p. ej. InstitucionalSeeder::class)
         ]);
 

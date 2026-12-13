@@ -6,6 +6,7 @@ import { PlantillaGestion } from '@/compartido/layout/PlantillaGestion'
 import { PaginaError } from '@/compartido/paginas/PaginaError'
 import { PanelGestion } from '@/compartido/paginas/PanelGestion'
 import { RutaDesconocida } from '@/compartido/paginas/RutaDesconocida'
+import { rutasAdmision, rutasGestionAdmision } from '@/modulos/admision'
 import { rutasAutenticacion } from '@/modulos/autenticacion'
 import { rutasGestionConfiguracion } from '@/modulos/configuracion'
 import { rutasContacto, rutasGestionContacto } from '@/modulos/contacto'
@@ -58,6 +59,7 @@ export const router = createBrowserRouter(
         ...rutasVinculacion,
         ...rutasGraduados,
         ...rutasSgoe,
+        ...rutasAdmision,
         // Opción del menú sin módulo todavía («en construcción») o dirección que no existe («no encontrada»)
         { path: '*', element: <RutaDesconocida /> },
       ],
@@ -88,6 +90,7 @@ export const router = createBrowserRouter(
         ...rutasGestionVinculacion,
         ...rutasGestionSgoe,
         ...rutasGestionMalla,
+        ...rutasGestionAdmision,
         // Lo mismo dentro del panel
         { path: 'gestion/*', element: <RutaDesconocida /> },
       ],

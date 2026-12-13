@@ -47,6 +47,9 @@ export const FOTOS_ENCABEZADO: Record<string, FotoEncabezado> = {
     alt: 'Ingreso a la Facultad de Ciencias Económicas y Empresariales',
     // La placa la pone la página con el plan vigente: el plan se cambia desde el panel
   },
+  // El ingreso a la Facultad, para quienes quieren entrar a la Carrera. La placa la pone la página con el estado de
+  // la convocatoria (inscripciones abiertas, próximamente o cerradas)
+  '/admision': { src: informacionAcademica, alt: 'Ingreso a la Facultad de Ciencias Económicas y Empresariales' },
   '/malla-curricular': {
     src: mallaCurricular,
     alt: 'Edificios del campus de la Ciudad Universitaria de la UAGRM',

@@ -25,6 +25,7 @@ class MenuSeeder extends Seeder
                 ['Sistema de gestión (SGOE)', '/sgoe'],
             ]],
             ['Oferta académica', null, [
+                ['Admisión', '/admision'],
                 ['Malla curricular', '/malla-curricular'],
                 ['Información académica', '/informacion-academica'],
                 ['Documentos', '/documentos'],
@@ -55,6 +56,7 @@ class MenuSeeder extends Seeder
                 ['Sistema de gestión (SGOE)', '/gestion/sgoe', 'institucional'],
                 ['Autoridades y docentes', '/gestion/docentes', 'docentes'],
                 ['Información académica', '/gestion/informacion-academica', 'informacion_academica'],
+                ['Admisión', '/gestion/admision', 'informacion_academica'],
                 ['Malla curricular', '/gestion/malla-curricular', 'informacion_academica'],
                 ['Documentos', '/gestion/documentos', 'documentos'],
             ]],

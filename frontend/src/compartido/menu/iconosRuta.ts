@@ -7,6 +7,7 @@ import {
   IconoCasa,
   IconoConvenio,
   IconoCorreo,
+  IconoDiagnostico,
   IconoDocentes,
   IconoDocumento,
   IconoEmpresa,
@@ -41,6 +42,8 @@ const POR_SECCION: Record<string, ComponenteIcono> = {
   docentes: IconoDocentes,
   'malla-curricular': IconoLibro,
   'informacion-academica': IconoGraduacion,
+  // Portapapeles con visto (requisitos e inscripción): el birrete ya es de Información académica, que va al lado
+  admision: IconoDiagnostico,
   documentos: IconoDocumento,
   investigacion: IconoInvestigacion,
   'revista-innovar': IconoRevista,
