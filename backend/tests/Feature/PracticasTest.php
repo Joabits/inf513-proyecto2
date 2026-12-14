@@ -14,7 +14,9 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\PracticasSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Pasantías y prácticas empresariales: la página pública y su edición en el panel. */
@@ -192,5 +194,78 @@ class PracticasTest extends TestCase
         $requisitos = collect($this->getJson('/api/buscar?q=hoja+de+vida')->json('grupos'))->firstWhere('tipo', 'requisito_practica');
         $this->assertSame('Hoja de vida.', $requisitos['resultados'][0]['titulo']);
         $this->assertSame('/practicas#requisitos', $requisitos['resultados'][0]['ruta']);
+    }
+
+    private function subirFoto(?User $quien, UploadedFile $foto, string $descripcion = 'Estudiantes de la Carrera en su pasantía en una empresa')
+    {
+        return ($quien ? $this->actingAs($quien) : $this)
+            ->post('/api/gestion/practicas/foto', ['foto' => $foto, 'foto_descripcion' => $descripcion], ['Accept' => 'application/json']);
+    }
+
+    public function test_la_carrera_pone_la_foto_del_encabezado_y_puede_volver_a_la_predeterminada(): void
+    {
+        Storage::fake('public');
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+        $this->getJson('/api/practicas')->assertJsonPath('contenido.foto', null);
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('pasantia.jpg', 1200, 750))->assertOk()
+            ->assertJsonPath('contenido.foto_descripcion', 'Estudiantes de la Carrera en su pasantía en una empresa');
+        $primera = Practicas::first()->foto;
+        Storage::disk('public')->assertExists($primera);
+        $this->assertStringStartsWith('practicas/', $primera);
+        $this->getJson('/api/practicas')->assertJsonPath('contenido.foto', Storage::disk('public')->url($primera));
+        $this->assertDatabaseHas('bitacora', ['recurso' => 'Prácticas empresariales: foto del encabezado', 'detalle' => 'Estudiantes de la Carrera en su pasantía en una empresa']);
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('otra.png', 1000, 600))->assertOk();
+        Storage::disk('public')->assertMissing($primera);
+        $segunda = Practicas::first()->foto;
+
+        $this->actingAs($editor)->deleteJson('/api/gestion/practicas/foto')->assertOk()
+            ->assertJsonPath('contenido.foto', null)->assertJsonPath('contenido.foto_descripcion', null);
+        Storage::disk('public')->assertMissing($segunda);
+        $this->assertDatabaseHas('bitacora', ['recurso' => 'Prácticas empresariales: foto del encabezado', 'detalle' => 'Vuelve a la foto predeterminada']);
+    }
+
+    public function test_guardar_los_textos_no_borra_la_foto(): void
+    {
+        Storage::fake('public');
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+        $this->subirFoto($editor, UploadedFile::fake()->image('pasantia.jpg', 1200, 750))->assertOk();
+
+        $this->actingAs($editor)->putJson('/api/gestion/practicas', $this->datos())->assertOk()
+            ->assertJsonPath('contenido.foto_descripcion', 'Estudiantes de la Carrera en su pasantía en una empresa');
+        Storage::disk('public')->assertExists(Practicas::first()->foto);
+    }
+
+    public function test_la_foto_del_encabezado_es_grande_y_lleva_descripcion(): void
+    {
+        Storage::fake('public');
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+
+        $this->subirFoto($editor, UploadedFile::fake()->image('chica.jpg', 800, 500))->assertJsonValidationErrors(['foto' => '960 × 600']);
+        $this->subirFoto($editor, UploadedFile::fake()->create('carta.pdf', 50, 'application/pdf'))->assertJsonValidationErrors('foto');
+        $this->subirFoto($editor, UploadedFile::fake()->image('ok.jpg', 1200, 750), '  ')->assertJsonValidationErrors('foto_descripcion');
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_cambiar_la_foto_exige_el_permiso_de_vinculacion(): void
+    {
+        Storage::fake('public');
+
+        $this->subirFoto(null, UploadedFile::fake()->image('a.jpg', 1200, 750))->assertUnauthorized();
+        $comunicacion = $this->cuenta(Rol::EDITOR_COMUNICACION);
+        $this->subirFoto($comunicacion, UploadedFile::fake()->image('a.jpg', 1200, 750))->assertForbidden();
+        $this->actingAs($comunicacion)->deleteJson('/api/gestion/practicas/foto')->assertForbidden();
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_sin_los_textos_guardados_no_se_sube_la_foto(): void
+    {
+        Storage::fake('public');
+        Practicas::query()->delete();
+
+        $this->subirFoto($this->cuenta(Rol::EDITOR_INSTITUCIONAL), UploadedFile::fake()->image('a.jpg', 1200, 750))
+            ->assertJsonValidationErrors(['foto' => 'Primero guarda los textos']);
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }

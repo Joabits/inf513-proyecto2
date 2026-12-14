@@ -7,6 +7,7 @@ import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
 import { FilaLista } from '@/compartido/ui/FilaLista'
 import { IconoAgregar } from '@/compartido/ui/Iconos'
 import { SelectorCampo } from '@/compartido/ui/Selector'
+import { guardarPracticas } from '../api/practicas'
 import { LIMITE_TEXTO, MAXIMO_MODALIDADES, MAXIMO_REQUISITOS, practicasSchema, type DatosPracticas } from '../esquema/practicasSchema'
 import { useCategoriasDocumentos, useGuardarPracticas } from '../hooks/usePracticas'
 import type { InformacionPracticas } from '../tipos'
@@ -23,7 +24,7 @@ const valoresDe = (info: InformacionPracticas): DatosPracticas => ({
 
 /** Pasantías y prácticas empresariales: la página se edita y se guarda completa. */
 export function FormPracticas({ info, editable }: { info: InformacionPracticas; editable: boolean }) {
-  const guardar = useGuardarPracticas()
+  const guardar = useGuardarPracticas(guardarPracticas)
   const { data: categorias = [] } = useCategoriasDocumentos(editable)
   const {
     register,

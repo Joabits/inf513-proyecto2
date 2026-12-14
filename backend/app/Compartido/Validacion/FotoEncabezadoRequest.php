@@ -1,11 +1,14 @@
 <?php
 
-namespace App\Modulos\Sgoe;
+namespace App\Compartido\Validacion;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Igual que la revisión de la foto en el panel (sgoe/foto.ts): si cambia aquí, cambia allá. */
-class FotoSgoeRequest extends FormRequest
+/**
+ * Foto del encabezado que sube la Carrera para una página del portal (SGOE, prácticas), con su descripción.
+ * Igual que la revisión de la foto en el panel (compartido/encabezados/revisarFoto.ts): si cambia aquí, cambia allá.
+ */
+class FotoEncabezadoRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {

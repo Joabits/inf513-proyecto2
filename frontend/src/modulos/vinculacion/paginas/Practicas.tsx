@@ -66,10 +66,12 @@ export function Practicas() {
   }
 
   const { contenido, modalidades, requisitos, documentos } = data
+  // La foto que subió la Carrera; sin ella, la predeterminada de FOTOS_ENCABEZADO
+  const foto = contenido?.foto ? { src: contenido.foto, alt: contenido.foto_descripcion ?? '' } : undefined
 
   return (
     <div className="mx-auto max-w-6xl">
-      <TituloPagina titulo="Pasantías y prácticas empresariales" />
+      <TituloPagina titulo="Pasantías y prácticas empresariales" foto={foto} />
 
       {contenido && (
         <div className="max-w-3xl space-y-4 text-lg leading-relaxed text-texto">

@@ -2,13 +2,16 @@
 
 namespace App\Modulos\Vinculacion;
 
+use App\Compartido\Modelos\TieneFotoEncabezado;
 use App\Modulos\Documentos\Categoria;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Textos de la página «Prácticas empresariales»: una sola fila. */
+/** Textos de la página «Prácticas empresariales» y la foto de su encabezado: una sola fila. */
 class Practicas extends Eloquent
 {
+    use TieneFotoEncabezado;
+
     protected $table = 'practicas';
 
     protected $fillable = ['presentacion', 'proceso', 'categoria_documentos_id'];

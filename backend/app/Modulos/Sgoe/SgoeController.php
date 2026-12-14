@@ -3,12 +3,12 @@
 namespace App\Modulos\Sgoe;
 
 use App\Compartido\Servicios\Bitacora;
+use App\Compartido\Validacion\FotoEncabezadoRequest;
 use App\Http\Controllers\Controller;
 use App\Modulos\Documentos\Categoria;
 use App\Modulos\Documentos\Documento;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /** Sistema de Gestión para Organizaciones Educativas: la página pública y su edición en el panel. */
@@ -61,21 +61,15 @@ class SgoeController extends Controller
     }
 
     /** Foto del encabezado de la página: reemplaza la anterior. Primero tienen que existir los textos. */
-    public function subirFoto(FotoSgoeRequest $request): array
+    public function subirFoto(FotoEncabezadoRequest $request): array
     {
         $sgoe = Sgoe::first();
         if (! $sgoe) {
             throw ValidationException::withMessages(['foto' => 'Primero guarda los textos de la página; después, la foto.']);
         }
 
-        $anterior = $sgoe->foto;
-        $sgoe->foto = $request->file('foto')->store('sgoe', 'public');
-        $sgoe->foto_descripcion = $request->validated('foto_descripcion');
         $sgoe->user_id = $request->user()->id;
-        $sgoe->save();
-        if ($anterior) {
-            Storage::disk('public')->delete($anterior);
-        }
+        $sgoe->ponerFoto($request->file('foto'), $request->validated('foto_descripcion'), 'sgoe');
 
         $this->bitacora->accion($request->user(), 'editar', 'SGOE: foto del encabezado', $sgoe->foto_descripcion);
 
@@ -87,11 +81,8 @@ class SgoeController extends Controller
     {
         $sgoe = Sgoe::first();
         if ($sgoe?->foto) {
-            Storage::disk('public')->delete($sgoe->foto);
-            $sgoe->foto = null;
-            $sgoe->foto_descripcion = null;
             $sgoe->user_id = $request->user()->id;
-            $sgoe->save();
+            $sgoe->quitarFoto();
             $this->bitacora->accion($request->user(), 'editar', 'SGOE: foto del encabezado', 'Vuelve a la foto predeterminada');
         }
 

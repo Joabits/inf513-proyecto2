@@ -65,8 +65,9 @@ export const FOTOS_ENCABEZADO: Record<string, FotoEncabezado> = {
   },
   '/revista-innovar': { src: revista, alt: 'Docentes de la UAGRM reunidos en una comisión académica' },
   '/empresa-junior': { src: empresaJunior, alt: 'Presentación de la alianza de la FCEE con la Fundación CRE' },
-  // Provisoria, hasta que la Carrera envíe una foto de sus prácticas: una alianza de la FCEE con una empresa
-  '/practicas': { src: empresaJunior, alt: 'Presentación de la alianza de la FCEE con la Fundación CRE' },
+  // Predeterminada, una alianza de la FCEE con una empresa: la Carrera puede subir una foto de sus prácticas en
+  // Panel › Pasantías y prácticas › Foto del encabezado
+  '/practicas':{ src: empresaJunior, alt: 'Presentación de la alianza de la FCEE con la Fundación CRE' },
   '/vinculacion': { src: vinculacion, alt: 'Delegación de docentes de la FCEE antes de viajar a la Universidad Nacional Mayor de San Marcos' },
   '/noticias': { src: noticias, alt: 'Estudiantes Embajadores de la UAGRM en el programa CRISCOS 2026' },
   '/eventos': { src: eventos, alt: 'Semana Facultativa por el 87.º aniversario de la FCEE' },

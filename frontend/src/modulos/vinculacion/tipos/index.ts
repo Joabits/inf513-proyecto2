@@ -21,6 +21,10 @@ export interface ContenidoVinculacion {
 export interface ContenidoPracticas {
   presentacion: string
   proceso: string | null
+  /** Foto del encabezado que subió la Carrera, o null: se muestra la predeterminada */
+  foto: string | null
+  /** Qué se ve en esa foto (texto alternativo) */
+  foto_descripcion: string | null
   /** Categoría de Documentos donde están las cartas modelo */
   categoria_documentos: { id: number; nombre: string } | null
 }

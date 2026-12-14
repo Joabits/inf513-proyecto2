@@ -26,4 +26,7 @@ Route::get('/practicas', [PracticasController::class, 'mostrar']);
 Route::middleware(['auth:sanctum', 'permiso:vinculacion.editar'])->prefix('gestion/practicas')->group(function () {
     Route::get('/categorias', [PracticasController::class, 'categorias']);
     Route::put('/', [PracticasController::class, 'actualizar']);
+    // Foto del encabezado de la página: subirla o volver a la predeterminada
+    Route::post('/foto', [PracticasController::class, 'subirFoto']);
+    Route::delete('/foto', [PracticasController::class, 'quitarFoto']);
 });

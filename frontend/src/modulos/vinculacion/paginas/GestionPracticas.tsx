@@ -4,10 +4,11 @@ import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoExterno } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
+import { FormFotoPracticas } from '../componentes/FormFotoPracticas'
 import { FormPracticas } from '../componentes/FormPracticas'
 import { usePracticas } from '../hooks/usePracticas'
 
-/** Panel: textos, modalidades, requisitos y documentos de la página de prácticas. */
+/** Panel: textos, modalidades, requisitos, documentos y foto del encabezado de la página de prácticas. */
 export function GestionPracticas() {
   const { data, isPending, isError, refetch } = usePracticas()
   const editable = usePermiso('vinculacion.editar')
@@ -15,7 +16,10 @@ export function GestionPracticas() {
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
-        <TituloPagina titulo="Pasantías y prácticas empresariales" subtitulo="Modalidades, requisitos y documentos que muestra la página de pasantías y prácticas." />
+        <TituloPagina
+          titulo="Pasantías y prácticas empresariales"
+          subtitulo="Modalidades, requisitos, documentos y foto del encabezado que muestra la página de pasantías y prácticas."
+        />
         <Link
           to="/practicas"
           target="_blank"
@@ -46,6 +50,13 @@ export function GestionPracticas() {
           <fieldset disabled={!editable} className="min-w-0">
             <FormPracticas info={data} editable={editable} />
           </fieldset>
+          <div className="mt-8">
+            {data.contenido ? (
+              <FormFotoPracticas contenido={data.contenido} editable={editable} />
+            ) : (
+              <p className="text-texto-suave">Primero guarda los textos de la página; después, la foto del encabezado.</p>
+            )}
+          </div>
         </>
       )}
     </div>
