@@ -10,7 +10,9 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\PracticasSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Ofertas de práctica de las empresas: el panel las publica y la página de prácticas las muestra hasta su cierre. */
@@ -25,6 +27,7 @@ class OfertasPracticaTest extends TestCase
         parent::setUp();
         $this->seed([RolSeeder::class, PermisoSeeder::class, DocumentoCategoriaSeeder::class, PracticasSeeder::class]);
         $this->travelTo('2027-03-10 09:00:00');
+        Storage::fake('public');
     }
 
     private function cuenta(string $rol): User
@@ -50,7 +53,8 @@ class OfertasPracticaTest extends TestCase
 
     private function oferta(array $cambios = []): OfertaPractica
     {
-        return OfertaPractica::create([...$this->datos(['contacto' => null]), ...$cambios]);
+        // forceCreate: la imagen la pone el controlador, no está entre los campos del formulario
+        return OfertaPractica::forceCreate([...$this->datos(['contacto' => null]), ...$cambios]);
     }
 
     public function test_la_carrera_publica_una_oferta_y_se_ve_hasta_su_cierre(): void
@@ -209,6 +213,85 @@ class OfertasPracticaTest extends TestCase
         $this->assertNull($oferta->semestre_minimo);
         $this->assertNull($oferta->enlace);
         $this->assertSame('practicas@example.com', $oferta->contacto);
+    }
+
+    /** Con imagen, el formulario llega como multipart; al editar, por POST con _method=PUT. */
+    private function enviarConImagen(User $editor, string $ruta, array $datos, bool $editar = false)
+    {
+        return $this->actingAs($editor)->post($ruta, [...$this->datos(), ...($editar ? ['_method' => 'PUT'] : []), ...$datos], ['Accept' => 'application/json']);
+    }
+
+    public function test_una_oferta_lleva_un_logo_o_una_foto_opcional_que_ve_el_visitante(): void
+    {
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+
+        $this->enviarConImagen($editor, self::RUTA, ['imagen' => UploadedFile::fake()->image('logo.png', 600, 300)])->assertCreated();
+
+        $oferta = OfertaPractica::sole();
+        $this->assertStringStartsWith('practicas/ofertas/', $oferta->imagen);
+        Storage::disk('public')->assertExists($oferta->imagen);
+        $url = Storage::disk('public')->url($oferta->imagen);
+        $this->getJson('/api/practicas')->assertJsonPath('ofertas.0.imagen', $url);
+        $this->actingAs($editor)->getJson(self::RUTA)->assertJsonPath('data.0.imagen', $url);
+
+        // Sin imagen también se puede publicar
+        $this->actingAs($editor)->postJson(self::RUTA, $this->datos(['cargo' => 'Practicante de ventas']))->assertCreated();
+        $this->assertNull(OfertaPractica::where('cargo', 'Practicante de ventas')->value('imagen'));
+    }
+
+    public function test_cambiar_o_quitar_la_imagen_borra_la_anterior_y_queda_en_la_bitacora(): void
+    {
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+        $oferta = $this->oferta(['imagen' => UploadedFile::fake()->image('vieja.jpg', 600, 400)->store('practicas/ofertas', 'public')]);
+        $vieja = $oferta->imagen;
+        $ruta = self::RUTA."/{$oferta->id}";
+
+        // Editar sin tocar la imagen la deja como estaba. El sí o no llega como «0» y se guarda como falso
+        $this->enviarConImagen($editor, $ruta, ['cargo' => 'Practicante de ventas', 'publicada' => '0'], editar: true)->assertOk();
+        $this->assertSame($vieja, $oferta->fresh()->imagen);
+        $this->assertFalse($oferta->fresh()->publicada);
+
+        $this->enviarConImagen($editor, $ruta, ['imagen' => UploadedFile::fake()->image('nueva.webp', 800, 400)], editar: true)->assertOk();
+        $nueva = $oferta->fresh()->imagen;
+        $this->assertNotSame($vieja, $nueva);
+        Storage::disk('public')->assertMissing($vieja);
+        Storage::disk('public')->assertExists($nueva);
+
+        $this->enviarConImagen($editor, $ruta, ['quitar_imagen' => '1'], editar: true)->assertOk()->assertJsonPath('data.0.imagen', null);
+        $this->assertNull($oferta->fresh()->imagen);
+        Storage::disk('public')->assertMissing($nueva);
+
+        // La bitácora dice qué pasó con la imagen, sin la ruta del archivo
+        $cambios = DB::table('bitacora')->where('accion', 'editar')->orderBy('id')->pluck('cambios')->map(fn ($c) => json_decode($c, true))->all();
+        $this->assertArrayNotHasKey('imagen', $cambios[0]);
+        $this->assertFalse($cambios[0]['publicada']['despues']);
+        $this->assertSame(['antes' => 'imagen anterior', 'despues' => 'imagen nueva'], $cambios[1]['imagen']);
+        $this->assertSame(['antes' => 'imagen anterior', 'despues' => 'sin imagen'], $cambios[2]['imagen']);
+    }
+
+    public function test_eliminar_una_oferta_borra_su_imagen(): void
+    {
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+        $oferta = $this->oferta(['imagen' => UploadedFile::fake()->image('logo.png', 600, 300)->store('practicas/ofertas', 'public')]);
+
+        $this->actingAs($editor)->deleteJson(self::RUTA."/{$oferta->id}")->assertOk();
+
+        Storage::disk('public')->assertMissing($oferta->imagen);
+    }
+
+    public function test_la_imagen_debe_ser_jpg_png_o_webp_liviana_y_no_muy_chica(): void
+    {
+        $editor = $this->cuenta(Rol::EDITOR_INSTITUCIONAL);
+
+        $this->enviarConImagen($editor, self::RUTA, ['imagen' => UploadedFile::fake()->create('logo.pdf', 100, 'application/pdf')])
+            ->assertUnprocessable()->assertJsonValidationErrors(['imagen' => 'Usa una imagen JPG, PNG o WebP.']);
+        $this->enviarConImagen($editor, self::RUTA, ['imagen' => UploadedFile::fake()->image('chica.png', 200, 200)])
+            ->assertUnprocessable()->assertJsonValidationErrors(['imagen' => 'La imagen debe medir al menos 300 × 150 píxeles.']);
+        $this->enviarConImagen($editor, self::RUTA, ['imagen' => UploadedFile::fake()->image('pesada.jpg', 600, 300)->size(5000)])
+            ->assertUnprocessable()->assertJsonValidationErrors(['imagen' => 'La imagen no debe pesar más de 4 MB.']);
+
+        $this->assertSame(0, OfertaPractica::count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_las_ofertas_exigen_los_permisos_de_vinculacion(): void

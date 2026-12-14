@@ -65,6 +65,8 @@ export interface OfertaPractica {
   enlace: string | null
   /** Correo o teléfono para postular */
   contacto: string | null
+  /** Dirección del logo de la empresa o de una foto del lugar, o null */
+  imagen: string | null
 }
 
 /** En el panel, la oferta trae además su estado y quién la editó por última vez. */

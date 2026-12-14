@@ -26,20 +26,35 @@ export const quitarFotoPracticas = () => cliente.delete<InformacionPracticas>('/
 
 type ListaOfertas = { data: OfertaPracticaPanel[] }
 
-/** Vacío viaja como null; el semestre, como número. */
-const cuerpoOferta = ({ semestre_minimo, modalidad, ...datos }: DatosOferta) => ({
-  ...datos,
-  modalidad: modalidad === '' ? null : modalidad,
-  semestre_minimo: semestre_minimo === '' ? null : Number(semestre_minimo),
-})
+/** Lo que se guarda: los datos del formulario y, aparte, la imagen elegida o el pedido de quitar la que tiene. */
+export interface EnvioOferta {
+  datos: DatosOferta
+  imagen: File | null
+  quitarImagen: boolean
+}
+
+/** Va como multipart por la imagen: lo vacío viaja como '' (el servidor lo guarda como null) y el sí o no, como 1 o 0. */
+function formularioOferta({ datos, imagen, quitarImagen }: EnvioOferta) {
+  const formulario = new FormData()
+  for (const [campo, valor] of Object.entries(datos)) {
+    formulario.append(campo, typeof valor === 'boolean' ? (valor ? '1' : '0') : valor)
+  }
+  if (imagen) formulario.append('imagen', imagen)
+  if (quitarImagen) formulario.append('quitar_imagen', '1')
+  return formulario
+}
 
 export const obtenerOfertasPractica = () => cliente.get<ListaOfertas>('/gestion/practicas/ofertas').then((r) => r.data.data)
 
-export const crearOfertaPractica = (datos: DatosOferta) =>
-  cliente.post<ListaOfertas>('/gestion/practicas/ofertas', cuerpoOferta(datos)).then((r) => r.data.data)
+export const crearOfertaPractica = (envio: EnvioOferta) =>
+  cliente.post<ListaOfertas>('/gestion/practicas/ofertas', formularioOferta(envio)).then((r) => r.data.data)
 
-export const actualizarOfertaPractica = (id: number, datos: DatosOferta) =>
-  cliente.put<ListaOfertas>(`/gestion/practicas/ofertas/${id}`, cuerpoOferta(datos)).then((r) => r.data.data)
+/** Por POST con _method=PUT: PHP no lee archivos en un PUT. */
+export function actualizarOfertaPractica(id: number, envio: EnvioOferta) {
+  const formulario = formularioOferta(envio)
+  formulario.append('_method', 'PUT')
+  return cliente.post<ListaOfertas>(`/gestion/practicas/ofertas/${id}`, formulario).then((r) => r.data.data)
+}
 
 export const eliminarOfertaPractica = (id: number) =>
   cliente.delete<ListaOfertas>(`/gestion/practicas/ofertas/${id}`).then((r) => r.data.data)

@@ -1,17 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { isAxiosError } from 'axios'
+import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import type { ErroresValidacion } from '@/compartido/api/cliente'
 import { aplicarErrores } from '@/compartido/api/errores'
 import { Boton } from '@/compartido/ui/Boton'
 import { useCambiosSinGuardar } from '@/compartido/ui/cambiosSinGuardar'
 import { Campo, CLASE_ENTRADA } from '@/compartido/ui/Campo'
+import { IconoImagen } from '@/compartido/ui/Iconos'
 import { Interruptor } from '@/compartido/ui/Interruptor'
 import { SelectorCampo, type OpcionSelector } from '@/compartido/ui/Selector'
 import { SelectorFechaCampo } from '@/compartido/ui/SelectorFecha'
-import { actualizarOfertaPractica, crearOfertaPractica } from '../api/practicas'
-import { LIMITES_OFERTA, ofertaSchema, SEMESTRE_MAXIMO, type DatosOferta } from '../esquema/ofertaSchema'
+import { actualizarOfertaPractica, crearOfertaPractica, type EnvioOferta } from '../api/practicas'
+import {
+  IMAGEN_MAXIMA_MB,
+  IMAGEN_MINIMA,
+  LIMITES_OFERTA,
+  ofertaSchema,
+  problemaDeImagen,
+  SEMESTRE_MAXIMO,
+  type DatosOferta,
+} from '../esquema/ofertaSchema'
 import { useCambiarOfertas } from '../hooks/usePracticas'
 import { hoyIso } from '../ofertas'
 import type { ModalidadPractica, OfertaPracticaPanel } from '../tipos'
+import { ImagenOferta } from './ImagenOferta'
 
 type CampoTexto = keyof typeof LIMITES_OFERTA
 
@@ -35,12 +48,17 @@ const valoresDe = (oferta?: OfertaPracticaPanel): DatosOferta => ({
 
 /**
  * Agregar o editar una oferta de práctica, dentro de una ventana del panel. La modalidad se elige de las que tiene
- * la página; si la de la oferta ya no existe, se muestra igual para que se vea qué cambiar.
+ * la página; si la de la oferta ya no existe, se muestra igual para que se vea qué cambiar. La imagen (logo o foto)
+ * es opcional y se ve como quedará en la página.
  */
 export function FormOfertaPractica(props: { oferta?: OfertaPracticaPanel; modalidades: ModalidadPractica[]; alTerminar: () => void }) {
   const { oferta, modalidades, alTerminar } = props
   const prefijo = oferta ? `oferta-${oferta.id}` : 'oferta-nueva'
-  const guardar = useCambiarOfertas((datos: DatosOferta) => (oferta ? actualizarOfertaPractica(oferta.id, datos) : crearOfertaPractica(datos)))
+  const guardar = useCambiarOfertas((envio: EnvioOferta) => (oferta ? actualizarOfertaPractica(oferta.id, envio) : crearOfertaPractica(envio)))
+  const [imagen, setImagen] = useState<File | null>(null)
+  const [vista, setVista] = useState<string | null>(null)
+  const [quitarImagen, setQuitarImagen] = useState(false)
+  const [errorImagen, setErrorImagen] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -49,7 +67,29 @@ export function FormOfertaPractica(props: { oferta?: OfertaPracticaPanel; modali
     formState: { errors, isDirty },
   } = useForm<DatosOferta>({ resolver: zodResolver(ofertaSchema), defaultValues: valoresDe(oferta) })
   const valores = useWatch({ control })
-  useCambiosSinGuardar(isDirty)
+  // La imagen elegida o quitada vive fuera de react-hook-form: también cuenta como cambio
+  useCambiosSinGuardar(isDirty || !!imagen || quitarImagen)
+
+  // La vista previa es un recurso del navegador: se libera al cambiarla o al cerrar la ventana
+  useEffect(() => () => {
+    if (vista) URL.revokeObjectURL(vista)
+  }, [vista])
+
+  async function elegir(nueva: File | undefined) {
+    if (!nueva) return
+    const url = URL.createObjectURL(nueva)
+    const problema = await problemaDeImagen(nueva, url).catch(() => 'No se pudo leer la imagen.')
+    setErrorImagen(problema)
+    if (problema) {
+      URL.revokeObjectURL(url)
+      return
+    }
+    setImagen(nueva)
+    setVista(url)
+    setQuitarImagen(false)
+  }
+
+  const imagenActual = quitarImagen ? null : (vista ?? oferta?.imagen ?? null)
 
   const nombres = modalidades.map((m) => m.nombre)
   const opcionesModalidad: OpcionSelector[] = [
@@ -58,7 +98,18 @@ export function FormOfertaPractica(props: { oferta?: OfertaPracticaPanel; modali
     ...(oferta?.modalidad && !nombres.includes(oferta.modalidad) ? [{ valor: oferta.modalidad, etiqueta: `${oferta.modalidad} (ya no está en la página)` }] : []),
   ]
 
-  const enviar = (datos: DatosOferta) => guardar.mutate(datos, { onSuccess: alTerminar, onError: (e) => aplicarErrores(e, setError) })
+  const enviar = (datos: DatosOferta) =>
+    guardar.mutate(
+      { datos, imagen, quitarImagen },
+      {
+        onSuccess: alTerminar,
+        onError: (e) => {
+          const error = isAxiosError<ErroresValidacion>(e) ? e.response?.data.errors?.imagen?.[0] : undefined
+          if (error) setErrorImagen(error)
+          aplicarErrores(e, setError)
+        },
+      },
+    )
 
   const id = (campo: string) => `${prefijo}-${campo}`
 
@@ -79,6 +130,61 @@ export function FormOfertaPractica(props: { oferta?: OfertaPracticaPanel; modali
 
   return (
     <form onSubmit={handleSubmit(enviar)} noValidate className="space-y-5">
+      <div className="space-y-3">
+        <p className="text-sm font-semibold text-titulo">
+          Logo o foto
+          <span className="ml-2 font-normal text-texto-suave">Opcional</span>
+        </p>
+        {imagenActual ? (
+          <ImagenOferta src={imagenActual} className="max-w-sm rounded-tema border border-borde" />
+        ) : (
+          <p className="flex aspect-[2/1] max-w-sm items-center justify-center rounded-tema border border-dashed border-borde px-6 text-center text-sm text-texto-suave">
+            Sin imagen, la oferta se ve solo con sus textos.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-tema border border-borde px-4 py-2 text-sm font-semibold text-titulo transition-colors focus-within:border-titulo hover:border-acento hover:text-acento">
+            <IconoImagen width={18} height={18} aria-hidden="true" />
+            {imagenActual ? 'Cambiar imagen' : 'Agregar imagen'}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              aria-describedby={id('imagen-info')}
+              onChange={(e) => {
+                void elegir(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+          {imagenActual && (
+            <button
+              type="button"
+              className="text-sm font-semibold text-acento underline-offset-4 hover:underline"
+              onClick={() => {
+                setImagen(null)
+                setVista(null)
+                setQuitarImagen(!!oferta?.imagen)
+              }}
+            >
+              Quitar imagen
+            </button>
+          )}
+        </div>
+        <p id={id('imagen-info')} className="text-sm">
+          {errorImagen ? (
+            <span role="alert" className="font-semibold text-acento">
+              {errorImagen}
+            </span>
+          ) : (
+            <span className="text-texto-suave">
+              El logo de la empresa o una foto del lugar. JPG, PNG o WebP de al menos {IMAGEN_MINIMA.ancho} × {IMAGEN_MINIMA.alto} px, hasta{' '}
+              {IMAGEN_MAXIMA_MB} MB. Se ve entera, sin recortarse.
+            </span>
+          )}
+        </p>
+      </div>
+
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta="Empresa" {...texto('empresa')}>
           <input placeholder="Ej. Distribuidora Andina S.R.L." {...entrada('empresa')} />

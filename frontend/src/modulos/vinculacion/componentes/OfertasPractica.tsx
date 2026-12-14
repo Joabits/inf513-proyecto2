@@ -4,7 +4,7 @@ import { usePermiso } from '@/compartido/sesion/usePermiso'
 import { Boton } from '@/compartido/ui/Boton'
 import { BotonConfirmar } from '@/compartido/ui/BotonConfirmar'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { IconoAgregar, IconoCalendario, IconoEditar, IconoEliminar, IconoOcultar, IconoVer } from '@/compartido/ui/Iconos'
+import { IconoAgregar, IconoCalendario, IconoEditar, IconoEliminar, IconoEmpresa, IconoOcultar, IconoVer } from '@/compartido/ui/Iconos'
 import { Modal } from '@/compartido/ui/Modal'
 import { eliminarOfertaPractica } from '../api/practicas'
 import { useCambiarOfertas, useOfertasPractica } from '../hooks/usePracticas'
@@ -103,6 +103,14 @@ export function OfertasPractica({ modalidades }: { modalidades: ModalidadPractic
             const titulo = tituloOferta(oferta)
             return (
               <li key={oferta.id} className={`flex flex-wrap items-center gap-x-6 gap-y-3 py-4 ${oferta.publicada && !oferta.vencida ? '' : 'text-texto-suave'}`}>
+                {/* El logo o la foto, para reconocerla de un vistazo; sin imagen, el ícono de empresa */}
+                <div className="flex h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-tema border border-borde bg-white">
+                  {oferta.imagen ? (
+                    <img src={oferta.imagen} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <IconoEmpresa width={22} height={22} aria-hidden="true" className="text-gray-400" />
+                  )}
+                </div>
                 <div className="min-w-0 flex-1 basis-64">
                   <p className="break-words font-semibold text-titulo">{oferta.cargo}</p>
                   <p className="break-words text-sm">{oferta.empresa}</p>

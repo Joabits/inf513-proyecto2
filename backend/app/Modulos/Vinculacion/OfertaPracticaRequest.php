@@ -23,6 +23,11 @@ class OfertaPracticaRequest extends FormRequest
         'contacto' => 150,
     ];
 
+    public const IMAGEN_MAXIMA_KB = 4096;
+
+    /** En píxeles: la página la muestra a unos 600 de ancho, y un logo suele ser más ancho que alto */
+    public const IMAGEN_MINIMA = ['ancho' => 300, 'alto' => 150];
+
     /** Los textos llegan sin espacios de más; un texto o un semestre vacíos se guardan como null. */
     protected function prepareForValidation(): void
     {
@@ -40,6 +45,14 @@ class OfertaPracticaRequest extends FormRequest
         }
         if ($this->input('semestre_minimo') === '') {
             $limpio['semestre_minimo'] = null;
+        } elseif (is_string($this->input('semestre_minimo')) && ctype_digit($this->input('semestre_minimo'))) {
+            $limpio['semestre_minimo'] = (int) $this->input('semestre_minimo');
+        }
+        // Con imagen, el formulario llega como multipart y el sí o no viene como «1» o «0»: se guarda como verdadero o
+        // falso, así la bitácora lo anota igual que cuando llega en JSON. Lo que no se entiende se deja para la validación
+        $publicada = filter_var($this->input('publicada'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if (is_string($this->input('publicada')) && $publicada !== null) {
+            $limpio['publicada'] = $publicada;
         }
 
         $this->merge($limpio);
@@ -58,6 +71,9 @@ class OfertaPracticaRequest extends FormRequest
             'enlace' => ['nullable', 'string', 'max:'.self::LARGOS['enlace'], 'url:https'],
             'contacto' => ['nullable', 'string', 'max:'.self::LARGOS['contacto']],
             'publicada' => ['required', 'boolean'],
+            // El logo de la empresa o una foto del lugar, opcional. Al editar, «quitar_imagen» la borra sin subir otra
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::IMAGEN_MAXIMA_KB, 'dimensions:min_width='.self::IMAGEN_MINIMA['ancho'].',min_height='.self::IMAGEN_MINIMA['alto']],
+            'quitar_imagen' => ['nullable', 'boolean'],
         ];
     }
 
@@ -90,6 +106,7 @@ class OfertaPracticaRequest extends FormRequest
             'enlace' => 'enlace para postular',
             'contacto' => 'contacto',
             'publicada' => 'publicada',
+            'imagen' => 'imagen',
         ];
     }
 
@@ -113,6 +130,11 @@ class OfertaPracticaRequest extends FormRequest
             'enlace.url' => 'El enlace debe ser una dirección web que empiece con https://.',
             'publicada.required' => 'Indica si la oferta está publicada.',
             'publicada.boolean' => 'Indica si la oferta está publicada.',
+            'imagen.uploaded' => 'No se pudo subir la imagen. Prueba con una de menos de '.intdiv(self::IMAGEN_MAXIMA_KB, 1024).' MB.',
+            'imagen.image' => 'Usa una imagen JPG, PNG o WebP.',
+            'imagen.mimes' => 'Usa una imagen JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no debe pesar más de '.intdiv(self::IMAGEN_MAXIMA_KB, 1024).' MB.',
+            'imagen.dimensions' => 'La imagen debe medir al menos '.self::IMAGEN_MINIMA['ancho'].' × '.self::IMAGEN_MINIMA['alto'].' píxeles.',
         ];
     }
 }

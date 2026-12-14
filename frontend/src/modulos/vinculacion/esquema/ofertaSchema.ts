@@ -13,6 +13,24 @@ export const LIMITES_OFERTA = {
 
 export const SEMESTRE_MAXIMO = 10
 
+export const IMAGEN_MAXIMA_MB = 4
+export const IMAGEN_MINIMA = { ancho: 300, alto: 150 }
+const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
+
+/** Revisa la imagen al elegirla, para no esperar a la respuesta del servidor. Mismos mensajes que allá. */
+export async function problemaDeImagen(archivo: File, url: string) {
+  if (!TIPOS_IMAGEN.includes(archivo.type)) return 'Usa una imagen JPG, PNG o WebP.'
+  if (archivo.size > IMAGEN_MAXIMA_MB * 1024 * 1024) return `La imagen no debe pesar más de ${IMAGEN_MAXIMA_MB} MB.`
+
+  const imagen = new Image()
+  imagen.src = url
+  await imagen.decode()
+  if (imagen.naturalWidth < IMAGEN_MINIMA.ancho || imagen.naturalHeight < IMAGEN_MINIMA.alto) {
+    return `La imagen mide ${imagen.naturalWidth} × ${imagen.naturalHeight} px; debe medir al menos ${IMAGEN_MINIMA.ancho} × ${IMAGEN_MINIMA.alto}.`
+  }
+  return null
+}
+
 /** Iguales a los 422 del servidor. */
 export const FALTA_COMO_POSTULAR = 'Di cómo postular: escribe un enlace, un contacto o los dos.'
 export const CIERRE_PASADO = 'Esa fecha ya pasó. Para publicar la oferta, elige hoy o una fecha posterior.'
