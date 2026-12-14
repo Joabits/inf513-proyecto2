@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NOMBRE_RED } from '@/compartido/configuracion/tipos'
 import { enlaceWhatsapp, formatoWhatsapp } from '@/compartido/configuracion/useConfiguracion'
+import { useIrAlAncla } from '@/compartido/navegacion/useIrAlAncla'
 import { Boton } from '@/compartido/ui/Boton'
 import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
@@ -30,6 +31,8 @@ const PASOS = [
 export function EmpresaJunior() {
   const { data, isPending, isError, refetch } = useInnova()
   const [elegido, setElegido] = useState<number | null>(null)
+  // Desde el buscador se llega a «/empresa-junior#proyectos»
+  useIrAlAncla(!!data)
 
   if (isPending) return <EstadoCarga />
 

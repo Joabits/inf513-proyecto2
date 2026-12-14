@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
+import { useIrAlAncla } from '@/compartido/navegacion/useIrAlAncla'
 import { Boton } from '@/compartido/ui/Boton'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
 import { IconoBajar, IconoDocumento, IconoFlecha } from '@/compartido/ui/Iconos'
@@ -65,13 +65,9 @@ function FilaDocumento({ documento }: { documento: DocumentoSgoe }) {
  */
 export function SistemaGestion() {
   const { data, isPending, isError, refetch } = useSgoe()
-  const { hash } = useLocation()
   const contenido = data?.contenido
-
-  // Desde el buscador se llega a «/sgoe#mapa»: se baja a la sección cuando ya está dibujada
-  useEffect(() => {
-    if (data && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
-  }, [data, hash])
+  // Desde el buscador se llega a «/sgoe#mapa»
+  useIrAlAncla(!!data)
 
   const totalProcesos = data ? data.procesos.estrategico.length + data.procesos.misional.length + data.procesos.soporte.length : 0
   const indice = [

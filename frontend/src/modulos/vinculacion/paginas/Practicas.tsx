@@ -1,3 +1,4 @@
+import { useIrAlAncla } from '@/compartido/navegacion/useIrAlAncla'
 import { Boton } from '@/compartido/ui/Boton'
 import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
@@ -48,6 +49,8 @@ function FilaDocumento({ documento }: { documento: DocumentoPracticas }) {
 /** Página pública «Pasantías y prácticas empresariales». */
 export function Practicas() {
   const { data, isPending, isError, refetch } = usePracticas()
+  // Desde el buscador se llega a «/practicas#requisitos»
+  useIrAlAncla(!!data)
 
   if (isPending) return <EstadoCarga />
 
