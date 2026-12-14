@@ -2,11 +2,12 @@ import { useIrAlAncla } from '@/compartido/navegacion/useIrAlAncla'
 import { Boton } from '@/compartido/ui/Boton'
 import { ChipIcono } from '@/compartido/ui/ChipIcono'
 import { EstadoCarga, MensajeError } from '@/compartido/ui/EstadoCarga'
-import { IconoBajar, IconoCalendario, IconoDocumento, IconoGraduacion } from '@/compartido/ui/Iconos'
+import { IconoBajar, IconoCalendario, IconoDocumento, IconoEmpresa, IconoExterno, IconoGraduacion } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { enlaceDescarga } from '../api/practicas'
 import { usePracticas } from '../hooks/usePracticas'
-import type { DocumentoPracticas } from '../tipos'
+import { desdeSemestre, enlaceContacto, plazo } from '../ofertas'
+import type { DocumentoPracticas, OfertaPractica } from '../tipos'
 
 const ANTETITULO = 'text-sm font-bold uppercase tracking-widest text-acento'
 const FORMATOS: Record<string, string> = { pdf: 'PDF', docx: 'Word', xlsx: 'Excel' }
@@ -46,6 +47,69 @@ function FilaDocumento({ documento }: { documento: DocumentoPracticas }) {
   )
 }
 
+/** Una oferta abierta: qué es, hasta cuándo y cómo postular directamente con la empresa. */
+function TarjetaOferta({ oferta }: { oferta: OfertaPractica }) {
+  const semestre = desdeSemestre(oferta.semestre_minimo)
+  const enlaceDelContacto = oferta.contacto ? enlaceContacto(oferta.contacto) : null
+
+  return (
+    <li className="flex flex-col rounded-tema border border-borde-tarjeta bg-tarjeta p-6 sombra-suave">
+      <p className="flex items-center gap-2 text-sm font-semibold text-texto-suave">
+        <IconoEmpresa width={18} height={18} aria-hidden="true" className="shrink-0" />
+        <span className="break-words">{oferta.empresa}</span>
+      </p>
+      <h3 className="mt-2 break-words text-xl text-titulo">{oferta.cargo}</h3>
+      <div className="mt-2 space-y-2 text-texto">
+        {parrafos(oferta.descripcion).map((parrafo, i) => (
+          // Texto fijo que no se reordena: la posición sirve como clave
+          <p key={i}>{parrafo}</p>
+        ))}
+      </div>
+      {(oferta.modalidad || semestre) && (
+        <ul aria-label="Para quién es" className="mt-4 flex flex-wrap gap-2 text-sm">
+          {oferta.modalidad && <li className="rounded-full bg-superficie px-3 py-1 font-semibold text-titulo">{oferta.modalidad}</li>}
+          {semestre && <li className="rounded-full bg-superficie px-3 py-1 font-semibold text-titulo">{semestre}</li>}
+        </ul>
+      )}
+      <div className="mt-auto pt-5">
+        <p className="flex items-center gap-2 font-semibold text-titulo">
+          <IconoCalendario width={18} height={18} aria-hidden="true" className="shrink-0 text-acento" />
+          {plazo(oferta.cierre)}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {oferta.enlace && (
+            <a
+              href={oferta.enlace}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-tema bg-primario px-5 py-2.5 font-semibold text-sobre-primario transition-colors hover:bg-marino"
+            >
+              Postular
+              <IconoExterno width={18} height={18} aria-hidden="true" />
+              {/* Con varias ofertas en la página, el lector de pantalla distingue cada enlace */}
+              <span className="sr-only">
+                a {oferta.cargo} en {oferta.empresa} (se abre en otra pestaña)
+              </span>
+            </a>
+          )}
+          {oferta.contacto && (
+            <p className="min-w-0 break-words text-texto">
+              <span className="text-texto-suave">Contacto: </span>
+              {enlaceDelContacto ? (
+                <a href={enlaceDelContacto} className="font-semibold text-acento underline-offset-4 hover:underline">
+                  {oferta.contacto}
+                </a>
+              ) : (
+                <span className="font-semibold">{oferta.contacto}</span>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
 /** Página pública «Pasantías y prácticas empresariales». */
 export function Practicas() {
   const { data, isPending, isError, refetch } = usePracticas()
@@ -65,7 +129,7 @@ export function Practicas() {
     )
   }
 
-  const { contenido, modalidades, requisitos, documentos } = data
+  const { contenido, modalidades, requisitos, documentos, ofertas } = data
   // La foto que subió la Carrera; sin ella, la predeterminada de FOTOS_ENCABEZADO
   const foto = contenido?.foto ? { src: contenido.foto, alt: contenido.foto_descripcion ?? '' } : undefined
 
@@ -80,6 +144,22 @@ export function Practicas() {
             <p key={i}>{parrafo}</p>
           ))}
         </div>
+      )}
+
+      {/* Sin ofertas abiertas, la sección no aparece: una lista vacía no le sirve al estudiante */}
+      {ofertas.length > 0 && (
+        <section id="ofertas" aria-labelledby="titulo-ofertas" className="mt-12 scroll-mt-24">
+          <p className={ANTETITULO}>Oportunidades</p>
+          <h2 id="titulo-ofertas" className="mt-2 text-3xl text-titulo">
+            Ofertas de práctica abiertas
+          </h2>
+          <p className="mt-2 max-w-3xl text-texto">Postulas directamente con cada empresa, por el enlace o el contacto de la oferta.</p>
+          <ul className="mt-6 grid gap-5 md:grid-cols-2">
+            {ofertas.map((oferta) => (
+              <TarjetaOferta key={oferta.id} oferta={oferta} />
+            ))}
+          </ul>
+        </section>
       )}
 
       {modalidades.length > 0 && (

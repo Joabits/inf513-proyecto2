@@ -6,9 +6,10 @@ import { IconoExterno } from '@/compartido/ui/Iconos'
 import { TituloPagina } from '@/compartido/ui/TituloPagina'
 import { FormFotoPracticas } from '../componentes/FormFotoPracticas'
 import { FormPracticas } from '../componentes/FormPracticas'
+import { OfertasPractica } from '../componentes/OfertasPractica'
 import { usePracticas } from '../hooks/usePracticas'
 
-/** Panel: textos, modalidades, requisitos, documentos y foto del encabezado de la página de prácticas. */
+/** Panel: ofertas de las empresas, textos, modalidades, requisitos, documentos y foto del encabezado de la página de prácticas. */
 export function GestionPracticas() {
   const { data, isPending, isError, refetch } = usePracticas()
   const editable = usePermiso('vinculacion.editar')
@@ -18,7 +19,7 @@ export function GestionPracticas() {
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <TituloPagina
           titulo="Pasantías y prácticas empresariales"
-          subtitulo="Modalidades, requisitos, documentos y foto del encabezado que muestra la página de pasantías y prácticas."
+          subtitulo="Ofertas de las empresas, modalidades, requisitos, documentos y foto del encabezado que muestra la página de pasantías y prácticas."
         />
         <Link
           to="/practicas"
@@ -47,6 +48,10 @@ export function GestionPracticas() {
               Tu rol puede ver esta información, pero no modificarla.
             </p>
           )}
+          {/* Lo que más cambia va primero: las ofertas abren y cierran durante el año; los textos casi no cambian */}
+          <div className="mb-8">
+            <OfertasPractica modalidades={data.modalidades} />
+          </div>
           <fieldset disabled={!editable} className="min-w-0">
             <FormPracticas info={data} editable={editable} />
           </fieldset>

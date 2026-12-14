@@ -17,7 +17,10 @@ class PracticasController extends BaseController
 {
     public function __construct(private Bitacora $bitacora) {}
 
-    /** Público: textos, modalidades, requisitos y los documentos publicados de su categoría (cartas modelo...). */
+    /**
+     * Público: textos, modalidades, requisitos, los documentos publicados de su categoría (cartas modelo...) y las
+     * ofertas de práctica abiertas.
+     */
     public function mostrar(): array
     {
         $practicas = Practicas::with('categoriaDocumentos')->first();
@@ -34,6 +37,7 @@ class PracticasController extends BaseController
                 ->where('categoria_id', $practicas->categoria_documentos_id)
                 ->orderBy('titulo')->get()
                 ->map(fn (Documento $d) => $d->only(['id', 'titulo', 'descripcion', 'tipo', 'tamano']))->all(),
+            'ofertas' => OfertaPractica::vigentes()->get()->map(fn (OfertaPractica $o) => OfertaPracticaController::publica($o))->all(),
         ];
     }
 

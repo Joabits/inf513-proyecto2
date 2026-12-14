@@ -50,11 +50,39 @@ export interface DocumentoPracticas {
   tamano: number
 }
 
+/** Una oferta de práctica abierta, como la ve el visitante (OfertaPracticaController::publica). */
+export interface OfertaPractica {
+  id: number
+  empresa: string
+  /** Puesto o área de la práctica */
+  cargo: string
+  descripcion: string
+  /** Nombre de una de las modalidades de la página, o null: cualquiera */
+  modalidad: string | null
+  semestre_minimo: number | null
+  /** Último día para postular, AAAA-MM-DD */
+  cierre: string
+  enlace: string | null
+  /** Correo o teléfono para postular */
+  contacto: string | null
+}
+
+/** En el panel, la oferta trae además su estado y quién la editó por última vez. */
+export interface OfertaPracticaPanel extends OfertaPractica {
+  publicada: boolean
+  /** Ya pasó su cierre: no se ve en la página aunque esté publicada */
+  vencida: boolean
+  autor: string | null
+  actualizado_en: string | null
+}
+
 export interface InformacionPracticas {
   contenido: ContenidoPracticas | null
   modalidades: ModalidadPractica[]
   requisitos: RequisitoPractica[]
   documentos: DocumentoPracticas[]
+  /** Solo las publicadas que todavía no cerraron, la que cierra primero arriba */
+  ofertas: OfertaPractica[]
 }
 
 export interface CategoriaDocumentos {

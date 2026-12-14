@@ -250,6 +250,9 @@ const CAMPOS: Record<string, string> = {
   lugar_pago: 'lugar de pago',
   enlace_convocatoria: 'enlace de la convocatoria',
   en_portada: 'aviso en la página de inicio',
+  // Ofertas de práctica («cargo» no se traduce: también es el cargo de un docente)
+  semestre_minimo: 'semestre mínimo',
+  cierre: 'cierre de postulaciones',
 }
 
 export const nombreCampo = (campo: string) => CAMPOS[campo] ?? campo.replaceAll('_', ' ')
