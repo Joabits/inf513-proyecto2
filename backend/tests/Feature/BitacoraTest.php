@@ -259,6 +259,9 @@ class BitacoraTest extends TestCase
         $this->assertSame('Empresa Junior INNOVA', BitacoraService::seccionDe('api/innova'));
         $this->assertSame('Página de inicio', BitacoraService::seccionDe('api/inicio/banners'));
         $this->assertSame('Datos de contacto y enlaces', BitacoraService::seccionDe('api/configuracion/enlaces'));
+        $this->assertSame('Programa ALUMNI', BitacoraService::seccionDe('api/gestion/alumni/servicios'));
+        $this->assertSame('Malla curricular', BitacoraService::seccionDe('api/gestion/malla/planes/{plan}/materias'));
+        $this->assertSame('Estadísticas', BitacoraService::seccionDe('api/gestion/estadisticas'));
         $this->assertNull(BitacoraService::seccionDe('api/ruta-desconocida'));
         $this->assertNull(BitacoraService::seccionDe('api/innovacion-falsa'), 'un prefijo solo cuenta si es un segmento completo');
     }

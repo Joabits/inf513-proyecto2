@@ -39,7 +39,7 @@ const COLUMNAS: Record<Grupo, string> = {
 
 /** Qué deja ver exactamente el filtro de tipo de actividad: quien audita debe saber qué quedó oculto. Igual que BitacoraService::ACCIONES_IMPORTANTES. */
 const QUE_MUESTRA: Record<Grupo, string> = {
-  auditoria: 'Solo se muestran eliminaciones, cuentas desactivadas y cambios de rol y de permisos.',
+  auditoria: 'Solo se muestran eliminaciones, cuentas desactivadas, solicitudes de cuenta de graduado rechazadas y cambios de rol y de permisos.',
   sesiones: 'Solo se muestran los intentos de inicio de sesión que fallaron.',
   denegados: '',
 }
